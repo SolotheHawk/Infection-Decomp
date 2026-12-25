@@ -354,40 +354,47 @@ void ccThStaffRollCtrl::ChangePage( int n )
 ccThStaffRollCtrl::BuildPage
 ================
 */
-#ifdef NON_MATCHING // 00412d10 BuildPage__17ccThStaffRollCtrlFi OPEN: 51 of 78 words, size/frame: frame 80 against retail 64; retail records lineIndex, dataNum, dataTbl, grp, tblNum and lineTbl, which the source lacks (locals): the body is not the original's yet
 void ccThStaffRollCtrl::BuildPage( int page )
 {
-    int num;
-    int i;
-    ccSRData *data;
-    int lineNo;
-    for ( i = 0; i < 19; i++ )
+    ccThStaffRollLine *lineTbl;
+    int tblNum;
+    ccSRDataGrp *grp;
+    ccSRData *dataTbl;
+    int dataNum;
+    int lineIndex;
+
+    lineTbl = m_lineTbl;
+    tblNum = 19;
+    while ( tblNum-- )
     {
-        m_lineTbl[i].Init();
+        lineTbl->Init();
+        lineTbl++;
     }
-    data = g_srDataGrp[page].data;
-    num = g_srDataGrp[page].dataNum;
-    while ( num != 0 )
+    grp = g_srDataGrp;
+    dataTbl = grp[page].data;
+    dataNum = g_srDataGrp[page].dataNum;
+    lineTbl = m_lineTbl;
+    while ( dataNum-- )
     {
-        lineNo = data->y;
-        if ( lineNo == -1 )
+        lineIndex = dataTbl->y;
+        if ( lineIndex == -1 )
         {
-            lineNo = 9;
+            lineIndex = 9;
         }
-        else if ( lineNo == -2 )
+        else if ( lineIndex == -2 )
         {
-            lineNo = 18;
+            lineIndex = 18;
         }
-        m_lineTbl[lineNo].SetLink( data );
-        data++;
-        num--;
+        lineTbl[lineIndex].SetLink( dataTbl );
+        dataTbl++;
     }
-    for ( i = 0; i < 19; i++ )
+    tblNum = 19;
+    while ( tblNum-- )
     {
-        m_lineTbl[i].Build();
+        lineTbl->Build();
+        lineTbl++;
     }
 }
-#endif
 
 // invented name: fills a line buffer with random printable characters, '#' and '%' replaced
 static inline void _MakeRandomString( char *buffer )
@@ -801,37 +808,31 @@ void ccThStaffRollLine::Init()
 ccThStaffRollLine::SetLink
 ================
 */
-#ifdef NON_MATCHING // 00413bb0 SetLink__17ccThStaffRollLineFP8ccSRData OPEN: 31 of 70 words, control flow: retail builds the two member kanji inline; the LINKELEMENT_T construction still differs in branch layout and size
+#ifdef NON_MATCHING // 00413bb0 SetLink__17ccThStaffRollLineFP8ccSRData OPEN: 5 of 68 words, register/schedule: retail holds the kanji type 3 in v1 and reuses it, ours a0; lines: same statements
 void ccThStaffRollLine::SetLink( ccSRData *data )
 {
-    LINKELEMENT_T *link;
-    LINKELEMENT_T *p;
-    link = new LINKELEMENT_T;
-    if ( link )
+    LINKELEMENT_T *last;
+    LINKELEMENT_T *newElm;
+
+    newElm = new LINKELEMENT_T;
+    newElm->data = data;
+    newElm->next = 0;
+    newElm->kanji.layer = m_setLayer;
+    newElm->kanji.kt = 3;
+    newElm->kanjiBack.layer = m_setLayer;
+    newElm->kanjiBack.kt = 3;
+    last = m_linkRoot;
+    while ( last && last->next )
     {
-        link->data = data;
-        link->next = 0;
-        link->kanji.layer = m_setLayer;
-        link->kanji.kt = 3;
-        link->kanjiBack.layer = m_setLayer;
-        link->kanjiBack.kt = 3;
+        last = last->next;
     }
-    p = m_linkRoot;
-    while ( p )
+    if ( last )
     {
-        if ( p->next == 0 )
-        {
-            break;
-        }
-        p = p->next;
-    }
-    if ( p )
-    {
-        p->next = link;
+        last->next = newElm;
     }
     else
     {
-        m_linkRoot = link;
+        m_linkRoot = newElm;
     }
 }
 #endif
