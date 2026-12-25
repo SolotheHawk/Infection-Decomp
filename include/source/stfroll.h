@@ -96,6 +96,8 @@ public:
     void BuildPage( int page );
     void _Random();
     void ChangePage( int n );
+    // invented name: retail loads the page count before the page index it is compared with (Main, _BGOnly)
+    int GetPageNum() { return m_pageNum; }
     // invented name: the layer its lines draw on (stfroll.cpp)
     ccLayer *GetLayer();
 

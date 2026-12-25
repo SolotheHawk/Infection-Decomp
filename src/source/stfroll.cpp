@@ -242,25 +242,24 @@ ccThStaffRollCtrl::~ccThStaffRollCtrl()
 ccThStaffRollCtrl::Main
 ================
 */
-#ifdef NON_MATCHING // 00412a80 Main__17ccThStaffRollCtrlFv OPEN: 17 of 50 words, register/schedule: the layer and status loads are in other registers than retail, not closed
 void ccThStaffRollCtrl::Main()
 {
-    if ( m_pageIndex < m_pageNum )
+    if ( m_pageIndex < GetPageNum() )
     {
         ccLayer::active = m_layer;
         switch ( m_status )
         {
-        case 3:
-            _BGOnly();
-            break;
-        case 2:
-            _End();
+        case 0:
+            _Random();
             break;
         case 1:
             _Fix();
             break;
-        case 0:
-            _Random();
+        case 2:
+            _End();
+            break;
+        case 3:
+            _BGOnly();
             break;
         default:
             ChangeStatus( 0 );
@@ -269,7 +268,6 @@ void ccThStaffRollCtrl::Main()
         worldman->SetActiveLayer( 0 );
     }
 }
-#endif
 
 /*
 ================
@@ -314,7 +312,7 @@ void ccThStaffRollCtrl::ChangePage( int n )
     m_h = 384.0f;
     m_cx = 256.0f;
     m_cy = 192.0f;
-    if ( n == 0 || n == m_pageNum - 1 )
+    if ( n == 0 || n == GetPageNum() - 1 )
     {
         m_ax = 1.0f;
         m_ay = 1.0f;
@@ -327,7 +325,7 @@ void ccThStaffRollCtrl::ChangePage( int n )
     setLayerFrame( m_layer, 0, 0, m_w, m_h, m_cx, m_cy, m_ax, m_ay );
     m_layer->view->SetLayerCenter( m_cx, m_cy );
     m_transparency = 0;
-    pn = m_pageNum;
+    pn = GetPageNum();
     if ( pn <= n )
     {
         m_exit = 1;
@@ -649,7 +647,6 @@ void ccThStaffRollCtrl::_End()
 ccThStaffRollCtrl::_BGOnly
 ================
 */
-#ifdef NON_MATCHING // 00413690 _BGOnly__17ccThStaffRollCtrlFv OPEN: 2 of 116 words, register/schedule: retail loads m_pageNum before m_pageIndex in the last-page test (m_pageIndex == m_pageNum - 1), this build loads m_pageIndex first; a GetPageNum() accessor closes it, but every other use of m_pageNum matches with or without one
 void ccThStaffRollCtrl::_BGOnly()
 {
     ccMask *maskBG;
@@ -683,32 +680,23 @@ void ccThStaffRollCtrl::_BGOnly()
     }
     maskBG = m_maskBG;
     maskBG->SetTransp( m_bgTransparency );
-    maskBG->wu = 0;
-    maskBG->wv = 0;
-    maskBG->wi = 1;
-    if ( m_pageIndex == m_pageNum - 1 )
+    maskBG->SetUV( 0, 0 );
+    if ( m_pageIndex == GetPageNum() - 1 )
     {
-        maskBG->su = 512;
-        maskBG->sv = 20;
-        maskBG->dx = -256.0f;
-        maskBG->dy = -7.0f;
-        maskBG->sx = 512.0f;
-        maskBG->sy = 20.0f;
+        maskBG->SetSrcSize( 512, 20 );
+        maskBG->SetPos( -256.0f, -7.0f );
+        maskBG->SetDrawSize( 512.0f, 20.0f );
     }
     else
     {
-        maskBG->su = 512;
-        maskBG->sv = 512;
-        maskBG->dx = -256.0f;
-        maskBG->dy = -192.0f;
-        maskBG->sx = 512.0f;
-        maskBG->sy = 384.0f;
+        maskBG->SetSrcSize( 512, 512 );
+        maskBG->SetPos( -256.0f, -192.0f );
+        maskBG->SetDrawSize( 512.0f, 384.0f );
     }
     maskBG->MakePacket( 0, 1 );
     maskBG->SendPacket();
     m_bgTransparency = t;
 }
-#endif
 
 // stand-in: only the load order in the constructor argues for it
 static inline ccLayer *GetSysLayer()
