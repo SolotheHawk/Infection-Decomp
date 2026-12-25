@@ -42,7 +42,7 @@ SRCS     := $(filter-out $(addprefix src/,$(MEMBERS)),$(shell find src -name '*.
 USRCS    := $(shell find src -name '*.CPP' 2>/dev/null)
 CSRCS    := $(shell find src -name '*.c' 2>/dev/null)
 OBJS     := $(patsubst src/%.cpp,build/obj/%.o,$(SRCS)) $(patsubst src/%.CPP,build/obj/%.o,$(USRCS)) $(patsubst src/%.c,build/obj/%.o,$(CSRCS))
-TOOLS    := tools/build/dwarf1 tools/build/functable tools/build/fcheck tools/build/gate tools/build/rules tools/build/headergen tools/build/globals tools/build/lit tools/build/vptr tools/build/progressmap tools/build/xcheck tools/build/figures tools/build/mwpatch tools/build/stall tools/build/clones tools/build/variants tools/build/align tools/build/put
+TOOLS    := tools/build/dwarf1 tools/build/functable tools/build/fcheck tools/build/gate tools/build/rules tools/build/headergen tools/build/globals tools/build/lit tools/build/vptr tools/build/dump tools/build/progressmap tools/build/xcheck tools/build/figures tools/build/mwpatch tools/build/stall tools/build/clones tools/build/variants tools/build/align tools/build/put
 
 .PHONY: all tools clean
 all: tools $(OBJS)
@@ -104,7 +104,7 @@ build/parked/%.o: build/parked/src/%.CPP config/flags.tsv $(CC_DEPS) $(EXTRA_STA
 	$(call mwcc_for,$*.CPP) $(CFLAGS) $(call unitflags,$*.CPP) -DNON_MATCHING $(EXTRA) $< -o $@
 
 # these include dwarf1.c as a library
-tools/build/globals tools/build/headergen tools/build/vptr: tools/src/dwarf1.c
+tools/build/globals tools/build/headergen tools/build/vptr tools/build/dump: tools/src/dwarf1.c
 
 tools/build/%: tools/src/%.c
 	@mkdir -p tools/build

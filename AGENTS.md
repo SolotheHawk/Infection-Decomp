@@ -170,6 +170,7 @@ All commands run from the repository root. Tools are C (`tools/src/`, built by `
 | `disasm` | `tools/scripts/disasm [-c] SYMBOL [OVERLAY | UNIT]` (UNIT for a static function whose name two units share; `-c`: compact, half the size, for reading; each relocated word annotated `<- TYPE symbol`, overlays included; ends with every `@N` literal the function reaches decoded: strings, float constants, switch tables with cases as `func+0xOFF`; `tools/build/lit iso/SLUS_202.67 build/xref.tsv OVERLAY ADDR...` decodes any retail address) |
 | `decompile` | `tools/scripts/decompile SYMBOL...` (Ghidra 12.2 + ghidra-emotionengine-reloaded's R5900, `main` and every overlay, overlays labelled from `config/functions.tsv` and the ELF's symbols; a first draft only, see Repository hygiene; the first use of each image imports and analyzes it into `build/ghidra/`, several minutes; it prints a saved draft from `build/drafts/` when one exists, `-f` runs Ghidra anyway). `decompile -u [UNIT...]` drafts every function not yet matched into `build/drafts/<unit>/<symbol>.c`, unattended |
 | debug info | `tools/build/dwarf1 func iso/SLUS_202.67 SYMBOL` (signature, locals and their registers), `dwarf1 type iso/SLUS_202.67 NAME [--all]` (layout; `--all`: every unit's definition, for unit-private types), `dwarf1 var iso/SLUS_202.67 NAME` (a global or file static: type, address, every unit that records it) |
+| `dump` | `tools/build/dump iso/SLUS_202.67 NAME [OVERLAY]` (a retail global, file static or static local as a C initializer, read through its recorded type: members named, enums by name, strings and pointer targets resolved); `dump iso/SLUS_202.67 -a ADDR TYPE [COUNT] [OVERLAY]` (the same for any address; TYPE is a recorded type or `char`, `s8`, `u8`, `short`, `u16`, `int`, `u32`, `hex`, `long`, `u64`, `float`, `double`, `str`, `ptr`). Never write a script that unpacks the images |
 | `helpers WORD...` | `tools/scripts/helpers clut anm` (the inline helpers `src/` and `include/` already have whose name, signature or body holds every word: search here before inventing one; `helpers -d`: helpers with the same body in several files, to move into the header their type lives in) |
 | `xref` | `tools/scripts/xref SYMBOL [UNIT]` (every retail function that refers to a function, global or vtable, by its relocations; the whole table is `build/xref.tsv`: overlay, address, type, symbol) |
 | `put <unit>` | `tools/scripts/put source/area01.cpp [FILE]` (writes parked functions into a unit: `@@ SYMBOL [NOTE]` lines, each followed by the whole function; no body: only the park note changes. Nothing is written unless every section names a parked function) |
@@ -187,7 +188,7 @@ All commands run from the repository root. Tools are C (`tools/src/`, built by `
 | `data` | `tools/build/fcheck -q -d OBJ...` (each defined data object against retail's; globals defined twice) |
 | `report` | `tools/scripts/report` (both progress numbers; its byte count equals the gate's bytes from source, and a difference between them is a tool bug) |
 | `progress` | `tools/scripts/progress` (rewrites `docs/progress.svg`, the README's progress map, from `tools/src/progressmap.c`: every function a box sized by its bytes, grouped by unit; it stops if its totals differ from `report`'s; it also rewrites the README's figure blocks (`<!-- figures:begin NAME -->`) from `report`, `walls` and the data check; it states `GATE OK` only for a commit the gate passed, and runs the gate itself when that commit isn't the current one; run it after `check` passes on `main`) |
-| `lane` | `tools/scripts/lane start [--stall N] SLOT NAME UNIT...` (slot 1-3: branch from `main`, drafts linked, `build/lane-functions.tsv` and a summary of the lane's functions: address, symbol, size, state); `lane merge SLOT [--accept SYMBOL...]` (rebase onto `main`, else merge it, `config/flags.tsv` and `config/helper-regs.tsv` row by row (`tools/scripts/merge-rows`); refuse a change to another unit's row of `config/flags.tsv`, list the other files changed outside the lane's units; `make`, `walls -w` (stale word counts, in a commit of its own), `check`, regression gate: a function matched on `main` that is not matched in the lane blocks the merge unless named in `--accept`; then fast-forward `main`, park the slot, delete the branch); `lane push` (scans the outgoing commits for local paths and symlinks, then pushes `main`). Run from the main checkout |
+| `lane` | `tools/scripts/lane start [--stall N] SLOT NAME UNIT...` (slot 1-3: branch from `main`, drafts linked, `build/lane-functions.tsv` and a summary of the lane's functions: address, symbol, size, state; their relatives by `clones` in `build/lane-clones.txt`; a unit of a compile-unit group brings the whole group); `lane merge SLOT [--accept SYMBOL...]` (rebase onto `main`, else merge it, `config/flags.tsv` and `config/helper-regs.tsv` row by row (`tools/scripts/merge-rows`); refuse a change to another unit's row of `config/flags.tsv`, list the other files changed outside the lane's units; `make`, `walls -w` (stale word counts, in a commit of its own), `check`, regression gate: a function matched on `main` that is not matched in the lane blocks the merge unless named in `--accept`; then fast-forward `main`, park the slot, delete the branch); `lane push` (scans the outgoing commits for local paths and symlinks, then pushes `main`). Run from the main checkout |
 | `rules [<files>]` | `tools/build/rules FILE...` (R1, R2, R4, R17, R18 as [match] findings, the rest as advisories; R13 is not checked here: `vptr` checks where each vtable pointer sits, not which virtuals the vtable lists) |
 | headers | `tools/scripts/headertest` (headers compile; sizes, layouts and mangled names against retail; `check` fails unless every one agrees. It makes its retail tables, `build/headergen/`, the first time) |
 | `xcheck` | `tools/build/xcheck [-v] iso/SLUS_202.67 OBJ...` (an independent judge: shares no code with `fcheck`, reads the ELFs itself and decides from raw bytes; every compiled function must agree with retail, and `check` fails if its count differs from the byte-matched count; `UNVERIFIED` is a form it doesn't model, never a match) |
@@ -313,6 +314,26 @@ What the debug info can't tell, and how it was resolved:
    headers belong to the orchestrator during parallel lanes (Lanes). Most globals are already declared (in the defining
    module's header, placed by `declare-globals`); `build/globals-left.txt` lists the ones that aren't, and why.
 
+### Which tool, when
+
+The step on the left has a tool: use it rather than reading by hand or writing a script.
+
+| at this point | run |
+|---|---|
+| starting a unit | `clones UNIT` (a lane has it in `build/lane-clones.txt`): port a matched relative before writing from nothing; `census -p UNIT` if it already has parked bodies |
+| first bodies compile | `flags UNIT`, then `flags -w` |
+| a long function | its draft in `build/drafts/`; `disasm -c` for reading |
+| what a table, string or constant holds | `dump`; `lit` for an anonymous `@N` |
+| what an argument or a return value means | `xref SYMBOL`, then read a matched caller |
+| before writing any inline helper | `helpers WORD...` |
+| a body differs | `diff -n -r` (structure) first, then `locals` (which locals swapped), the word table last |
+| two or more spellings to try | one `variants` batch, never edit-and-`match` in a loop |
+| only registers differ | `census -p`, `locals`, `variants -d`, then `permute` once the source-shape checklist is done |
+| only float constants load in another order | `uninit UNIT SYMBOL` |
+| `a2` where ours has `a0`, near a float-to-int conversion | `helperregs UNIT` |
+| before parking | every row above that fits the difference has been run; the note says what differs |
+| the unit is done | `unpark -a UNIT`, `rules`, `walls -w UNIT` |
+
 ## Data
 
 A defined global gets its real definition in the unit that owns it (`globals` infers the unit from the data
@@ -327,7 +348,7 @@ One lane owns its units: each one's source, its own module header and its `confi
 (through `flags -w`). A module header that units outside the lane include is shared: the prompt says whether the lane owns it
 (then no match may drop) or the orchestrator does. Every other header stays with the orchestrator: the worker reports a
 change it needs instead of making it. A lane starts only on the user's go-ahead. `tools/scripts/lane` starts a lane
-(branch, drafts, function list) and merges it (rebase or merge of `main`, `check`, regression gate, fast-forward,
+(branch, drafts, function list, relatives) and merges it (rebase or merge of `main`, `check`, regression gate, fast-forward,
 slot parked, branch deleted).
 
 **Passes.** The orchestrator skill's passes apply to every lane.
