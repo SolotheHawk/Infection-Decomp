@@ -340,8 +340,7 @@ ccBoss03::ccBoss03()
     m_laserCount = 0;
     memset( m_atkCount, 0, sizeof( m_atkCount ) );
     m_atkWait = abs( ccRand() & 31 );
-    m_stopTime = 0;
-    m_stopCounter = 0;
+    SetStopTime( 0 );
     m_dmgCount = 100;
     m_bReserveLeafDrop = 0;
     m_explodeLeafNum = 0;
@@ -874,14 +873,14 @@ void ccBoss03::Slave()
 ccBoss03::ExecPatternIndex
 ================
 */
-#ifdef NON_MATCHING // 0048a3b0 ExecPatternIndex__8ccBoss03FPii OPEN: 13 of 231 words, register/schedule: retail steps index before it stores m_stopTime; with the byte cleared the float constants shift it (`uninit`: 4 at best)
 // invented name: a search range no distance reaches
 static const float BOSS03_ANY_DIST = 999999.0f;
 
 int ccBoss03::ExecPatternIndex( int *tbl, int _index )
 {
     int id;
-    ccChar *target;
+    // the debug info records it; nothing reads it
+    ccChar *target = 0;
     int index;
     int action;
 
@@ -897,8 +896,7 @@ int ccBoss03::ExecPatternIndex( int *tbl, int _index )
     switch ( action )
     {
     case 2:
-        m_stopTime = tbl[index++];
-        m_stopCounter = 0;
+        SetStopTime( tbl[index++] );
         ChangeAction( 12, 3, 4 );
         break;
     case 1:
@@ -950,7 +948,6 @@ int ccBoss03::ExecPatternIndex( int *tbl, int _index )
     }
     return index;
 }
-#endif
 
 /*
 ================
@@ -1760,8 +1757,7 @@ void ccBoss03::OnThinkReturn()
         }
         else if ( centerDist <= 100.0f )
         {
-            m_stopTime = 0;
-            m_stopCounter = 0;
+            SetStopTime( 0 );
             ChangeAction( 22, 3, 4 );
         }
         ccSetDirc( &dirc[2], moveDirc, 256 );
@@ -1792,8 +1788,7 @@ void ccBoss03::OnThinkStop()
         {
             ChangeAction( 0, 3, 4 );
         }
-        m_stopTime = 0;
-        m_stopCounter = 0;
+        SetStopTime( 0 );
     }
 }
 #endif
@@ -1839,8 +1834,7 @@ void ccBoss03::OnThinkWander()
             moveSpd = 0;
             if ( !CheckEpitaph() )
             {
-                m_stopTime = 0;
-                m_stopCounter = 0;
+                SetStopTime( 0 );
                 ChangeAction( 22, 3, 4 );
                 return;
             }

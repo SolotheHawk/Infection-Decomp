@@ -180,6 +180,12 @@ public:
     void OnThinkRise();
     void OnThinkNeedle();
     void OnThinkStop();
+    // invented name: the stop countdown and its frame counter start together
+    void SetStopTime( int t )
+    {
+        m_stopTime = t;
+        m_stopCounter = 0;
+    }
     void CalcCamera();
     void SetupLaserShock();
     void OnThinkDataDrainAtk();
