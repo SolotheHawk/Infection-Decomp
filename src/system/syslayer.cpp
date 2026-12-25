@@ -864,16 +864,19 @@ static inline ccDLSortNode *ccNewSortNode( float z, _sceDmaTag *headTag, _sceDma
 ccDLSort::Add
 ================
 */
-#ifdef NON_MATCHING // 001081d0 Add__8ccDLSortFfP10_sceDmaTagP10_sceDmaTag OPEN: 27 of 35 words, order: retail leaves the delay slot of the buffer bound test empty and ours fills it, shifting every word after it; branches and loop layout agree otherwise
 void ccDLSort::Add( float z, _sceDmaTag *headTag, _sceDmaTag *tailTag )
 {
-    ccDLSortNode *nxt;
     ccDLSortNode *now;
+    ccDLSortNode *nxt;
 
     if ( buffNow < buffEnd )
     {
-        ccDLSortNode *node = ccNewSortNode( z, headTag, tailTag );
-
+        ccDLSortNode *node = buffNow++;
+        node->z = z;
+        node->front = 0;
+        node->back = 0;
+        node->headTag = headTag;
+        node->tailTag = tailTag;
         if ( root )
         {
             nxt = root;
@@ -883,7 +886,7 @@ void ccDLSort::Add( float z, _sceDmaTag *headTag, _sceDmaTag *tailTag )
                 if ( z > now->z )
                 {
                     nxt = now->back;
-                    if ( nxt == 0 )
+                    if ( !nxt )
                     {
                         now->back = node;
                         return;
@@ -892,7 +895,7 @@ void ccDLSort::Add( float z, _sceDmaTag *headTag, _sceDmaTag *tailTag )
                 else
                 {
                     nxt = now->front;
-                    if ( nxt == 0 )
+                    if ( !nxt )
                     {
                         now->front = node;
                         return;
@@ -902,8 +905,11 @@ void ccDLSort::Add( float z, _sceDmaTag *headTag, _sceDmaTag *tailTag )
         }
         root = node;
     }
+    else
+    {
+        return;
+    }
 }
-#endif
 
 /*
 ================
