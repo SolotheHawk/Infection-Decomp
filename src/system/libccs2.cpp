@@ -1116,7 +1116,6 @@ void ccStream::Decode_Model()
 ccStream::Decode_Anime
 ================
 */
-#ifdef NON_MATCHING // 0014c130 Decode_Anime__8ccStreamFv OPEN: 4 of 50 words, register: retail keeps data in a3 and the old list head in a2
 void ccStream::Decode_Anime()
 {
     unsigned int *data;
@@ -1128,7 +1127,6 @@ void ccStream::Decode_Anime()
     frameMax = readBuff->ReadU32();
     size = readBuff->ReadU32();
     chunk = (ccAnmChunk *)ccMalloc( sizeof( ccAnmChunk ) + size * 4 );
-    data = (unsigned int *)( chunk + 1 );
     index->ccstag = 0x700;
     index->chunk = chunk;
     index->subst = 0;
@@ -1141,12 +1139,11 @@ void ccStream::Decode_Anime()
     chunk->flag = 0;
     chunk->frameMax = frameMax;
     chunk->size = size;
-    chunk->data = data;
+    chunk->data = data = (unsigned int *)( chunk + 1 );
     chunk->stream = this;
     chunk->ambient = 0x80000000;
     MakeAnimeIndex( chunk );
 }
-#endif
 
 /*
 ================
