@@ -851,12 +851,12 @@ ccEnemy::animEnemy
 #ifdef NON_MATCHING // 00434560 animEnemy__7ccEnemyFv MATCH-PENDING: R17, byte-exact only with a cast on strcpy's destination, which only makes its address load first
 void ccEnemy::animEnemy()
 {
-    unsigned short lspd;
-    short lact;
-    float lcr;
-    float lspf;
     char anmName1[30];
     char anmName2[30];
+    float lspf;
+    unsigned short lspd;
+    float lcr;
+    short lact;
 
     if ( anmNumOld != anmNum )
     {
