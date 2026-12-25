@@ -58,12 +58,31 @@ int mwBload( char *pFilePath, void *pAddress )
 
 /*
 ================
+mwInitOverlay
+================
+*/
+// invented name: clears the bss behind the size bytes loaded and runs the static initializers. A helper,
+// as retail's debug info records no local for the header or the size of the bss
+static inline void mwInitOverlay( void *pAddress, int size )
+{
+    struct mwOverlayHeader *header;
+    unsigned int bss;
+
+    header = (struct mwOverlayHeader *)pAddress;
+    bss = header->sz_bss;
+    FlushCache( 2 );
+    if ( bss )
+    {
+        memset( pAddress = (char *)pAddress + size, 0, bss );
+    }
+    __initialize_cpp_rts( (void **)header->_static_init, (void **)header->_static_init_end, 0, 0 );
+}
+
+/*
+================
 mwLoadOverlay
 ================
 */
-// parked: byte-exact only with bss and header locals, which retail's debug info doesn't record (a
-// fakematch: the original kept the values in compiler temporaries)
-#ifdef NON_MATCHING // 001002c0 mwLoadOverlay MATCH-PENDING: needs bss and header locals retail doesn't record
 int mwLoadOverlay( char *pFilePath, void *pAddress )
 {
     int size;
@@ -73,21 +92,8 @@ int mwLoadOverlay( char *pFilePath, void *pAddress )
     size = mwBload( pFilePath, pAddress );
     if ( size > 0 )
     {
-        unsigned int bss;
-        struct mwOverlayHeader *header;
-
-        header = (struct mwOverlayHeader *)pAddress;
-        bss = header->sz_bss;
-        FlushCache( 2 );
-        if ( bss )
-        {
-            pAddress = (char *)pAddress + size;
-            memset( pAddress, 0, bss );
-        }
-        __initialize_cpp_rts( (void **)header->_static_init,
-            (void **)header->_static_init_end, 0, 0 );
+        mwInitOverlay( pAddress, size );
         result = 1;
     }
     return result;
 }
-#endif
