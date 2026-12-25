@@ -32,6 +32,10 @@ public:
     void SetTag( ccSpriteTex *t );
     void SetTex( char *ccs, char *chunk, int tr );
     void CopyTex( ccSprite *m );
+    // invented names: set TEX0 and TEX1 as whole words. ccMask::MakePacketS, which expands CopyTex, takes the registers
+    // these calls give; the assignments written out give others
+    void SetTex0( unsigned long t ) { *(unsigned long *)&tex0 = t; }
+    void SetTex1( unsigned long t ) { *(unsigned long *)&tex1 = t; }
     void SendPacket();
     // invented name: the packet's free end, the packet allocated in the layer's work memory on first use; 0
     // when there is none (retail inlines it in MakePacketStr and ccMask::SendPacketS)

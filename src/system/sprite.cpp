@@ -810,8 +810,8 @@ ccSprite::CopyTex
 */
 void ccSprite::CopyTex( ccSprite *m )
 {
-    tex0 = m->tex0;
-    tex1 = m->tex1;
+    SetTex0( *(unsigned long *)&m->tex0 );
+    SetTex1( *(unsigned long *)&m->tex1 );
 }
 
 /*
@@ -864,19 +864,19 @@ void ccSprite::SetTex( char *ccs, char *chunk, int tr )
         cc = (ccClutChunk *)ccIndexChunk( tc->clutIndex );
         if ( cc )
         {
-            *(unsigned long *)&tex0 = ccGetTexClutTex0( tc, ccGetClutTex0( cc ) );
-            tex1 = tc->tex1;
+            SetTex0( ccGetTexClutTex0( tc, ccGetClutTex0( cc ) ) );
+            SetTex1( *(unsigned long *)&tc->tex1 );
         }
         else
         {
-            *(unsigned long *)&tex0 = ccGetTexClutTex0( tc, 0 );
-            tex1 = tc->tex1;
+            SetTex0( ccGetTexClutTex0( tc, 0 ) );
+            SetTex1( *(unsigned long *)&tc->tex1 );
         }
     }
     else
     {
-        *(unsigned long *)&tex0 = 0;
-        *(unsigned long *)&tex1 = 0;
+        SetTex0( 0 );
+        SetTex1( 0 );
     }
     if ( tr )
     {
@@ -937,7 +937,6 @@ void ccMask::SendPacketS()
 ccMask::MakePacketS
 ================
 */
-#ifdef NON_MATCHING // 0015c690 MakePacketS__6ccMaskFii OPEN: 5 of 156 words, register/schedule: in the inlined CopyTex retail holds msp in v0 and the TEX words in v1, ours the reverse (a static copy helper gives the same); `lines` shows the same statements
 void ccMask::MakePacketS( int code, int t )
 {
     msp->CopyTex( this );
@@ -956,5 +955,4 @@ void ccMask::MakePacketS( int code, int t )
     SetSpriteCtrl( msp, 0x40, ctrl & 0x40 );
     msp->MakePacket( code, t );
 }
-#endif
 
