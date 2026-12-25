@@ -258,9 +258,9 @@ void InitCCSys()
     ccSys->debugLayer.Init( 32766, 0 );
     ccSys->stillLayer.Init( 32767, ccSys->debugLayer.view );
     ccRefrashDL();
-    ccDLSort::buffTop = (ccDLSortNode *)ccMalloc( 20480 );
+    ccDLSort::buffTop = (ccDLSortNode *)ccMalloc( 1024 * sizeof( ccDLSortNode ) );
     ccDLSort::buffNow = ccDLSort::buffTop;
-    ccDLSort::buffEnd = (ccDLSortNode *)( (char *)ccDLSort::buffTop + 20480 );
+    ccDLSort::buffEnd = ccDLSort::buffTop + 1024;
     fontInit();
     cc3d = new ccDrawEnv;
     ccDrawEnv::active = cc3d;
