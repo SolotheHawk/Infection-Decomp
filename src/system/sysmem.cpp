@@ -22,7 +22,6 @@ ccHeapFreeList2 ccHeapFree::freeTbl[257];
 ccHeap::InitFirst
 ================
 */
-#ifdef NON_MATCHING // 00100370 InitFirst__6ccHeapFv OPEN: 19 of 97 words, register/schedule: retail stores useSize and useMax ahead of the two masks, and gives the list loop its index in a1 and its offset in a0, the other way round here
 void ccHeap::InitFirst()
 {
     ccHeapFree *free;
@@ -34,16 +33,15 @@ void ccHeap::InitFirst()
     heap_size = 0x1ffe000 - ( (int)( (char *)_end + ( (int)_stack_size + 0x1000 ) ) + 0x1000 );
     ht = (ccHeap *)malloc( heap_size - 16 );
     ccASSERT( ht );
-    he = (ccHeap *)( (unsigned int)ht + heap_size ) - 1;
-    ht = (ccHeap *)( ( (unsigned int)ht + 15 ) & ~15 );
-    he = (ccHeap *)( (unsigned int)( he - 1 ) & ~15 );
-    useSize = 0;
-    useMax = 0;
+    he = (ccHeap *)( (int)ht + heap_size - 16 ) - 1;
+    ht = (ccHeap *)( ( (int)ht + 15 ) & ~15 );
+    he = (ccHeap *)( (int)he & ~15 );
     heapTop = ht;
-    useEnd = (unsigned int)( ht + 1 );
     heapEnd = he;
     heapNow = ht;
     useEndB = (unsigned int)he;
+    useEnd = (unsigned int)( ht + 1 );
+    useMax = useSize = 0;
     ccHeapFree::InitTbl();
     ht->before = 0;
     ht->next = he;
@@ -55,7 +53,6 @@ void ccHeap::InitFirst()
     free->heap = ht;
     free->AddTbl( (unsigned int)he - (unsigned int)free );
 }
-#endif
 
 /*
 ================
