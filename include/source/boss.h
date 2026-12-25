@@ -201,6 +201,8 @@ public:
     void ReleaseAfterImage();
     ccBossAfterImageEx *EntryAfterImageAnm( ccAnm *a, float *p, float *d, ENTRYAFTERIMAGE_T *eai );
     void EntryCmndTarget();
+    // invented name: whether the command target was taken off (ccBossSkillDamage puts it back afterwards)
+    int GetEraseTarget() { return m_bEraseTarget; }
     void InitStageEffect();
     void InitBossEffect( int  );
     void InitCenterPos();
