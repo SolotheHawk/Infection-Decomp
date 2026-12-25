@@ -83,7 +83,6 @@ void ccThSkillDelete( void * )
 ccSkillCheck
 ================
 */
-#ifdef NON_MATCHING // 005723e0 ccSkillCheck__FP6ccChar OPEN: 33 of 78 words, control flow: retail shares one return block across the actNum 17/18 tests (compiled: ternary value)
 int ccSkillCheck( ccChar *cp )
 {
     ccSkill *sp;
@@ -95,7 +94,7 @@ int ccSkillCheck( ccChar *cp )
         if ( sp->creator == cp && sp->ID != 0 && sp->endFlag == 0 && ( cp->base->type & 0x0700000f ) )
         {
             if ( sp->unwired == 1 || ( ccGetSkillParam( sp->ID )->type & 1 ) ||
-                 ( ( ccGetSkillParam( sp->ID )->type & 2 ) ? plw.pw->actNum == 17 : plw.pw->actNum == 18 ) )
+                 ( ( ccGetSkillParam( sp->ID )->type & 2 ) && plw.pw->actNum == 17 ) || plw.pw->actNum == 18 )
             {
                 return sp->ID;
             }
@@ -103,7 +102,6 @@ int ccSkillCheck( ccChar *cp )
     }
     return 0;
 }
-#endif
 
 /*
 ================
