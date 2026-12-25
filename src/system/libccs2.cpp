@@ -4207,7 +4207,7 @@ void ccAnm::NoteProcess()
 ccAnm::_AnimateForward
 ================
 */
-#ifdef NON_MATCHING // 00152270 _AnimateForward__5ccAnmFUi OPEN: 60 of 98 words, register: the shifted frame is coalesced into a2 (retail keeps it in s1 and moves it), one move and one nop short
+#ifdef NON_MATCHING // 00152270 _AnimateForward__5ccAnmFUi OPEN: 16 of 98 words, register/schedule: retail keeps fnow in s0 and flg in s2 (ours s2 and s0) and stores frameCnt before the fnow test; lines: retail files the frameCnt shift and the test under two lines
 int ccAnm::_AnimateForward( unsigned int addframe )
 {
     ccAnmCtrlWork *now;
@@ -4219,14 +4219,14 @@ int ccAnm::_AnimateForward( unsigned int addframe )
     noteRoot->DelAll();
     noteRoot = 0;
     fnow = frameNow;
-    fmax = ( anmChunk->frameMax - 1 ) << 8;
     fdec = addframe + ( ( frameNow << 8 ) + frameCnt );
+    fmax = ( anmChunk->frameMax - 1 ) << 8;
     flg = 0;
     if ( fdec > fmax )
     {
-        flg = 1;
         addframe -= fdec - fmax;
         fdec = fmax;
+        flg = 1;
     }
     if ( addframe )
     {
@@ -4237,8 +4237,7 @@ int ccAnm::_AnimateForward( unsigned int addframe )
     }
     stream->readBuff = &reader;
     frameCnt = fdec & 0xff;
-    fdec >>= 8;
-    if ( fnow != fdec )
+    if ( fnow != ( fdec >>= 8 ) )
     {
         frameNow = fdec;
         stream->anm = this;
