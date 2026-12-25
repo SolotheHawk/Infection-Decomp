@@ -75,6 +75,8 @@ public:
     void SetShift( int s ) { shift = s; }
     void SetAlpha( int a ) { alpha = a; }
     void SetMulti( int m ) { multi = m; }
+    // invented name: the view of the packet's layer (ccShadowModel::Draw's view is recorded like its shd, sysdrawenv.h)
+    ccView *GetView() { return layer.view; }
     void FillShadowBuff( unsigned char alpha );
     void SetShadowGSReg( ccLayer *layer, short tbp0, short zbp0, short tpsm, unsigned char tw, unsigned char th );
     ccShadowPacketList *GetPacketList( int alpha );

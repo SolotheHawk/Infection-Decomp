@@ -32,6 +32,9 @@ public:
     // invented name: inline setter (WORLD_MAN::GO loads the environment after the packet, into another
     // register than a plain store)
     void SetShadowPacket( ccShadowPacket *p ) { shadowPacket = p; }
+    // invented name: its reading counterpart (the debug info records ccShadowModel::Draw's shd in v0 while the code
+    // keeps it in s2: a local set from an inline's result)
+    ccShadowPacket *GetShadowPacket() { return shadowPacket; }
     // invented name: the shadow's alpha from a transparency, 0 to 1 (ccBoss::Draw loads the environment
     // before the conversion's fptosi call, and sets 128 as SetShadowAlpha( 1.0f ))
     void SetShadowAlpha( float rate ) { shadowAlpha = ( (int)( 256.0f * rate ) + 1 ) >> 1; }

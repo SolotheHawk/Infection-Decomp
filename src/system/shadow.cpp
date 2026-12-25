@@ -500,22 +500,21 @@ static inline void ccShadowSetRefTag( _sceDmaTag *tag, void *data, unsigned int 
 ccShadowModel::Draw
 ================
 */
-#ifdef NON_MATCHING // 001412b0 Draw__13ccShadowModelFP16ccDrawModelParam OPEN: 170 of 428 words, register/schedule: same instructions; s and param trade saved registers (retail s3 and s5)
 void ccShadowModel::Draw( ccDrawModelParam *param )
 {
+    ccShadowPacket *shd;
     int alpha;
     Spad01 *s;
-    ccShadowPacket *shd;
-    shdTransPacket *pk;
-    float w;
-    float nc;
-    ccLayer *layer;
     ccView *view;
+    int bf;
+    float w;
     float h;
-    int bf = 0; // the debug info records it; nothing reads it
+    float nc;
     float f;
+    ccLayer *layer;
+    shdTransPacket *pk;
 
-    shd = ccDrawEnv::active->shadowPacket;
+    shd = ccDrawEnv::active->GetShadowPacket();
     if ( !shd )
     {
         return;
@@ -556,12 +555,13 @@ void ccShadowModel::Draw( ccDrawModelParam *param )
         sceVu0ScaleVector( s->sv, s->sv, ccDrawEnv::active->shadowLength );
     }
     s->sv[3] = 0;
-    view = shd->layer.view;
+    view = shd->GetView();
     sceVu0MulMatrix( s->ls, view->world_screen, *param->local_world );
     sceVu0CopyVector( s->bbox[0], bbox->vertex[0] );
     sceVu0CopyVector( s->bbox[1], bbox->vertex[1] );
     sceVu0ScaleVector( s->bbox[2], s->ln, ccDrawEnv::active->shadowLength );
-    if ( _ccCheckBoundingBoxEx( s->bbox, view, s->ls, (int)mc0_CheckBoundingBoxShadow >> 3 ) )
+    bf = _ccCheckBoundingBoxEx( s->bbox, view, s->ls, (int)mc0_CheckBoundingBoxShadow >> 3 );
+    if ( bf )
     {
         sceVu0UnitMatrix( s->m0 );
         s->m0[0][0] = s->m0[1][1] = s->m0[2][2] = vertexScale;
@@ -581,7 +581,7 @@ void ccShadowModel::Draw( ccDrawModelParam *param )
         sceVu0MulMatrix( s->ls, s->m0, s->ls );
         sceVu0CopyMatrix( s->lc, s->ls );
         sceVu0UnitMatrix( s->cs );
-        nc = view->bboxClipMin[3];
+        nc = view->GetClipMinW();
         if ( nc < 8.0f )
         {
             nc = 8.0f;
@@ -629,7 +629,7 @@ void ccShadowModel::Draw( ccDrawModelParam *param )
             s->alpha1 = s->alpha2;
         }
         layer = &shd->layer;
-        pk = (shdTransPacket *)layer->packetCtrl.GetWork( sizeof( shdTransPacket ) );
+        pk = (shdTransPacket *)layer->GetWork( sizeof( shdTransPacket ) );
         if ( pk )
         {
             ccSetDmaTag( &pk->d0.dmaTag, 0x10, 19 );
@@ -651,11 +651,11 @@ void ccShadowModel::Draw( ccDrawModelParam *param )
             pk->d0.up.clipMin[0] = 0;
             pk->d0.up.clipMin[1] = 0;
             pk->d0.up.clipMin[2] = 0;
-            pk->d0.up.clipMin[3] = view->bboxClipMin[3];
+            pk->d0.up.clipMin[3] = view->GetClipMinW();
             pk->d0.up.clipMax[0] = 4095.75f;
             pk->d0.up.clipMax[1] = 4095.75f;
             pk->d0.up.clipMax[2] = 0;
-            pk->d0.up.clipMax[3] = view->bboxClipMax[3];
+            pk->d0.up.clipMax[3] = view->GetClipMaxW();
             sceVu0CopyMatrix( pk->d0.up.local_screen, s->ls );
             pk->d0.up.gtag0[0] =
                 SCE_GIF_SET_TAG( 2, 1, 1, SCE_GS_SET_PRIM( 5, 0, 0, 0, 1, 0, 0, 1, 0 ), 0, 1 );
@@ -681,7 +681,6 @@ void ccShadowModel::Draw( ccDrawModelParam *param )
     }
     ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================
