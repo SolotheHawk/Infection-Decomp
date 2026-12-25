@@ -13,9 +13,9 @@ This repository holds no game data. To build or check anything you need your own
 <!-- figures:begin status -->
 | state | functions |
 |---|---|
-| **matched** | **4,162 of 4,466 (93.19%)**, 82.59% of the code bytes |
+| **matched** | **4,164 of 4,466 (93.24%)**, 82.77% of the code bytes |
 | byte-exact, but held back by the code rules | 35 |
-| written, not matching yet | 221 |
+| written, not matching yet | 219 |
 | not written yet | 48 (11 of 198 source files are still missing) |
 
 With the matched code in place and retail's own bytes everywhere else, the rebuilt executable and its four overlays

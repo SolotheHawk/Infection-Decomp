@@ -2,8 +2,8 @@
 <style>text{font-family:-apple-system,Segoe UI,Helvetica,Arial,sans-serif}.t{font-size:17px;font-weight:600;fill:#e6e8ee}.l{font-size:13px;fill:#e6e8ee}.r{font-size:13px;font-weight:600;fill:#e6e8ee;text-anchor:end}.d{font-size:11px;fill:#9aa1b2}.rg{font-size:11px;font-weight:600;fill:#9aa1b2;letter-spacing:.5px}.k,.kb{font-size:9.5px;fill:#e6e8ee}.kb{stroke:#14161b;stroke-width:2.5px;stroke-linejoin:round}.m{fill:#4cc38a}.p{fill:#e5b567}.s{fill:#5d6f99}.n{fill:#3a3e49}.u{fill:#14161b}.g{fill:#1b1e25}.f{stroke:#14161b;stroke-width:.35}</style>
 <rect width="1100" height="756" rx="10" fill="#22252d"/>
 <text x="24" y="32" class="t">.hack//Infection: map of the code</text>
-<text x="24" y="62" class="l">Functions</text><text x="544" y="62" class="r">93.19%</text><rect x="24" y="69" width="520" height="12" rx="6" class="n"/><rect x="24" y="69" width="484.6" height="12" rx="6" class="m"/><text x="24" y="95" class="d">4,162 of 4,466 functions</text>
-<text x="556" y="62" class="l">Code bytes</text><text x="1076" y="62" class="r">82.59%</text><rect x="556" y="69" width="520" height="12" rx="6" class="n"/><rect x="556" y="69" width="429.5" height="12" rx="6" class="m"/><text x="556" y="95" class="d">2,299,608 of 2,784,400 bytes</text>
+<text x="24" y="62" class="l">Functions</text><text x="544" y="62" class="r">93.24%</text><rect x="24" y="69" width="520" height="12" rx="6" class="n"/><rect x="24" y="69" width="484.8" height="12" rx="6" class="m"/><text x="24" y="95" class="d">4,164 of 4,466 functions</text>
+<text x="556" y="62" class="l">Code bytes</text><text x="1076" y="62" class="r">82.77%</text><rect x="556" y="69" width="520" height="12" rx="6" class="n"/><rect x="556" y="69" width="430.4" height="12" rx="6" class="m"/><text x="556" y="95" class="d">2,304,676 of 2,784,400 bytes</text>
 <rect x="24" y="122" width="10" height="10" rx="2" class="m"/><text x="39" y="131" class="d">matches</text>
 <rect x="104" y="122" width="10" height="10" rx="2" class="s"/><text x="119" y="131" class="d">open or parked</text>
 <rect x="228" y="122" width="10" height="10" rx="2" class="n"/><text x="243" y="131" class="d">no source yet</text>
@@ -28,7 +28,7 @@
 <rect x="135.87" y="260.11" width="28.64" height="32.27" class="f m"/>
 <rect x="164.51" y="260.11" width="28.24" height="32.27" class="f m"/>
 <rect x="192.75" y="260.11" width="27.59" height="32.27" class="f m"/>
-<rect x="16.00" y="292.38" width="30.63" height="28.67" class="f s"/>
+<rect x="16.00" y="292.38" width="30.63" height="28.67" class="f m"/>
 <rect x="46.63" y="292.38" width="30.39" height="28.67" class="f m"/>
 <rect x="77.03" y="292.38" width="30.09" height="28.67" class="f s"/>
 <rect x="107.12" y="292.38" width="29.88" height="28.67" class="f m"/>
@@ -103,7 +103,7 @@
 <rect x="164.42" y="405.44" width="14.38" height="15.80" class="f m"/>
 <rect x="178.79" y="405.44" width="13.99" height="15.80" class="f m"/>
 <rect x="192.79" y="405.44" width="13.89" height="15.80" class="f m"/>
-<rect x="206.67" y="405.44" width="13.67" height="15.80" class="f s"/>
+<rect x="206.67" y="405.44" width="13.67" height="15.80" class="f m"/>
 <rect x="120.84" y="421.24" width="14.16" height="14.70" class="f m"/>
 <rect x="120.84" y="435.95" width="14.16" height="14.64" class="f m"/>
 <rect x="120.84" y="450.59" width="14.16" height="14.64" class="f m"/>
@@ -184,8 +184,8 @@
 <rect x="217.52" y="501.54" width="2.82" height="3.37" class="f m"/>
 <rect x="214.70" y="504.91" width="3.32" height="2.61" class="f m"/>
 <rect x="218.02" y="504.91" width="2.32" height="2.61" class="f m"/>
-<text x="19.0" y="178.0" class="kb">menu</text><text x="19.0" y="189.0" class="kb">73%</text>
-<text x="19.0" y="178.0" class="k">menu</text><text x="19.0" y="189.0" class="k">73%</text>
+<text x="19.0" y="178.0" class="kb">menu</text><text x="19.0" y="189.0" class="kb">75%</text>
+<text x="19.0" y="178.0" class="k">menu</text><text x="19.0" y="189.0" class="k">75%</text>
 <rect x="15.4" y="508.9" width="205.5" height="116.3" class="u"/>
 <rect x="16.00" y="509.51" width="31.27" height="42.93" class="f m"/>
 <rect x="16.00" y="552.44" width="31.27" height="37.74" class="f m"/>
