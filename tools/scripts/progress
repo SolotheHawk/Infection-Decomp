@@ -4,7 +4,7 @@
 # totals it computes must equal `report`'s; run it after `check` passes on main, with the README's figures.
 source "$(dirname "$0")/common.sh"
 out=${1:-docs/progress.svg}
-# the README states `GATE OK`: only after a gate run on this commit, with the byte count report gives
+# the README states that the rebuilt images are identical to retail's: only after a gate run on this commit, with the byte count report gives
 if [ -n "$(git status --porcelain -- src include config 2>/dev/null)" ]; then
   echo "progress: uncommitted changes in src/ include/ config/: commit and run check first"; exit 1
 fi

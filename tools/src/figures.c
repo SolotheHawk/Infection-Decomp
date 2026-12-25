@@ -5,8 +5,9 @@
  * UNINIT, HELPER, PROVISIONAL: `report`'s counts of matches that rest on config/uninit/, on config/helper-regs.tsv and
  * on the provisional rulings.
  * A block is the text between `<!-- figures:begin NAME -->` and `<!-- figures:end NAME -->`; the markers stay.
- * Blocks: measures (the table and the gate/data/units bullets), rest (the matches that rest on a table or a
- * provisional ruling), parked (the parked-work and unwritten-units bullets). Totals count game and inline functions of the function table, as report does. */
+ * Blocks: status (one row per state, adding up to every target, and the gate and data line), rest (the matches that
+ * rest on a table or a provisional ruling). Totals count game and inline functions of the function table, as report
+ * does. */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -43,67 +44,50 @@ int main(int argc, char **argv) {
         if (nfn < MAXF) { strncpy(fn[nfn].unit, col[3], 99); strncpy(fn[nfn].sym, col[6], 199); fn[nfn++].size = atoi(col[2]); }
         if (unit_idx(col[3]) < 0 && nunit < MAXU) units[nunit++] = strdup(col[3]);
     }
-    long ok = 0, okb = 0, bm = 0, bmb = 0, pend = 0;
+    long ok = 0, okb = 0, pend = 0;
     char *rt = rd(argv[3], &n);
     for (char *l = strtok_r(rt, "\n", &save); l; l = strtok_r(NULL, "\n", &save)) {
         if (split(l, col, 4) < 3) continue;
         int sz = 0;
         for (int i = 0; i < nfn; i++) if (!strcmp(fn[i].sym, col[1]) && !strcmp(fn[i].unit, col[0])) { sz = fn[i].size; break; }
         if (!sz) for (int i = 0; i < nfn; i++) if (!strcmp(fn[i].sym, col[1])) { sz = fn[i].size; break; }
-        if (!strcmp(col[2], "MATCH")) { ok++; okb += sz; bm++; bmb += sz; }
-        else if (!strcmp(col[2], "MATCH-PENDING")) { pend++; bm++; bmb += sz; }
+        if (!strcmp(col[2], "MATCH")) { ok++; okb += sz; }
+        else if (!strcmp(col[2], "MATCH-PENDING")) pend++;
     }
     int withsrc = 0;
     for (int i = 0; i < nunit; i++) { char p[600]; struct stat st; snprintf(p, sizeof p, "%s/%s", argv[5], units[i]);
         if (!stat(p, &st)) withsrc++; }
-    /* walls: unwritten bodies by unit, written walls, parked pending */
-    long wtot = 0, unw = 0, order = 0; int cnt[MAXU] = { 0 };
+    /* walls: every parked function, and the empty bodies among them */
+    long wtot = 0, unw = 0;
     char *wt = rd(argv[4], &n);
     for (char *l = strtok_r(wt, "\n", &save); l; l = strtok_r(NULL, "\n", &save)) {
         int c = split(l, col, 16); if (c < 4) continue;
         wtot++;
-        if (!strncmp(col[3], "register/schedule or referent", 29)) order++;
-        if (strstr(col[3], "unwritten")) { unw++; int u = unit_idx(col[0]); if (u >= 0) cnt[u]++; }
+        if (strstr(col[3], "unwritten")) unw++;
     }
     long pp = atol(argv[7]), walls = wtot - unw - pp;
-    char a[32], b[32], c[32], d[32], e[32], f[32], g[32];
-    commas(total, a); commas(ok, b); commas(okb, c); commas(bm, d); commas(bmb, e); commas(bmb, f); commas(atol(argv[6]), g);
+    /* no source yet: the empty bodies, and every function of a unit that has no file */
+    long none = total - ok - pend - wtot + unw;
+    char a[32], b[32], g[32];
+    commas(total, a); commas(ok, b); commas(atol(argv[6]), g);
 
-    char m[4096], pk[4096];
+    char m[4096], rs[1024];
     snprintf(m, sizeof m,
-        "| measure | functions | code bytes |\n|---|---|---|\n"
-        "| **matched under the rules** (byte-exact, and passes the code rules and the local-variable census) | **%s of %s (%.2f%%)** | %s (%.2f%%) |\n"
-        "| byte-exact (including the matches above) | %s | %s (%.2f%%) |\n"
-        "| byte-exact but held back (`MATCH-PENDING`, kept parked) | %ld | |\n\n"
-        "- **Byte gate:** `GATE OK`, %s bytes from source, the same count `report` gives. The ELF's `main` image and all four overlays, rebuilt from\n"
-        "  the compiled objects, hash to `config/gate.sha1`.\n"
-        "- **Data check:** all %s data objects the build defines match retail's.\n"
-        "- **Units:** %d of %d have source. The rest still come from the retail bytes.\n",
-        b, a, 100.0 * ok / total, c, 100.0 * okb / bytes, d, e, 100.0 * bmb / bytes, pend + atol(argv[7]), f, g, withsrc, nunit);
-    /* unwritten by unit, largest first */
-    int ord[MAXU], no = 0; for (int i = 0; i < nunit; i++) if (cnt[i]) ord[no++] = i;
-    for (int i = 0; i < no; i++) for (int j = i + 1; j < no; j++) if (cnt[ord[j]] > cnt[ord[i]] ||
-        (cnt[ord[j]] == cnt[ord[i]] && strcmp(units[ord[j]], units[ord[i]]) < 0)) { int t = ord[i]; ord[i] = ord[j]; ord[j] = t; }
-    char lst[1024] = ""; 
-    for (int i = 0; i < no; i++) { const char *u = strrchr(units[ord[i]], '/'); u = u ? u + 1 : units[ord[i]];
-        char t[200]; snprintf(t, sizeof t, "%s%s%s in `%s`", i ? (", ") : "", word(cnt[ord[i]]), "", u);
-        strcat(lst, t); }
-    snprintf(pk, sizeof pk,
-        "- **Parked work.** %ld functions are parked: %ld byte-exact but `MATCH-PENDING`, %ld written but not yet matching and\n"
-        "  %ld not yet written%s%s%s. `tools/scripts/walls` lists each with its class and reason.\n"
-        "- **Order and registers.** In %ld of the %ld written ones the calls, branches and size already agree with retail; only\n"
-        "  instruction order or register choice differs. Two causes are known: an inline helper of the original that isn't\n"
-        "  restored yet, and compiler state left over from earlier functions (above). The rest are open.\n"
-        "- **Unwritten units.** %d units have no source yet. `tools/scripts/scaffold UNIT` starts one.\n",
-        wtot, pp, walls, unw, no ? " (" : "", lst, no ? ")" : "", order, walls, nunit - withsrc);
-    char rs[1024];
-    snprintf(rs, sizeof rs, "Today %s matches rest on the first table, %s on the second and %s on the provisional rulings under\n"
-        "[Open questions](#open-questions); `tools/scripts/report` prints all three.\n", argv[8], argv[9], word(atoi(argv[10])));
+        "| state | functions |\n|---|---|\n"
+        "| **matched** | **%s of %s (%.2f%%)**, %.2f%% of the code bytes |\n"
+        "| byte-exact, but held back by the code rules | %ld |\n"
+        "| written, not matching yet | %ld |\n"
+        "| not written yet | %ld (%d of %d source files are still missing) |\n\n"
+        "The game's executable and its four overlays, rebuilt with the matched code in place, are identical to retail's, and\n"
+        "so are all %s data objects defined so far.\n",
+        b, a, 100.0 * ok / total, 100.0 * okb / bytes, pend + pp, walls, none, nunit - withsrc, nunit, g);
+    snprintf(rs, sizeof rs, "Today %s matches rest on `config/uninit/`, %s on `config/helper-regs.tsv`, and %s are provisional.\n",
+        argv[8], argv[9], word(atoi(argv[10])));
 
     char *rm = rd(argv[1], &n); char *out = malloc(n + 16384); out[0] = 0;
-    const char *names[] = { "measures", "rest", "parked" }; const char *txt[] = { m, rs, pk };
+    const char *names[] = { "status", "rest" }; const char *txt[] = { m, rs };
     char *cur = rm;
-    for (int k = 0; k < 3; k++) {
+    for (int k = 0; k < 2; k++) {
         char bg[80], en[80]; snprintf(bg, sizeof bg, "<!-- figures:begin %s -->", names[k]); snprintf(en, sizeof en, "<!-- figures:end %s -->", names[k]);
         char *s = strstr(cur, bg), *e2 = s ? strstr(s, en) : NULL;
         if (!s || !e2) { fprintf(stderr, "figures: markers for '%s' missing in %s\n", names[k], argv[1]); return 1; }
