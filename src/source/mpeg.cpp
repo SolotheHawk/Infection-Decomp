@@ -104,23 +104,21 @@ static int defMain( void * )
 readMpeg
 ================
 */
-#ifdef NON_MATCHING // 00409fe0 readMpeg__FP8VideoDecP7ReadBufP7StrFile OPEN: 105 of 169 words, register/schedule: writerest is kept in s0, retail has it in v0
 static int readMpeg( VideoDec *vd, ReadBuf *rb, StrFile *file )
 {
-    int readrest;                            // s3
+    int readrest;
     int isPaused = 0;                        // recorded in the debug info; nothing reads it
     unsigned int pushed = 0;                 // recorded in the debug info; nothing reads it
     unsigned int button_old = 0;             // recorded in the debug info; nothing reads it
-    int isStarted;                           // s5
-    int proceed;                             // s4
-    int count;                               // s4
-    int writerest;                           // s0
-    int getsize;                             // v0
-    int putsize;                             // v0
-    unsigned char *put_ptr;                  // sp+136
-    unsigned char *get_ptr;                  // sp+140
-    unsigned int ctrlmask;                   // v0
-
+    int isStarted;
+    int proceed;
+    int count;
+    int writerest;
+    int getsize;
+    int putsize;
+    unsigned char *put_ptr;
+    unsigned char *get_ptr;
+    unsigned int ctrlmask;
     writerest = file->size;
     readrest = writerest;
     isStarted = 0;
@@ -136,7 +134,7 @@ static int readMpeg( VideoDec *vd, ReadBuf *rb, StrFile *file )
         putsize = readBufBeginPut( rb, &put_ptr );
         if ( readrest > 0 && putsize >= 0x10000 )
         {
-            proceed = strFileRead( file, put_ptr, putsize );
+            proceed = strFileRead( file, put_ptr, 0x10000 );
             readBufEndPut( rb, proceed );
             readrest -= proceed;
         }
@@ -175,7 +173,6 @@ static int readMpeg( VideoDec *vd, ReadBuf *rb, StrFile *file )
     thEndFlag = 1;
     return 1;
 }
-#endif
 
 /*
 ================
