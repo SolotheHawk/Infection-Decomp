@@ -315,6 +315,8 @@ static void CheckFile( const char *path )
     char volNames[1024] = "";
     int markLine = -100, schedOff = 0, schedMarked = 0;   /* the last PROVISIONAL-PRAGMA marker, and the region */
     int r18Line = -100;
+    int unitDeclLine = -100;                              /* the last UNIT-DECLARATION marker, and its global */
+    char unitDecl[128] = "";
 
     if ( !f ) { fprintf( stderr, "rules: cannot open %s\n", path ); return; }
     while ( fgets( raw, sizeof raw, f ) )
@@ -339,6 +341,10 @@ static void CheckFile( const char *path )
             if ( m ) { volLine = ln; snprintf( volNames, sizeof volNames, "%s", m + strlen( mark ) ); }
         }
         if ( strstr( raw, "RULE-EXCEPTION: R18" ) ) r18Line = ln;
+        {
+            const char *mark = "RULE-EXCEPTION: R2, UNIT-DECLARATION:", *m = strstr( raw, mark );
+            if ( m && sscanf( m + strlen( mark ), " %127[A-Za-z0-9_]", unitDecl ) == 1 ) unitDeclLine = ln;
+        }
         snprintf( line, sizeof line, "%s", raw );
         Strip( line, &inBlock, comment, sizeof comment );
         s = line;
@@ -380,9 +386,14 @@ static void CheckFile( const char *path )
             if ( e > p ) snprintf( pendingName, sizeof pendingName, "%.*s", (int)( e - p ), p );
         }
 
-        /* R2: extern outside a header */
+        /* R2: extern outside a header; a unit's own declaration the debug info proves is marked right above it */
         if ( isSource && Token( s, "extern" ) && !strstr( s, "\"C\"" ) )
-            Finding( path, ln, fn, "match", "R2", "extern declaration outside a header" );
+        {
+            if ( ln - unitDeclLine <= 4 && Token( s, unitDecl ) )
+                Finding( path, ln, fn, "advisory", "R2", "the unit's own declaration (AGENTS.md, UNIT-DECLARATION ruling)" );
+            else
+                Finding( path, ln, fn, "match", "R2", "extern declaration outside a header" );
+        }
 
         /* R18: inline assembly */
         if ( Token( s, "asm" ) || Token( s, "__asm" ) || Token( s, "__asm__" ) )

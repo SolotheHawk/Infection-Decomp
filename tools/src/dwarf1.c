@@ -814,10 +814,12 @@ MODE void ModeFunc( const char *key )
     if ( !found ) die( "function not found" );
 }
 
-/* a global or file-static variable: its declaration, address, and every unit whose debug info records it */
+/* a global or file-static variable: its declaration, address, and every unit whose debug info records it, with
+   the unit's own declaration where it differs from the first (an array one unit declares with no size) */
 MODE void ModeVar( const char *name )
 {
     int i, found = 0;
+    char first[640] = "";
     for ( i = 0; i < g_numEnt; i++ )
     {
         Entry *cu = &g_ent[i], *e;
@@ -825,16 +827,19 @@ MODE void ModeVar( const char *name )
         /* unit-level entries only: a local variable there is a file static, not a function's local */
         for ( e = FirstChild( cu ); e; e = NextChild( cu, e ) )
         {
-            char type[512], decl[640], loc[96];
+            char type[512], decl[640], loc[96], *z;
             int isStatic = e->tag == TAG_local_variable;
             if ( e->tag != TAG_global_variable && !isStatic ) continue;
             if ( !Name( e ) || strcmp( Name( e ), name ) ) continue;
             TypeOfAttr( e, type, sizeof type );
             Decl( type, name, decl, sizeof decl );
+            if ( ( z = strstr( decl, "[0]" ) ) ) memmove( z + 1, z + 2, strlen( z + 2 ) + 1 );   /* no size recorded */
             Location( e, loc, sizeof loc );
+            if ( !found ) snprintf( first, sizeof first, "%s", decl );
             if ( !found++ ) printf( "%s%s;    // %s\n", isStatic ? "static " : "", decl, loc );
             if ( isStatic ) printf( "//   in %s (its own copy, %s)\n", BaseName( Name( cu ) ), loc );
-            else printf( "//   in %s (entry %x)\n", BaseName( Name( cu ) ), e->off );
+            else printf( "//   in %s (entry %x)%s%s\n", BaseName( Name( cu ) ), e->off,
+                         strcmp( decl, first ) ? ", declared there as: " : "", strcmp( decl, first ) ? decl : "" );
         }
     }
     if ( !found ) die( "variable not found" );

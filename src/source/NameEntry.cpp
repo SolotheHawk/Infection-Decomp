@@ -7,7 +7,6 @@
 #include "source/menuwin.h"
 #include "source/opening.h"
 #include "source/sdmng.h"
-#include "source/sndSYS.h"
 #include "source/sndlib.h"
 #include "system/font.h"
 #include "system/sprite.h"
@@ -18,17 +17,16 @@
 #include <stdio.h>
 #include <string.h>
 
+// RULE-EXCEPTION: R2, UNIT-DECLARATION: hdSynPortVol. Retail's debug info records it here as unsigned int with no size,
+// where the sound units record unsigned short [4] (sndSYS.h): the original's mismatch. Init reads it absolutely, as the
+// compiler reads an array of unknown size
+extern unsigned int hdSynPortVol[];
+
 // invented name: stores the player's real name (a ccSaveData member; retail loads the argument before it adds
 // the field's offset)
 static inline void ccSetPlRealName( ccSaveData *s, char *name )
 {
     strcpy( s->plRealName, name );
-}
-
-// invented name: a port's volume (retail loads the value before the port)
-static inline void ccSetPortVol( int port, unsigned short vol )
-{
-    ccPortVolSet( port, vol );
 }
 
 /*
@@ -1876,7 +1874,6 @@ NameEntry_Control::~NameEntry_Control()
 NameEntry_Control::Init
 ================
 */
-#ifdef NON_MATCHING // 004195b0 Init__17NameEntry_ControlFv OPEN: 12 of 761 words, referent: retail reads hdSynPortVol absolutely, and this unit's debug info records it with no size (`[]`), the sound units' with [4]: the original declared it here itself. Exact with `extern unsigned short hdSynPortVol[];` in place of sndSYS.h, which R2 forbids
 void NameEntry_Control::Init()
 {
     int n;
@@ -2007,9 +2004,8 @@ void NameEntry_Control::Init()
     m_Transparency = 128;
     m_SubTrans = 10;
     m_winTrans = 128;
-    ccSetPortVol( 0, hdSynPortVol[0] );
+    ccPortVolSet( 0, hdSynPortVol[0] );
 }
-#endif
 
 /*
 ================
