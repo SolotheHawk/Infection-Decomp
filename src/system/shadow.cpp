@@ -695,8 +695,7 @@ void ccShadowPacket::SetShadowGSReg( ccLayer *layer, short tbp0, short zbp0, sho
     pk = (gss_Packet *)layer->packetCtrl.GetWork( sizeof( gss_Packet ) );
     if ( pk )
     {
-        *(unsigned long *)pk = 0x20000009;
-        layer->packetCtrl.AddPacketFront( (_sceDmaTag *)pk, (_sceDmaTag *)pk );
+        layer->AddWork( pk, sizeof( gss_Packet ) );
         pk->nextTag.p[0] = 0;
         pk->nextTag.p[1] = 0;
         pk->vif0Tag[0] = 0;
@@ -751,8 +750,7 @@ static void TransFrameBuffer( ccLayer *layer, short tbp0, short tpsm, unsigned c
     pk = (tfb_Packet *)layer->packetCtrl.GetWork( sizeof( tfb_Packet ) + sizeof( tfb_Gif01 ) );
     if ( pk )
     {
-        *(unsigned long *)pk = 0x20000011;
-        layer->packetCtrl.AddPacketFront( (_sceDmaTag *)pk, (_sceDmaTag *)pk );
+        layer->AddWork( pk, sizeof( tfb_Packet ) + sizeof( tfb_Gif01 ) );
         pk->nextTag.p[0] = 0;
         pk->nextTag.p[1] = 0;
         pk->vif0Tag[0] = 0;
@@ -827,8 +825,7 @@ static void FillTexBuffer( ccLayer *layer, short tbp0, short tpsm, unsigned char
     pk = (ftb_Packet *)layer->packetCtrl.GetWork( sizeof( ftb_Packet ) );
     if ( pk )
     {
-        *(unsigned long *)pk = 0x2000000c;
-        layer->packetCtrl.AddPacketFront( (_sceDmaTag *)pk, (_sceDmaTag *)pk );
+        layer->AddWork( pk, sizeof( ftb_Packet ) );
         pk->nextTag.p[0] = 0;
         pk->nextTag.p[1] = 0;
         pk->vif0Tag[0] = 0;
@@ -916,8 +913,7 @@ void ccShadowPacket::TransShadowTex( int flag )
     pk = (BuffTransShdPacket *)ccShadowGetTransPacket( layer, num );
     if ( pk )
     {
-        *(unsigned long *)pk = 0x20000000 + ( ( sizeof( BuffTransShdPacket ) + num * sizeof( BuffTransShdGif00_Sprite ) + 15 ) >> 4 ) - 1;
-        layer.packetCtrl.AddPacketFront( (_sceDmaTag *)pk, (_sceDmaTag *)pk );
+        layer.AddWork( pk, sizeof( BuffTransShdPacket ) + num * sizeof( BuffTransShdGif00_Sprite ) );
         pk->nextTag.p[0] = 0;
         pk->nextTag.p[1] = 0;
         pk->vif0Tag[0] = 0;
@@ -1002,8 +998,7 @@ void ccShadowPacket::FillShadowBuff( unsigned char alpha )
     pk = (fsb_Packet *)layer.packetCtrl.GetWork( sizeof( fsb_Packet ) + sizeof( fsb_Gif00_Sprite ) );
     if ( pk )
     {
-        *(unsigned long *)pk = 0x20000012;
-        layer.packetCtrl.AddPacketFront( (_sceDmaTag *)pk, (_sceDmaTag *)pk );
+        layer.AddWork( pk, sizeof( fsb_Packet ) + sizeof( fsb_Gif00_Sprite ) );
         pk->nextTag.p[0] = 0;
         pk->nextTag.p[1] = 0;
         pk->vif0Tag[0] = 0;

@@ -75,6 +75,14 @@ public:
     // invented name: a block of the layer's packet memory. The debug info shows it at the callers that keep the block
     // in a saved register and record it in v0 (ccEff::Draw, ccShadowModel::Draw): a local set from an inline's result
     void *GetWork( int size ) { return packetCtrl.GetWork( size ); }
+    // invented name: ends a block GetWork gave, size bytes long and one packet in itself, and adds it ahead of the
+    // layer's others: its DMA tag gets the rest of the block as its count (ccSprite::SendPacket, ccScFade::SendPacket
+    // and shadow.cpp's packets; retail's line table puts the tag and the linking on one line)
+    void AddWork( void *adrs, unsigned int size )
+    {
+        *(unsigned long *)adrs = (unsigned int)( ( ( size + 15 ) >> 4 ) - 1 + 0x20000000 );
+        AddPacketFront( (_sceDmaTag *)adrs, (_sceDmaTag *)adrs );
+    }
     static ccLayer *root;
 
     ccLayer *next;                               // 0x00

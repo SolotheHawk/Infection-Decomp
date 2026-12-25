@@ -68,6 +68,18 @@ struct S
 ccSprite::GetPacket
 ================
 */
+inline ccLayer *ccSprite::GetLayer()
+{
+    ccLayer *l;
+
+    l = layer;
+    if ( l == 0 )
+    {
+        l = ccLayer::active;
+    }
+    return l;
+}
+
 inline ccDma *ccSprite::GetPacket()
 {
     ccDma *p;
@@ -221,7 +233,6 @@ void ccSprite::SetPrim( int m, int t )
 ccSprite::SendPacket
 ================
 */
-#ifdef NON_MATCHING // 0015abb0 SendPacket__8ccSpriteFv OPEN: 12 of 179 words, register: after SetTag retail holds the reloaded packet in a0 and &useGrp->dtag0 in v1, ours in v1 and a0 (ccLayer::AddPacketFront, a helper with the layer, or no p: 41 words or more). `lines`: retail has each tag store and its add on one line
 void ccSprite::SendPacket()
 {
     ccDma *p;
@@ -231,11 +242,7 @@ void ccSprite::SendPacket()
     {
         return;
     }
-    l = layer;
-    if ( l == 0 )
-    {
-        l = ccLayer::active;
-    }
+    l = GetLayer();
     if ( packetNum && packet )
     {
         p = packet + 9;
@@ -248,8 +255,7 @@ void ccSprite::SendPacket()
             p->ul32[2] = 0x11000000;
             p->ul32[3] = pn | 0x50000000;
             ( p + 1 + pn - ( nreg + 1 ) )->ul64[0] |= 0x8000;
-            p->ul64[0] = (unsigned int)( ( (unsigned int)( ( pn + 1 ) * 16 + 15 ) >> 4 ) - 1 + 0x20000000 );
-            l->packetCtrl.AddPacketFront( &p->dmaTag, &p->dmaTag );
+            l->AddWork( p, ( pn + 1 ) * 16 );
         }
         else
         {
@@ -261,22 +267,18 @@ void ccSprite::SendPacket()
             p[1].ul64[0] = tag[0];
             p[1].ul64[1] = tag[1];
             p[1].ul32[0] |= packetNum;
-            p->ul64[0] = (unsigned int)( ( (unsigned int)( ( pn + 2 ) * 16 + 15 ) >> 4 ) - 1 + 0x20000000 );
-            l->packetCtrl.AddPacketFront( &p->dmaTag, &p->dmaTag );
+            l->AddWork( p, ( pn + 2 ) * 16 );
         }
     }
     if ( packet )
     {
         SetTag( (ccSpriteTex *)packet );
-        p = packet;
-        p->ul64[0] = 0x20000008;
-        l->packetCtrl.AddPacketFront( &p->dmaTag, &p->dmaTag );
+        l->AddWork( packet, 9 * 16 );
         Trans();
     }
     packetNum = 0;
     packet = 0;
 }
-#endif
 
 /*
 ================

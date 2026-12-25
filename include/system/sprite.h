@@ -36,6 +36,9 @@ public:
     // invented name: the packet's free end, the packet allocated in the layer's work memory on first use; 0
     // when there is none (retail inlines it in MakePacketStr and ccMask::SendPacketS)
     ccDma *GetPacket();
+    // the layer the sprite draws in: its own, else the active one (invented name; the debug info records the callers' l
+    // as an inline's result)
+    ccLayer *GetLayer();
     // invented names: the drawn size from ints and the place (ccMenuWindow's line drawing; retail takes no
     // address of the members there, which the pointer forms below do)
     void SetDrawSizeInt( int w, int h )

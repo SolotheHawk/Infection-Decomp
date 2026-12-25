@@ -89,8 +89,7 @@ void ccScFade::SendPacket()
 
     if ( !flipFlag )
     {
-        s = (S *)ccSys->spadAdrs;
-        ccSys->spadAdrs += sizeof( S );
+        s = (S *)ccSpadAlloc( sizeof( S ) );
         l = layer;
         if ( !l )
         {
@@ -114,7 +113,7 @@ void ccScFade::SendPacket()
         }
         if ( pn )
         {
-            pp = (ccDma *)l->packetCtrl.GetWork( ( pn * 9 + 1 ) * 16 + 112 );
+            pp = (ccDma *)l->GetWork( ( pn * 9 + 1 ) * 16 + 112 );
             if ( pp )
             {
                 p = pp + 8;
@@ -217,11 +216,9 @@ void ccScFade::SendPacket()
             p->ul32[2] = 0x11000000;
             p->ul32[3] = 0x50000000 | ( pn * 9 );
             p[( pn - 1 ) * 9 + 1].ul64[0] |= 0x8000;
-            p->ul64[0] = ( ( ( pn * 9 + 1 ) * 16 + 15u ) >> 4 ) + 0x1fffffff;
-            l->packetCtrl.AddPacketFront( &p->dmaTag, &p->dmaTag );
+            l->AddWork( p, ( pn * 9 + 1 ) * 16 );
             SetTag( (ccScFadeTexDL *)pp );
-            pp->ul64[0] = 0x20000006;
-            l->packetCtrl.AddPacketFront( &pp->dmaTag, &pp->dmaTag );
+            l->AddWork( pp, 7 * 16 );
         }
     }
 }
