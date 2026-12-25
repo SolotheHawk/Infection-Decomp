@@ -858,15 +858,13 @@ ccChar *ccEntryRtownPC( ccEntry *ent )
 ccRtownPC::ccRtownPC
 ================
 */
-#ifdef NON_MATCHING // 005067f0 __ct__9ccRtownPCFP7ccEntry OPEN: 9 of 945 words, register/schedule: retail stores thinkType = 0 after loading targetNum for the test (in the branch delay slot); ours stores it first. Statement orders, chained and accessor spellings do not move it
 ccRtownPC::ccRtownPC( ccEntry *ent )
 {
-    int i;                                   // s0
-    char weaponName[64];                     // sp+96
-    ccEntryParam *lep;                       // s1
-    char *posptr;                            // a0
-    unsigned short deg;                      // v0
-
+    int i;
+    char weaponName[64];
+    ccEntryParam *lep;
+    char *posptr;
+    unsigned short deg;
     lep = ent->ep;
     ccEntryParamCopy( &entParam, lep );
     sceVu0CopyVector( pos, lep->pos );
@@ -1021,9 +1019,9 @@ ccRtownPC::ccRtownPC( ccEntry *ent )
         targetNum = markPos[1];
         targetNumOld = targetNum;
         targetNumStart = markPos[0];
-        thinkType = 0;
         if ( targetNum != -1 )
         {
+            thinkType = 0;
             actNum = 6;
         }
         else
@@ -1056,7 +1054,6 @@ ccRtownPC::ccRtownPC( ccEntry *ent )
     destFunc = ccDestRtpc;
     sceVu0CopyVector( entParam.pos, pos );
 }
-#endif
 
 /*
 ================
