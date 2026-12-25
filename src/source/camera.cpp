@@ -928,7 +928,7 @@ void cameraParamChange( float *view, float *pos )
 cameraShockAbsorber
 ================
 */
-#ifdef NON_MATCHING // 001629b0 cameraShockAbsorber__Fv OPEN: 101 of 200 words, size/frame: register allocation of p, t, r, c
+#ifdef NON_MATCHING // 001629b0 cameraShockAbsorber__Fv OPEN: 39 of 200 words, register/schedule: registers of p, t, c, r only; retail sign-extends os in both halves of the zero-crossing test (the (short) cast stands for that and is not explained)
 void cameraShockAbsorber()
 {
     int mp;
@@ -970,7 +970,7 @@ void cameraShockAbsorber()
     oscillator += (short)( 0x10000 / vibrateCycle );
     *(u_long128 *)vibrateOffset = 0;
     vibrateOffset[2] = vibrateForce * sinf( DEG2RAD( oscillator ) );
-    if ( ( os >= 0 && oscillator < 0 ) || ( os < 0 && oscillator >= 0 ) )
+    if ( ( os >= 0 && oscillator < 0 ) || ( (short)os < 0 && oscillator >= 0 ) )
     {
         vibrateForce *= 0.2f;
     }
@@ -983,8 +983,7 @@ void cameraShockAbsorber()
     {
         if ( sfList[i].time > 0 )
         {
-            sfList[i].time--;
-            if ( sfList[i].time <= 0 )
+            if ( --sfList[i].time <= 0 )
             {
                 sfList[i].time = 0;
                 sfList[i].power = -1;
