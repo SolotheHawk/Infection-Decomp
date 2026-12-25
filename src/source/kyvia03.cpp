@@ -192,7 +192,6 @@ ccBossKyvia03::~ccBossKyvia03()
 ccBossKyvia03::Action
 ================
 */
-#ifdef NON_MATCHING // 004c8690 Action__13ccBossKyvia03Fv OPEN: 30 of 673 words, register/schedule: SpdDown argument load order and the f12 temp of the Xrot/20 expression
 void ccBossKyvia03::Action()
 {
     int Note;
@@ -330,7 +329,7 @@ void ccBossKyvia03::Action()
             DedDmgVec[0] = 0.0f;
             DeadGp = new ccParticleGenerator( &KyviaDmgGenerator[1], &KyviaDmgGeneratorForceField[2], &KyviaDmgGeneratorForceField[3], 0, 0 );
             DeadGp->SyncPos( DedDmgVec );
-            DeadGp->distSW = 0;
+            DeadGp->SetDistSW( 0 );
             startParticleGenerator( DeadGp );
             actCount = 0;
             ccSeOn3DNote( 192, pos, 48 );
@@ -360,15 +359,17 @@ void ccBossKyvia03::Action()
             {
                 DedDmgVec[0] += 5.0f;
             }
-            if ( actCount > 134 )
+            if ( actCount >= 135 )
             {
                 DedDmgVec[0] += 1.0f;
                 DedDmgVec[1] -= 0.5f;
                 DedDmgVec[2] -= 0.55f;
             }
-            if ( 1.0f < bossCam->Xrot * 100.0f )
+            if ( 1.0f < bossCam->GetXrot() * 100.0f )
             {
-                bossCam->Xrot -= bossCam->Xrot / 20.0f;
+                dmyX = bossCam->GetXrot() / 20.0f;
+                dmyX = bossCam->GetXrot() - dmyX;
+                bossCam->Xrot = dmyX;
             }
             DeadKyviaVoice();
             DeadKyviaCam();
@@ -400,7 +401,6 @@ void ccBossKyvia03::Action()
         break;
     }
 }
-#endif
 
 /*
 ================

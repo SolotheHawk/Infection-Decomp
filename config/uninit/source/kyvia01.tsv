@@ -1,3 +1,4 @@
 # source/kyvia01.cpp: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)
 # symbol	constants, numbered as `uninit` numbers them
+Action__13ccBossKyvia01Fv	12,14,16,18
 __ct__13ccBossKyvia01Fi	10

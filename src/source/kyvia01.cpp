@@ -187,7 +187,6 @@ ccBossKyvia01::~ccBossKyvia01()
 ccBossKyvia01::Action
 ================
 */
-#ifdef NON_MATCHING // 004b9640 Action__13ccBossKyvia01Fv OPEN: 23 of 609 words, register/schedule: SpdDown argument load order and the $f12 temp of Xrot / 20.0f; float order only partly the uninitialized byte
 void ccBossKyvia01::Action()
 {
     int Note;
@@ -347,9 +346,11 @@ void ccBossKyvia01::Action()
                 DedDmgVec[0] += 1.0f;
                 DedDmgVec[2] -= 0.15f;
             }
-            if ( 1.0f < bossCam->Xrot * 100.0f )
+            if ( 1.0f < bossCam->GetXrot() * 100.0f )
             {
-                bossCam->Xrot -= bossCam->Xrot / 20.0f;
+                dmyX = bossCam->GetXrot() / 20.0f;
+                dmyX = bossCam->GetXrot() - dmyX;
+                bossCam->Xrot = dmyX;
             }
             DeadKyviaVoice();
             DeadKyviaCam();
@@ -381,7 +382,6 @@ void ccBossKyvia01::Action()
         break;
     }
 }
-#endif
 
 /*
 ================

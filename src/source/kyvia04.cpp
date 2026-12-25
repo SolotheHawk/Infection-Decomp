@@ -434,14 +434,16 @@ void ccBossKyvia04::Action()
             {
                 DedDmgVec[0] += 5.0f;
             }
-            if ( actCount > 134 )
+            if ( actCount >= 135 )
             {
                 DedDmgVec[0] += 1.0f;
                 DedDmgVec[1] -= 0.5f;
             }
-            if ( 1.0f < bossCam->Xrot * 100.0f )
+            if ( 1.0f < bossCam->GetXrot() * 100.0f )
             {
-                bossCam->Xrot -= bossCam->Xrot / 20.0f;
+                dmyX = bossCam->GetXrot() / 20.0f;
+                dmyX = bossCam->GetXrot() - dmyX;
+                bossCam->Xrot = dmyX;
             }
             DeadKyviaVoice();
             DeadKyviaCam();

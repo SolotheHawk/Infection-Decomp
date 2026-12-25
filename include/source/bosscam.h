@@ -56,6 +56,8 @@ public:
     int HiRange;                                 // 0xd4
     float MaxRenge;                              // 0xd8
     float Xrot;                                  // 0xdc
+    // invented name: the camera's X rotation (retail loads it ahead of the constants it is compared with)
+    float GetXrot() { return Xrot; }
     short deg;                                   // 0xe0
     short memDircZ;                              // 0xe2
     short RemitRotMax;                           // 0xe4
