@@ -993,31 +993,42 @@ void ccThStaffRollLine::DrawFix()
 ccThStaffRollLine::Except
 ================
 */
-#ifdef NON_MATCHING // 00414100 Except__17ccThStaffRollLineFv OPEN: 64 of 66 words, register/schedule, size or frame: frame 64 against retail 80 (retail keeps more locals across the strlen call), not closed
+#ifdef NON_MATCHING // 00414100 Except__17ccThStaffRollLineFv OPEN: 4 of 66 words, register/schedule: retail keeps viewBuffer in s2 and index in s0, ours other saved registers
 void ccThStaffRollLine::Except()
 {
-    LINKELEMENT_T *link;
     int index;
-    int len;
+    char *viewBuffer;
+    ccSRData *data;
+    int bytes;
     int i;
-    for ( link = m_linkRoot; link != 0; link = link->next )
+    char *orgnStrBuffer;
+    unsigned char *a;
+    LINKELEMENT_T *link;
+
+    viewBuffer = m_viewBuffer;
+    link = m_linkRoot;
+    orgnStrBuffer = m_strBuild;
+    a = (unsigned char *)orgnStrBuffer;
+    while ( link )
     {
+        data = link->data;
         if ( link->x > 0 && link->x < 42 )
         {
             index = link->x / 12;
-            len = (int)strlen( link->data->str );
-            if ( 44 < index + len )
+            bytes = strlen( data->str );
+            if ( 44 < index + bytes )
             {
-                len = 44 - index;
+                bytes = 44 - index;
             }
-            for ( i = index; i < index + len; i++ )
+            for ( i = index; i < index + bytes; i++ )
             {
-                if ( m_strBuild[i] != ' ' )
+                if ( a[i] != ' ' )
                 {
-                    m_viewBuffer[i] = ' ';
+                    viewBuffer[i] = ' ';
                 }
             }
         }
+        link = link->next;
     }
 }
 #endif
