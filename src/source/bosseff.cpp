@@ -8745,10 +8745,10 @@ inline ccBossEffLightBallShock::ccBossEffLightBallShock( float *vp )
 {
     ccStream *ccsc;
     float zero[4];
-    float param[3];
+    float param[4];
 
     ccsc = ccStream::GetCCSAdrs( "xeffect" );
-    m_dome = new ccClump( (ccClumpChunk *)ccsc->GetChunkAdrsF( "CMP_ex31exp1", 0 ) );
+    m_dome = new ccClump( ccsc, "CMP_ex31exp1" );
     m_transparency = 1.0f;
     m_actCount = 0;
     m_scale = 0.0f;
@@ -8766,12 +8766,10 @@ inline ccBossEffLightBallShock::ccBossEffLightBallShock( float *vp )
 ccBossEffLightBallShockCreate
 ================
 */
-#ifdef NON_MATCHING // 00479dc0 ccBossEffLightBallShockCreate__FPf OPEN: 33 of 184 words, register/schedule: the local vectors of the constructor expanded here take other stack slots
 int ccBossEffLightBallShockCreate( float *pos )
 {
     return ccBossEffEntry( new ccBossEffLightBallShock( pos ) );
 }
-#endif
 
 /*
 ================
