@@ -889,7 +889,7 @@ static void ConvALCNum_ModelVertex( ccStreamReader *readPtr, unsigned char * &da
             ccAnmCopyU16( readPtr, dataPtr );
         }
         readPtr->ReadPadding( 4 );
-        dataPtr = (unsigned char *)( ( (unsigned int)dataPtr + 3 ) & ~3 );
+        dataPtr = (unsigned char *)( ( (int)dataPtr + 3 ) & ~3 );
     }
 }
 
@@ -939,7 +939,7 @@ static inline void ccAnmConvObjCtrl( ccStreamReader *readPtr, unsigned char * &d
     unsigned int idx;
     unsigned int flag;
 
-    idx = ccAnmFindCntIndex( tbl, num, readPtr->GetU32() );
+    idx = ccAnmFindCntIndex( tbl, num, readPtr->ReadU32() );
     flag = readPtr->GetU32();
     ctrl = (ccAnmObjCtrl *)operator new( 24 );
     ctrl->ccstag = 0x102;
@@ -958,7 +958,7 @@ static inline void ccAnmConvDistantLightCtrl( ccStreamReader *readPtr, unsigned 
 
     ctrl = (ccAnmDistantLightCtrl *)operator new( 20 );
     ctrl->ccstag = 0x603;
-    idx = ccAnmFindCntIndex( tbl, num, readPtr->GetU32() );
+    idx = ccAnmFindCntIndex( tbl, num, readPtr->ReadU32() );
     tbl[ idx ].ctrl = ctrl;
     *(unsigned int *)&ctrl->flag = readPtr->GetU32();
     ctrl->rot = ccAnmCtrlRot_SetCtrl( readPtr, dataPtr, ctrl->flag.rot, frameMax );
@@ -973,7 +973,7 @@ static inline void ccAnmConvDirectLightCtrl( ccStreamReader *readPtr, unsigned c
 
     ctrl = (ccAnmDirectLightCtrl *)operator new( 40 );
     ctrl->ccstag = 0x605;
-    idx = ccAnmFindCntIndex( tbl, num, readPtr->GetU32() );
+    idx = ccAnmFindCntIndex( tbl, num, readPtr->ReadU32() );
     tbl[ idx ].ctrl = ctrl;
     *(unsigned int *)&ctrl->flag = readPtr->GetU32();
     ctrl->trans = ccAnmCtrlFVec3_SetCtrl( readPtr, dataPtr, ctrl->flag.trans, frameMax );
@@ -993,7 +993,7 @@ static inline void ccAnmConvSpotLightCtrl( ccStreamReader *readPtr, unsigned cha
 
     ctrl = (ccAnmSpotLightCtrl *)operator new( 40 );
     ctrl->ccstag = 0x607;
-    idx = ccAnmFindCntIndex( tbl, num, readPtr->GetU32() );
+    idx = ccAnmFindCntIndex( tbl, num, readPtr->ReadU32() );
     tbl[ idx ].ctrl = ctrl;
     *(unsigned int *)&ctrl->flag = readPtr->GetU32();
     ctrl->trans = ccAnmCtrlFVec3_SetCtrl( readPtr, dataPtr, ctrl->flag.trans, frameMax );
@@ -1013,7 +1013,7 @@ static inline void ccAnmConvOmniLightCtrl( ccStreamReader *readPtr, unsigned cha
 
     ctrl = (ccAnmOmniLightCtrl *)operator new( 28 );
     ctrl->ccstag = 0x609;
-    idx = ccAnmFindCntIndex( tbl, num, readPtr->GetU32() );
+    idx = ccAnmFindCntIndex( tbl, num, readPtr->ReadU32() );
     tbl[ idx ].ctrl = ctrl;
     *(unsigned int *)&ctrl->flag = readPtr->GetU32();
     ctrl->trans = ccAnmCtrlFVec3_SetCtrl( readPtr, dataPtr, ctrl->flag.trans, frameMax );
@@ -1026,13 +1026,13 @@ static inline void ccAnmConvOmniLightCtrl( ccStreamReader *readPtr, unsigned cha
 // invented names: the pieces of ConvLCNum2ALCNum retail expands in place
 static inline void ccAnmConvKeyList( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
-    unsigned int i;
     unsigned int n;
+    unsigned int i;
 
     *( (unsigned int *&)dataPtr )++ = ccAnmFindCntIndex( tbl, num, readPtr->ReadU32() );
     n = ccAnmCopyU16( readPtr, dataPtr );
     readPtr->ReadPadding( 4 );
-    dataPtr = (unsigned char *)( ( (unsigned int)dataPtr + 3 ) & ~3 );
+    dataPtr = (unsigned char *)( ( (int)dataPtr + 3 ) & ~3 );
     for ( i = 0; i < n; i++ )
     {
         *( (unsigned int *&)dataPtr )++ = ccAnmFindCntIndex( tbl, num, readPtr->ReadU32() );
@@ -1134,10 +1134,9 @@ static inline void ccAnmConvMatFlags( ccStreamReader *readPtr, unsigned char * &
 ccAnmChunk::ConvLCNum2ALCNum
 ================
 */
-#ifdef NON_MATCHING // 00144e90 ConvLCNum2ALCNum__10ccAnmChunkFP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUiUs OPEN: 626 of 1196 words, register/schedule and size: the inlined key searches swap key and offset registers as in ConvALCNum_Obj and the light frame copies are 2 words longer; 0xff01 loads the cursor after the constant 1; lines: ccASSERT on two retail lines
 void ccAnmChunk::ConvLCNum2ALCNum( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned short  )
 {
-    unsigned int frame;                      // v0
+    unsigned int frame;
     unsigned short type;
 
     frame = 0;
@@ -1145,7 +1144,7 @@ void ccAnmChunk::ConvLCNum2ALCNum( ccStreamReader *readPtr, unsigned char * &dat
     {
         type = ccAnmCopyU16( readPtr, dataPtr );
         readPtr->ReadPadding( 4 );
-        dataPtr = (unsigned char *)( ( (unsigned int)dataPtr + 3 ) & ~3 );
+        dataPtr = (unsigned char *)( ( (int)dataPtr + 3 ) & ~3 );
         ccAnmCopyU32( readPtr, dataPtr );
         switch ( type )
         {
@@ -1221,7 +1220,6 @@ void ccAnmChunk::ConvLCNum2ALCNum( ccStreamReader *readPtr, unsigned char * &dat
         ccASSERT( num < 1024 );
     } while ( frame < 0xffffff00 );
 }
-#endif
 
 // part of this unit from here, as in retail (the line tables of its debug info)
 #include "anmctrl.cpp"
