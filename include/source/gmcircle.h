@@ -58,6 +58,9 @@ public:
     virtual unsigned char main();
     ccMagicCircle( ccEntry *ent );
     void createPart();
+    void initPart();                             // invented
+    void movePart();                             // invented
+    void drawPart();                             // invented
     void setPart( int ptype, float (*lmat)[4], int num );
     ccMcPart *getPart( int i ) { return &mcpart[i]; } // invented
     void deletePart()                            // invented: frees the parts' effects once (retail inlines it in ccDestMagicCircle)

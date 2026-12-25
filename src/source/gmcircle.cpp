@@ -61,6 +61,36 @@ void ccMcPart::fade()
     eff->color = lcol;
 }
 
+// invented name: counts one more circle, up to 10000
+static inline void ccCountCircle( ccSaveData *save )
+{
+    save->circleCount++;
+    if ( save->circleCount > 10000 )
+    {
+        save->circleCount = 10000;
+    }
+}
+
+// invented name: counts one more completed field circle, up to 10000
+static inline void ccCountCompleteField( ccSaveData *save )
+{
+    save->circleCompleteFieldCount++;
+    if ( save->circleCompleteFieldCount > 10000 )
+    {
+        save->circleCompleteFieldCount = 10000;
+    }
+}
+
+// invented name: counts one more completed dungeon circle, up to 10000
+static inline void ccCountCompleteDungeon( ccSaveData *save )
+{
+    save->circleCompleteDungeonCount++;
+    if ( save->circleCompleteDungeonCount > 10000 )
+    {
+        save->circleCompleteDungeonCount = 10000;
+    }
+}
+
 /*
 ================
 ccMcPart::main
@@ -409,22 +439,15 @@ ccMagicCircle::ccMagicCircle( ccEntry *ent )
 
 /*
 ================
-ccMagicCircle::main
+ccMagicCircle::initPart
 ================
 */
-#ifdef NON_MATCHING // 00455b60 main__13ccMagicCircleFv OPEN: 276 of 439 words, 8 words longer than retail: this and pa swap s1/s2 (AGENTS.md, inline context), and retail reaches saveData's counter with one folded lh where this build forms the address first
-
-unsigned char ccMagicCircle::main()
+// invented name: makes the parts on the first frame
+inline void ccMagicCircle::initPart()
 {
-    float rate;
     int i;
     ccMcPart *pa;
 
-    if ( actNum == 0 && freezeFlag )
-    {
-        deletePart();
-        return 0;
-    }
     if ( !partFlag )
     {
         for ( i = 0; i < 128; i++ )
@@ -436,6 +459,90 @@ unsigned char ccMagicCircle::main()
         partFlag = 1;
         partTop = 0;
     }
+}
+
+/*
+================
+ccMagicCircle::movePart
+================
+*/
+// invented name: moves every part in use
+inline void ccMagicCircle::movePart()
+{
+    int i;
+    ccMcPart *pa;
+
+    for ( i = 0; i < 128; i++ )
+    {
+        pa = getPart( i );
+        if ( pa->status )
+        {
+            pa->main();
+        }
+    }
+}
+
+/*
+================
+ccMagicCircle::drawPart
+================
+*/
+// invented name: animates the circle and draws it with its parts
+inline void ccMagicCircle::drawPart()
+{
+    float rate;
+    int i;
+    ccMcPart *pa;
+
+    anmFlag = anm->AnimateForward();
+    if ( dispSW )
+    {
+        dispSW = ccCheckCameraDeg( pos, 12288 ) != 0;
+        if ( dispSW )
+        {
+            rate = ccGetCameraTransparency( pos, 0.0f, 0.0f, 7000.0f, 600.0f );
+            rate *= setTransparency;
+            anm->SetLocalTp( rate );
+            worldman->SetActiveLayer( 3 );
+            anm->SetMatrix_PosRotZYX( pos, dirc );
+            anm->Draw();
+            for ( i = 0; i < 128; i++ )
+            {
+                pa = getPart( i );
+                if ( pa->status )
+                {
+                    rate *= pa->transparency;
+                    if ( rate > 1.0f )
+                    {
+                        rate = 1.0f;
+                    }
+                    if ( rate < 0.0f )
+                    {
+                        rate = 0.0f;
+                    }
+                    pa->eff->SetTransparency( rate );
+                    pa->eff->Draw( pa->effAnmPat );
+                }
+            }
+            worldman->SetActiveLayer( 0 );
+        }
+    }
+}
+
+/*
+================
+ccMagicCircle::main
+================
+*/
+
+unsigned char ccMagicCircle::main()
+{
+    if ( actNum == 0 && freezeFlag )
+    {
+        deletePart();
+        return 0;
+    }
+    initPart();
     ccTransPosW2P( posP, pos );
     ccTransPosP2W( pos, posP );
     switch ( actNum )
@@ -480,39 +587,23 @@ unsigned char ccMagicCircle::main()
         {
             if ( entParam.entRoot )
             {
-                saveData->circleCount++;
-                if ( saveData->circleCount > 10000 )
-                {
-                    saveData->circleCount = 10000;
-                }
+                ccCountCircle( saveData );
                 if ( g_entCtrl->mcNum == 1 )
                 {
                     ccStartThread( (void (*)( void * ))ccThDfComp, 33, 4096 );
                     switch ( game->area )
                     {
                     case 1:
-                        saveData->circleCompleteFieldCount++;
-                        if ( saveData->circleCompleteFieldCount > 10000 )
-                        {
-                            saveData->circleCompleteFieldCount = 10000;
-                        }
+                        ccCountCompleteField( saveData );
                         break;
                     case 2:
                         if ( worldman->GetFieldType() == 4 && game->dungeon == 0 )
                         {
-                            saveData->circleCompleteFieldCount++;
-                            if ( saveData->circleCompleteFieldCount > 10000 )
-                            {
-                                saveData->circleCompleteFieldCount = 10000;
-                            }
+                            ccCountCompleteField( saveData );
                         }
                         else
                         {
-                            saveData->circleCompleteDungeonCount++;
-                            if ( saveData->circleCompleteDungeonCount > 10000 )
-                            {
-                                saveData->circleCompleteDungeonCount = 10000;
-                            }
+                            ccCountCompleteDungeon( saveData );
                         }
                         break;
                     }
@@ -523,51 +614,11 @@ unsigned char ccMagicCircle::main()
         break;
     }
     createPart();
-    for ( i = 0; i < 128; i++ )
+    movePart();
+    if ( actNum || plDist < 7000.0f )
     {
-        pa = getPart( i );
-        if ( pa->status )
-        {
-            pa->main();
-        }
-    }
-    if ( actNum == 0 || plDist < 7000.0f )
-    {
-        anmFlag = anm->AnimateForward();
-        if ( dispSW )
-        {
-            dispSW = ccCheckCameraDeg( pos, 12288 ) != 0;
-            if ( dispSW )
-            {
-                rate = ccGetCameraTransparency( pos, 0.0f, 0.0f, 7000.0f, 600.0f );
-                rate *= setTransparency;
-                anm->SetLocalTp( rate );
-                worldman->SetActiveLayer( 3 );
-                anm->SetMatrix_PosRotZYX( pos, dirc );
-                anm->Draw();
-                for ( i = 0; i < 128; i++ )
-                {
-                    pa = getPart( i );
-                    if ( pa->status )
-                    {
-                        rate *= pa->transparency;
-                        if ( rate > 1.0f )
-                        {
-                            rate = 1.0f;
-                        }
-                        if ( rate < 0.0f )
-                        {
-                            rate = 0.0f;
-                        }
-                        pa->eff->SetTransparency( rate );
-                        pa->eff->Draw( pa->effAnmPat );
-                    }
-                }
-                worldman->SetActiveLayer( 0 );
-            }
-        }
+        drawPart();
     }
     return 0;
 }
-#endif
 
