@@ -3399,7 +3399,7 @@ void ccBossEffCinemaFade::CinemaOff()
 ccBossEffCinemaFade::Init
 ================
 */
-#ifdef NON_MATCHING // 0046aa80 Init__19ccBossEffCinemaFadeFP13CinemaDataSet OPEN: 10 of 102 words, register/schedule: retail loads the float constants for the first Entry call in the order 4400, 43c0, 4380, 4340 after the mov.s, compiled loads them before it (no uninit set fixes it), and one addu has its operands swapped
+#ifdef NON_MATCHING // 0046aa80 Init__19ccBossEffCinemaFadeFP13CinemaDataSet OPEN: 9 of 102 words, register/schedule: retail copies 1.0f into f19 and loads it before the constants of SetViewFrame's size (the unpatched build and uninit sets do not fix it); lines: same statements
 void ccBossEffCinemaFade::Init( CinemaDataSet * )
 {
     int i;
@@ -3411,7 +3411,7 @@ void ccBossEffCinemaFade::Init( CinemaDataSet * )
     for ( i = 0; i < 2; i++ )
     {
         scfade[i].Init();
-        scfade[i].layer = m_layer;
+        scfade[i].SetLayer( m_layer );
     }
     CinemaHight = 30;
     CinemaData.TopX = 0.0f;
