@@ -1320,18 +1320,16 @@ void ccScrollBar::SetRange( int lmin, int lmax )
 ccScrollBar::SetPos
 ================
 */
-#ifdef NON_MATCHING // 00404900 SetPos__11ccScrollBarFi OPEN: 20 of 23 words, register/schedule: retail computes m_lmax - m_lmin once and reuses it for the divisor; ours recomputes it
 void ccScrollBar::SetPos( int lpos )
 {
     m_lPos = lpos;
-    if ( m_lmax - m_lmin > 0 )
-    {
-        m_bPos = lpos * ( m_sLength - m_bLength ) / ( m_lmax - m_lmin - m_nPage );
-    }
-    else
+    if ( m_lmax - m_lmin <= 0 )
     {
         m_bPos = 0;
     }
+    else
+    {
+        m_bPos = m_lPos * ( m_sLength - m_bLength ) / ( m_lmax - m_lmin - m_nPage );
+    }
 }
-#endif
 
