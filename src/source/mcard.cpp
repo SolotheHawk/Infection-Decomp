@@ -10,8 +10,9 @@
 #include "system/thread.h"
 #include <string.h>
 
-// the save directory of each volume
-static char *mcDirName[4] = {
+// the save directory of each volume. const, which the debug info drops: retail
+// forms the destination of a strcpy from it first (and so for iconName)
+static const char *mcDirName[4] = {
     "/BASLUS-20267DOTHACK", "/BASLUS-00001DOTHACK",
     "/BASLUS-00002DOTHACK", "/BASLUS-00003DOTHACK"
 };
@@ -39,7 +40,7 @@ static int iconBinTbl[12][2] = {
     { 950272, 80890 }
 };
 // the names the icons take on the card: list, copy and delete views
-static char *iconName[12] = {
+static const char *iconName[12] = {
     "icon10.ico", "icon11.ico", "icon12.ico",
     "icon20.ico", "icon21.ico", "icon22.ico",
     "icon30.ico", "icon31.ico", "icon32.ico",
@@ -195,7 +196,6 @@ int ccMcard::Format( int portNum, int slot )
 ccMcard::MakeDir
 ================
 */
-#ifdef NON_MATCHING // 001659b0 MakeDir__7ccMcardFii OPEN: 4 of 519 words, register/schedule: at strcpy/strcat( path, table[...] ) retail forms a0 before loading the string into a1; DataWrite's other string calls match
 int ccMcard::MakeDir( int portNum, int slot )
 {
     int fd;
@@ -366,7 +366,6 @@ int ccMcard::MakeDir( int portNum, int slot )
     }
     return 0;
 }
-#endif
 
 /*
 ================
@@ -461,7 +460,6 @@ int ccMcard::DataWrite( int portNum, int slot, int fileNum, void *buf, int size 
 ccMcard::SaveSys
 ================
 */
-#ifdef NON_MATCHING // 001664b0 SaveSys__7ccMcardFiiPvi OPEN: 4 of 166 words, register/schedule: at strcpy/strcat( path, mcDirName[...] ) retail forms a0 before loading the name into a1; DataWrite's other string calls match
 int ccMcard::SaveSys( int portNum, int slot, void *buf, int size )
 {
     char openFile[64];
@@ -537,14 +535,12 @@ int ccMcard::SaveSys( int portNum, int slot, void *buf, int size )
     }
     return MCERR_OK;
 }
-#endif
 
 /*
 ================
 ccMcard::DataRead
 ================
 */
-#ifdef NON_MATCHING // 00166750 DataRead__7ccMcardFiiiPvii OPEN: 2 of 173 words, register/schedule: at strcpy/strcat( path, mcDirName[...] ) retail forms a0 before loading the name into a1; DataWrite's other string calls match
 int ccMcard::DataRead( int portNum, int slot, int fileNum, void *buf, int size, int vol )
 {
     char openFile[64];
@@ -624,14 +620,12 @@ int ccMcard::DataRead( int portNum, int slot, int fileNum, void *buf, int size, 
     }
     return MCERR_OK;
 }
-#endif
 
 /*
 ================
 ccMcard::ReadSys
 ================
 */
-#ifdef NON_MATCHING // 00166a10 ReadSys__7ccMcardFiiPvii OPEN: 4 of 144 words, register/schedule: at strcpy/strcat( path, mcDirName[...] ) retail forms a0 before loading the name into a1; DataWrite's other string calls match
 int ccMcard::ReadSys( int portNum, int slot, void *buf, int size, int vol )
 {
     char openFile[64];
@@ -702,20 +696,18 @@ int ccMcard::ReadSys( int portNum, int slot, void *buf, int size, int vol )
     }
     return MCERR_OK;
 }
-#endif
 
 /*
 ================
 ccMcard::CheckPort
 ================
 */
-#ifdef NON_MATCHING // 00166c50 CheckPort__7ccMcardFii OPEN: 2 of 327 words, register/schedule: at strcpy/strcat( path, mcDirName[...] ) retail forms a0 before loading the name into a1; DataWrite's other string calls match
 int ccMcard::CheckPort( int portNum, int slot )
 {
     MC_INFO *info;
     int dirNum;
     int i;
-    char *entryName;
+    const char *entryName;
     int result;
     char openname[128];
     int ret;
@@ -868,7 +860,6 @@ int ccMcard::CheckPort( int portNum, int slot )
     }
     return MCPORT_NODIR;
 }
-#endif
 
 /*
 ================
