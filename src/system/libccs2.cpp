@@ -457,14 +457,13 @@ static inline int ccMinNum( int num, int max )
     return num;
 }
 
-// invented name: the words of the bone list part of a skinned mesh's transfer
-static inline unsigned int ccBoneBlockSize( unsigned int num )
-{
-    return ( ( 3 * num + 1 ) >> 1 ) + 6 + 3 * num;
-}
+// invented names: the words of a skinned mesh's transfer for num bone offsets, the bone list with the positions, then the
+// same with the normals. Macros: as inline functions they put two registers of the first size the other way round
+#define ccBoneBlockSize( num ) ( ( ( 3 * ( num ) + 1 ) >> 1 ) + 6 + 3 * ( num ) )
+#define ccBoneNormalSize( num ) ( ( num ) + 1 + ccBoneBlockSize( num ) )
 
 // invented name: the words of a rigid mesh's transfer of num vertices
-static inline unsigned int ccVertexBlockSize( unsigned int num )
+static inline unsigned int ccVertexBlockSize( int num )
 {
     return num == 0 ? 0 : ( num + 6 ) + ( ( num + 1 ) + ( 3 * num + 12 ) );
 }
@@ -474,12 +473,11 @@ static inline unsigned int ccVertexBlockSize( unsigned int num )
 ccStream::Decode_Mmat02
 ================
 */
-#ifdef NON_MATCHING // 0014a600 Decode_Mmat02__8ccStreamFP12ccModelChunkP11ccMmatChunkUsR14ccVertexMinMum OPEN: 509 of 1188 words, size: four words short; retail masks the ST word with an and before shifting it where ours folds mask and shift into a shift pair (no helper or cast spelling found keeps the and), takes the three v0 word addresses one by one, and orders a few constant loads and moves otherwise; lines: retail writes vcnt = vertexNum and the while test on two lines
 void ccStream::Decode_Mmat02( ccModelChunk *model, ccMmatChunk *mmat, unsigned short , ccVertexMinMum &vmm )
 {
-    unsigned int size;
-    unsigned int *vd32;
     unsigned int *d32;
+    unsigned int *vd32;
+    unsigned int size;
 
     mmat->dmaTagData = 0;
     mmat->vertexData = 0;
@@ -509,16 +507,16 @@ void ccStream::Decode_Mmat02( ccModelChunk *model, ccMmatChunk *mmat, unsigned s
             float sc;
             int calAdrs;
         };
-        S *s;
-        int k;
         int i;
+        int k;
+        S *s;
         unsigned int ofsNum;
         unsigned short *d16;
         short ocnt;
 
         s = new S;
         s->sc = model->vertexScale / 256.0f;
-        size = mmat->vertexNum + 13 + ( mmat->offsetNum + 1 + ccBoneBlockSize( mmat->offsetNum ) );
+        size = mmat->vertexNum + 13 + ccBoneNormalSize( mmat->offsetNum );
         size += ( ( 3 * mmat->offsetNum + 1 + 3 * mmat->vertexNum ) / 248 + 1 ) * 20;
         size = ( size * 11 / 10 + 3 ) & ~3;
         s->data = (unsigned int *)ccMalloc( size * 4 );
@@ -554,7 +552,7 @@ void ccStream::Decode_Mmat02( ccModelChunk *model, ccMmatChunk *mmat, unsigned s
                     s->tvnum = 0;
                     s->tonum = ofsNum;
                 }
-                if ( 3 * s->tonum + 1 + 3 * s->tvnum >= 249 )
+                if ( 3 * s->tonum + 1 + 3 * s->tvnum > 248 )
                 {
                     s->tonum -= ofsNum;
                     break;
@@ -572,7 +570,7 @@ void ccStream::Decode_Mmat02( ccModelChunk *model, ccMmatChunk *mmat, unsigned s
             s->vnumTbl[k] = s->tvnum;
             s->onumTbl[k] = s->tonum;
             d32 = vd32;
-            vd32 += s->tvnum + 13 + ( s->tonum + 1 + ccBoneBlockSize( s->tonum ) );
+            vd32 += s->tvnum + 13 + ccBoneNormalSize( s->tonum );
             d32[0] = transAdrs[k % 3] | 0x03000000;
             d32[1] = 0x02000000;
             d32[2] = 0x01000103;
@@ -645,7 +643,7 @@ void ccStream::Decode_Mmat02( ccModelChunk *model, ccMmatChunk *mmat, unsigned s
             s->tvnum = s->vnumTbl[k];
             s->tonum = s->onumTbl[k];
             d32 = vd32 + ccBoneBlockSize( s->tonum );
-            vd32 += s->tvnum + 13 + ( s->tonum + 1 + ccBoneBlockSize( s->tonum ) );
+            vd32 += s->tvnum + 13 + ccBoneNormalSize( s->tonum );
             *d32++ = ( s->tonum << 16 ) | 0x6e008003;
             for ( i = 0; i < s->tonum; i++ )
             {
@@ -658,7 +656,7 @@ void ccStream::Decode_Mmat02( ccModelChunk *model, ccMmatChunk *mmat, unsigned s
             s->tvnum = s->vnumTbl[k];
             s->tonum = s->onumTbl[k];
             d32 = vd32 + ccBoneBlockSize( s->tonum ) + ( s->tonum + 1 );
-            vd32 += s->tvnum + 13 + ( s->tonum + 1 + ccBoneBlockSize( s->tonum ) );
+            vd32 += s->tvnum + 13 + ccBoneNormalSize( s->tonum );
             d32[0] = 0x01000404;
             d32[1] = 0x05000001;
             d32[2] = 0x20000000;
@@ -667,7 +665,7 @@ void ccStream::Decode_Mmat02( ccModelChunk *model, ccMmatChunk *mmat, unsigned s
             d32 += 5;
             for ( i = 0; i < s->tvnum; i++ )
             {
-                *d32++ = ( readBuff->ReadU32() & 0x0fffffff ) * 16;
+                *d32++ = ( readBuff->ReadU32() & 0x0fff0fff ) << 4;
             }
         }
         vd32 = s->data;
@@ -676,7 +674,7 @@ void ccStream::Decode_Mmat02( ccModelChunk *model, ccMmatChunk *mmat, unsigned s
             s->tvnum = s->vnumTbl[k];
             s->tonum = s->onumTbl[k];
             d32 = vd32 + ccBoneBlockSize( s->tonum ) + ( s->tonum + 1 ) + ( s->tvnum + 5 );
-            vd32 += s->tvnum + 13 + ( s->tonum + 1 + ccBoneBlockSize( s->tonum ) );
+            vd32 += s->tvnum + 13 + ccBoneNormalSize( s->tonum );
             *d32++ = 0x05000000;
             *d32++ = 0x6c01c000;
             s->gtag.ul64[0] = s->tvnum | 0x3000000000008000;
@@ -693,7 +691,7 @@ void ccStream::Decode_Mmat02( ccModelChunk *model, ccMmatChunk *mmat, unsigned s
             s->tvnum = s->vnumTbl[k];
             s->tonum = s->onumTbl[k];
             d32 = vd32 + ccBoneBlockSize( s->tonum ) + ( s->tonum + 1 ) + ( s->tvnum + 5 ) + 6;
-            vd32 += s->tvnum + 13 + ( s->tonum + 1 + ccBoneBlockSize( s->tonum ) );
+            vd32 += s->tvnum + 13 + ccBoneNormalSize( s->tonum );
             d32[0] = 0x11000000;
             d32[1] = s->calAdrs | 0x14000000;
             s->calAdrs = (int)mc03b_DrawModel1 >> 3;
@@ -724,13 +722,14 @@ void ccStream::Decode_Mmat02( ccModelChunk *model, ccMmatChunk *mmat, unsigned s
         };
         static int transAdrs[3] = { 0x118, 0x210, 0x308 };
         S s[1];
-        int vcnt;
-        int k;
         int i;
+        int k;
+        int vcnt;
 
         s->vertexNum = mmat->vertexNum;
         s->sc = model->vertexScale / 256.0f;
-        size = 1 + s->vertexNum / 82 * ccVertexBlockSize( 82 );
+        size = 1;
+        size += s->vertexNum / 82 * ccVertexBlockSize( 82 );
         size += ccVertexBlockSize( s->vertexNum % 82 );
         size = ( size + 3 ) & ~3;
         s->data = (unsigned int *)ccMalloc( size * 4 );
@@ -743,14 +742,14 @@ void ccStream::Decode_Mmat02( ccModelChunk *model, ccMmatChunk *mmat, unsigned s
         s->data++;
         vd32 = s->data;
         k = 0;
-        for ( vcnt = s->vertexNum; vcnt > 0; )
+        vcnt = s->vertexNum;
+        while ( vcnt > 0 )
         {
-            int n = ccMinNum( vcnt, 82 );
-
             d32 = vd32;
+            int n = ccMinNum( vcnt, 82 );
             vd32 += ccVertexBlockSize( n );
             vcnt -= n;
-            d32[0] = transAdrs[k % 3] | 0x03000000;
+            d32[0] = transAdrs[k++ % 3] | 0x03000000;
             d32[1] = 0x02000000;
             d32[2] = 0x05000000;
             d32[3] = 0x6c01c000;
@@ -760,10 +759,10 @@ void ccStream::Decode_Mmat02( ccModelChunk *model, ccMmatChunk *mmat, unsigned s
             d32[5] = s->gtag.ul32[1];
             d32[6] = s->gtag.ul32[2];
             d32[7] = s->matrixAdrs;
-            k++;
         }
         vd32 = s->data;
-        for ( vcnt = s->vertexNum; vcnt > 0; )
+        vcnt = s->vertexNum;
+        while ( vcnt > 0 )
         {
             int n = ccMinNum( vcnt, 82 );
 
@@ -806,15 +805,16 @@ void ccStream::Decode_Mmat02( ccModelChunk *model, ccMmatChunk *mmat, unsigned s
                 }
                 sceVu0ITOF4Vector( s->v0, s->vi0 );
                 sceVu0ScaleVector( s->v0, s->v0, s->sc );
-                d32[0] = ( (unsigned int *)s->v0 )[0];
-                d32[1] = ( (unsigned int *)s->v0 )[1];
-                d32[2] = ( (unsigned int *)s->v0 )[2];
+                d32[0] = *(unsigned int *)&s->v0[0];
+                d32[1] = *(unsigned int *)&s->v0[1];
+                d32[2] = *(unsigned int *)&s->v0[2];
                 d32 += 3;
             }
         }
         readBuff->ReadPadding( 4 );
         vd32 = s->data;
-        for ( vcnt = s->vertexNum; vcnt > 0; )
+        vcnt = s->vertexNum;
+        while ( vcnt > 0 )
         {
             int n = ccMinNum( vcnt, 82 );
 
@@ -828,7 +828,8 @@ void ccStream::Decode_Mmat02( ccModelChunk *model, ccMmatChunk *mmat, unsigned s
             }
         }
         vd32 = s->data;
-        for ( vcnt = s->vertexNum; vcnt > 0; )
+        vcnt = s->vertexNum;
+        while ( vcnt > 0 )
         {
             int n = ccMinNum( vcnt, 82 );
 
@@ -842,12 +843,13 @@ void ccStream::Decode_Mmat02( ccModelChunk *model, ccMmatChunk *mmat, unsigned s
             d32 += 4;
             for ( i = 0; i < n; i++ )
             {
-                *d32++ = ( readBuff->ReadU32() & 0x0fffffff ) * 16;
+                *d32++ = ( readBuff->ReadU32() & 0x0fff0fff ) << 4;
             }
         }
         s->calAdrs = (int)mc03m_DrawModel0 >> 3;
         vd32 = s->data;
-        for ( vcnt = s->vertexNum; vcnt > 0; )
+        vcnt = s->vertexNum;
+        while ( vcnt > 0 )
         {
             int n = ccMinNum( vcnt, 82 );
 
@@ -860,7 +862,6 @@ void ccStream::Decode_Mmat02( ccModelChunk *model, ccMmatChunk *mmat, unsigned s
         }
     }
 }
-#endif
 
 /*
 ================
