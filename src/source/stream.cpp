@@ -1,6 +1,7 @@
 // stream.cpp -- plays a streamed scene: the threads that read, unzip and decode it
 
 #include "source/stream.h"
+#include "source/effect.h"
 #include "source/sdmng.h"
 #include "source/sndSYS.h"
 #include "source/sndlib.h"
@@ -73,15 +74,61 @@ ccStreamLoadPlay::ccStreamLoadPlay()
 ccStreamLoadPlay::WaitEnd
 ================
 */
-#ifdef NON_MATCHING // 00197f40 WaitEnd__16ccStreamLoadPlayFv
 void ccStreamLoadPlay::WaitEnd()
 {
-    static short spdTbl[4];                         // 0x0034f4f0
-    static short spdNum;                            // 0x00378a70
-    // (MW's init guard for a function static: compiler-made)
-    // TODO
+    while ( !IsEnd() )
+    {
+        if ( game->status == 7 )
+        {
+            if ( ( ccSys->pad[0].push & 0x20 ) && frameStart == 1 )
+            {
+                goto cancel;
+            }
+            static const short spdTbl[4] = { 256, 512, 768, 1024 };
+            static short spdNum = 0;
+
+            if ( ccSys->pad[0].push & 0x10 )
+            {
+                if ( ++spdNum >= sizeof( spdTbl ) / sizeof( spdTbl[0] ) )
+                {
+                    spdNum = 0;
+                }
+                ccsTbl[readNum].adrs->frameSpd = spdTbl[spdNum];
+            }
+        }
+        else if ( game->status == 2 && DESKTOP_FLG == 1 )
+        {
+            if ( ( ccSys->pad[0].push & saveData->assignPADcancel ) && frameStart == 1 )
+            {
+                goto cancel;
+            }
+        }
+        else if ( CheckPause() )
+        {
+            while ( ccsTbl[readNum].flag & 0x20 )
+            {
+                ccBreathThread( 1 );
+            }
+            goto cancel;
+        }
+        else if ( !( ccsTbl[decodeNum].flag & 0x80 ) && frameStart == 1 &&
+                  ( ( ( ~ccsTbl[decodeNum].flag & 0x40 ) && ( ccSys->pad[0].push & saveData->assignPADcancel ) ) ||
+                    ( ( ccsTbl[decodeNum].flag & 0x40 ) && ( ccSys->pad[0].push & 0x800 ) ) ) )
+        {
+        cancel:
+            canselFlag = 1;
+            if ( decodeNum == readNum )
+            {
+                ResetPause();
+            }
+            ExitScene();
+            eventMsg = -1;
+            strEffectStopFlag = 1;
+        }
+        PrtBlock( 5, 6 );
+        ccBreathThread( 1 );
+    }
 }
-#endif
 
 /*
 ================

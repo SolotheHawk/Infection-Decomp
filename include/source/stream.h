@@ -35,6 +35,8 @@ public:
     void GzipDecodeThread( ccTscb *tsm );
     void WaitEnd();
     ccStreamLoadPlay();
+    // invented name: every entry of the table has been read and decoded
+    int IsEnd() { return ( readNum == ccsNum && decodeNum == ccsNum ) ? 1 : 0; }
     // inline: retail has no copy of it
     ~ccStreamLoadPlay()
     {
@@ -107,6 +109,7 @@ short ccGetStreamNum();
 ccStream *ccGetStreamAdrs();
 
 extern unsigned char DESKTOP_FLG;  // stream.cpp
+extern int eventMsg;               // strdemo.cpp
 
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)
 extern ccLayer *strEffLayer;
