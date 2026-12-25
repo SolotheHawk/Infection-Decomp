@@ -1264,11 +1264,12 @@ void ccStream::MakeAnimeIndex( ccAnmChunk *anmChunk )
     unsigned char *readPtr;                  // sp+76
     ccAnmIndexCntTbl *tbl;                   // s0
 
-    num = 0;
     tbl = ALCNumTbl;
+    num = 0;
     readPtr = (unsigned char *)anmChunk->data;
     anmChunk->ConvLCNum2ALCNum( readBuff, readPtr, tbl, num, version );
-    resize = ( (unsigned int)readPtr + 15 & ~15 ) - (unsigned int)anmChunk;
+    resize = (unsigned int)readPtr + 15 & ~15;
+    resize -= (unsigned int)anmChunk;
     if ( resize > 32 )
     {
         ccMemReduce( anmChunk, resize );
