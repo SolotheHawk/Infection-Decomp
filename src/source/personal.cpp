@@ -6861,22 +6861,17 @@ retry:
     return entry[i]->id;
 }
 
-// invented name: a message's sender (retail records no local for the id that SendMessage keeps of it)
-static inline unsigned short ccGetSender( ccAISysMsg *m )
-{
-    return m->sender;
-}
-
 /*
 ================
 ccAISystem::SendMessage
 ================
 */
+#ifdef NON_MATCHING // 0058c0b0 SendMessage__10ccAISystemFP10ccAISysMsg MATCH-PENDING: R17, the debug info records no local for the sender's id, which retail loads into a2 before the test of the time
 int ccAISystem::SendMessage( ccAISysMsg *m )
 {
     int i;
     int result = 0;
-    int id = ccGetSender( m );
+    int id = m->sender;
 
     if ( m->deliveryTime != GetTime() )
     {
@@ -6940,6 +6935,7 @@ int ccAISystem::SendMessage( ccAISysMsg *m )
     m->state = 0;
     return result;
 }
+#endif
 
 /*
 ================
