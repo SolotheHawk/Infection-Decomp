@@ -170,16 +170,6 @@ static inline int ccGetGold( ccChar *c )
     return c->base->gold;
 }
 
-// invented name: sets a character's money, under ten million
-static inline void ccSetGoldLimit( ccChar *c, int gold )
-{
-    if ( gold >= 10000000 )
-    {
-        gold = 9999999;
-    }
-    c->base->gold = gold;
-}
-
 // invented name: the list's menu to go back to
 static inline int ccGetPrevMenu( ccMenuList *ml )
 {
@@ -4734,7 +4724,7 @@ int ccMenuCtrl::AddSpcItem( ccChar *spc, int ca, int id, int num, int tf )
 ccMenuCtrl::AddSpcItemSub
 ================
 */
-#ifdef NON_MATCHING // 00527d80 AddSpcItemSub__10ccMenuCtrlFP6ccChariii OPEN: 123 of 210 words, size/frame: pr and vpr sit in each other's saved register, and the second clamp builds its constants in other registers; lines: retail writes each clamp and its store on the lines of a setter call
+#ifdef NON_MATCHING // 00527d80 AddSpcItemSub__10ccMenuCtrlFP6ccChariii OPEN: 88 of 210 words, size/frame: pr and vpr sit in each other's saved register, and the second clamp builds its constants in other registers; lines: retail writes each clamp and its store on the lines of a setter call
 void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
 {
     int i;
@@ -4759,7 +4749,7 @@ void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
             {
                 pr = 9999999;
             }
-            ccSetGoldLimit( spc, pr );
+            ccSetGold( spc, pr );
         }
     }
     else if ( saveData->GetItemSlot( sid ) < 0
@@ -4808,7 +4798,7 @@ void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
             {
                 pr = 9999999;
             }
-            ccSetGoldLimit( spc, pr );
+            ccSetGold( spc, pr );
         }
     }
     saveData->AddItem( sid, ca, id, num );
