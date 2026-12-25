@@ -8326,7 +8326,7 @@ void ccMenuCtrl::ThrowItemMenuDisp()
 ccMenuCtrl::TargetMenu
 ================
 */
-#ifdef NON_MATCHING // 00531af0 TargetMenu__10ccMenuCtrlFv OPEN: 337 of 1017 words, size/frame: retail keeps two jumps after the OK branch that ours threads away (the rest shifts), and one distance compare loads the distance before the width
+#ifdef NON_MATCHING // 00531af0 TargetMenu__10ccMenuCtrlFv OPEN: 333 of 1017 words, size/frame: retail keeps two jumps after the OK branch that ours threads away (the rest shifts), and one distance compare loads the distance before the width
 void ccMenuCtrl::TargetMenu()
 {
     ccMenuList *ml;
@@ -8801,7 +8801,7 @@ static inline void ccCountDrain( ccSaveData *save )
 ccMenuCtrl::DataDrainMenu
 ================
 */
-#ifdef NON_MATCHING // 00532ae0 DataDrainMenu__10ccMenuCtrlFv OPEN: 647 of 2507 words, register/schedule: the fade id, stream number and thread pointers sit in other saved registers; two float loads order differently
+#ifdef NON_MATCHING // 00532ae0 DataDrainMenu__10ccMenuCtrlFv OPEN: 719 of 2507 words, register/schedule: the fade id, stream number and thread pointers sit in other saved registers; two float loads order differently
 void ccMenuCtrl::DataDrainMenu()
 {
     ccTscb *tsmEne;
@@ -9176,12 +9176,11 @@ void ccMenuCtrl::DataDrainMenu()
         break;
     case 10:
     {
-        int ero = saveData->erosion;
-
-        ml->index = dataDrainErosionTbl[ero / 25][rand() % 16];
+        ml->index = dataDrainErosionTbl[saveData->erosion / 25][rand() % 16];
         ml->page = 0;
 
         int rnd;
+        int exp;
         float pos[4];
         ccBattleAbility *baTime;
         ccBattleAbility *baTemp;
@@ -9265,13 +9264,11 @@ void ccMenuCtrl::DataDrainMenu()
             break;
         case 7:
         {
-            ccCondition *con = &plw.pw->condition;
-
-            if ( !con->dead )
+            if ( !ccGetCondition( plw.pw )->dead )
             {
                 if ( rnd >= param->real.tolerance.body )
                 {
-                    con->poison = 5400;
+                    ccGetCondition( plw.pw )->poison = 5400;
                     ccSetNum( plw.pw->conditionNum, 0 );
                 }
                 else
@@ -9284,13 +9281,11 @@ void ccMenuCtrl::DataDrainMenu()
         }
         case 8:
         {
-            ccCondition *con = &plw.pw->condition;
-
-            if ( !con->dead )
+            if ( !ccGetCondition( plw.pw )->dead )
             {
                 if ( rnd >= param->real.tolerance.body )
                 {
-                    con->paralysis = 450;
+                    ccGetCondition( plw.pw )->paralysis = 450;
                     ccSetNum( plw.pw->conditionNum, 1 );
                 }
                 else
@@ -9303,13 +9298,11 @@ void ccMenuCtrl::DataDrainMenu()
         }
         case 9:
         {
-            ccCondition *con = &plw.pw->condition;
-
-            if ( !con->dead )
+            if ( !ccGetCondition( plw.pw )->dead )
             {
                 if ( rnd >= param->real.tolerance.body )
                 {
-                    con->speed = 900;
+                    ccGetCondition( plw.pw )->speed = 900;
                     ccSetValue( plw.pw->condition.speedValue, 0.5f );
                     ccSetNum( plw.pw->conditionNum, 2 );
                 }
@@ -9323,13 +9316,11 @@ void ccMenuCtrl::DataDrainMenu()
         }
         case 10:
         {
-            ccCondition *con = &plw.pw->condition;
-
-            if ( !con->dead )
+            if ( !ccGetCondition( plw.pw )->dead )
             {
                 if ( rnd >= param->real.tolerance.spirit )
                 {
-                    con->charm = 300;
+                    ccGetCondition( plw.pw )->charm = 300;
                     ccSetNum( plw.pw->conditionNum, 3 );
                 }
                 else
@@ -9342,13 +9333,11 @@ void ccMenuCtrl::DataDrainMenu()
         }
         case 11:
         {
-            ccCondition *con = &plw.pw->condition;
-
-            if ( !con->dead )
+            if ( !ccGetCondition( plw.pw )->dead )
             {
                 if ( rnd >= param->real.tolerance.spirit )
                 {
-                    con->confusion = 300;
+                    ccGetCondition( plw.pw )->confusion = 300;
                     ccSetNum( plw.pw->conditionNum, 4 );
                 }
                 else
@@ -9361,13 +9350,11 @@ void ccMenuCtrl::DataDrainMenu()
         }
         case 12:
         {
-            ccCondition *con = &plw.pw->condition;
-
-            if ( !con->dead )
+            if ( !ccGetCondition( plw.pw )->dead )
             {
                 if ( rnd >= param->real.tolerance.spirit )
                 {
-                    con->sleep = 450;
+                    ccGetCondition( plw.pw )->sleep = 450;
                     ccSetNum( plw.pw->conditionNum, 5 );
                 }
                 else
@@ -9380,13 +9367,11 @@ void ccMenuCtrl::DataDrainMenu()
         }
         case 13:
         {
-            ccCondition *con = &plw.pw->condition;
-
-            if ( !con->dead )
+            if ( !ccGetCondition( plw.pw )->dead )
             {
                 if ( rnd >= param->real.tolerance.spirit )
                 {
-                    con->curse = 5400;
+                    ccGetCondition( plw.pw )->curse = 5400;
                     ccSetNum( plw.pw->conditionNum, 6 );
                 }
                 else
@@ -9578,7 +9563,7 @@ void ccMenuCtrl::DataDrainMenu()
             break;
         case 23:
         {
-            int exp = plw.pw->base->exp - 200;
+            exp = plw.pw->base->exp - 200;
 
             if ( exp < 0 )
             {
@@ -9599,7 +9584,7 @@ void ccMenuCtrl::DataDrainMenu()
         }
         case 24:
         {
-            int exp = plw.pw->base->exp - 400;
+            exp = plw.pw->base->exp - 400;
 
             if ( exp < 0 )
             {
@@ -9620,7 +9605,7 @@ void ccMenuCtrl::DataDrainMenu()
         }
         case 25:
         {
-            int exp = plw.pw->base->exp - 600;
+            exp = plw.pw->base->exp - 600;
 
             if ( exp < 0 )
             {
@@ -9641,7 +9626,7 @@ void ccMenuCtrl::DataDrainMenu()
         }
         case 26:
         {
-            int exp = plw.pw->base->exp - 800;
+            exp = plw.pw->base->exp - 800;
 
             if ( exp < 0 )
             {
@@ -9662,7 +9647,7 @@ void ccMenuCtrl::DataDrainMenu()
         }
         case 27:
         {
-            int exp = plw.pw->base->exp - 1000;
+            exp = plw.pw->base->exp - 1000;
 
             if ( exp < 0 )
             {
@@ -9807,21 +9792,21 @@ void ccMenuCtrl::DataDrainMenu()
         break;
     case 20:
     {
-        int n;
+        int dc;
 
         ccCountDrain( saveData );
 
         int dn = saveData->drainCount;
         int de = saveData->drainEvolution;
 
-        n = 0;
+        dc = 0;
         if ( dn >= 10 && de == 0 )
         {
             if ( !saveData->parodyFlag )
             {
                 saveData->AddItem( 0, 15, 273, 1 );
                 saveData->drainEvolution++;
-                n = 1;
+                dc = 1;
             }
         }
         else if ( dn >= 20 && de == 1 )
@@ -9830,7 +9815,7 @@ void ccMenuCtrl::DataDrainMenu()
             {
                 saveData->AddItem( 0, 15, 274, 1 );
                 saveData->drainEvolution++;
-                n = 2;
+                dc = 2;
             }
         }
         else if ( dn >= 30 && de == 2 )
@@ -9839,7 +9824,7 @@ void ccMenuCtrl::DataDrainMenu()
             {
                 saveData->AddItem( 0, 15, 275, 1 );
                 saveData->drainEvolution++;
-                n = 3;
+                dc = 3;
             }
         }
         else if ( dn >= 40 && de == 3 )
@@ -9848,7 +9833,7 @@ void ccMenuCtrl::DataDrainMenu()
             {
                 saveData->AddItem( 0, 15, 276, 1 );
                 saveData->drainEvolution++;
-                n = 4;
+                dc = 4;
             }
         }
         else if ( dn >= 50 && de == 4 )
@@ -9857,7 +9842,7 @@ void ccMenuCtrl::DataDrainMenu()
             {
                 saveData->AddItem( 0, 15, 277, 1 );
                 saveData->drainEvolution++;
-                n = 5;
+                dc = 5;
             }
         }
         else if ( dn >= 60 && de == 5 )
@@ -9866,7 +9851,7 @@ void ccMenuCtrl::DataDrainMenu()
             {
                 saveData->AddItem( 0, 15, 278, 1 );
                 saveData->drainEvolution++;
-                n = 6;
+                dc = 6;
             }
         }
         else if ( dn >= 70 && de == 6 )
@@ -9875,7 +9860,7 @@ void ccMenuCtrl::DataDrainMenu()
             {
                 saveData->AddItem( 0, 15, 279, 1 );
                 saveData->drainEvolution++;
-                n = 7;
+                dc = 7;
             }
         }
         else if ( dn >= 80 && de == 7 )
@@ -9884,30 +9869,30 @@ void ccMenuCtrl::DataDrainMenu()
             {
                 saveData->AddItem( 0, 15, 280, 1 );
                 saveData->drainEvolution++;
-                n = 8;
+                dc = 8;
             }
         }
         else if ( dn >= 80 && de == 8
                   && volumeNum >= 2 )
         {
             saveData->drainEvolution++;
-            n = 9;
+            dc = 9;
         }
         else if ( dn >= 160 && de == 9
                   && volumeNum >= 3 )
         {
             saveData->drainEvolution++;
-            n = 10;
+            dc = 10;
         }
         else if ( dn >= 240 && de == 10
                   && volumeNum >= 4 )
         {
             saveData->drainEvolution++;
-            n = 11;
+            dc = 11;
         }
-        if ( n )
+        if ( dc )
         {
-            str = dataDrainEvolutionStr[n][0];
+            str = dataDrainEvolutionStr[dc][0];
             ccChangeHelp( ccKanjiStrSeparate( str, 0 ),
                           ccKanjiStrSeparate( str, 1 ) );
             ccSeOn( 74 );
@@ -9918,7 +9903,7 @@ void ccMenuCtrl::DataDrainMenu()
                     Disp();
                     ccBreathThread( 1 );
                 }
-                str = dataDrainEvolutionStr[n][i];
+                str = dataDrainEvolutionStr[dc][i];
                 ccChangeHelp( ccKanjiStrSeparate( str, 0 ),
                               ccKanjiStrSeparate( str, 1 ) );
             }
