@@ -1149,7 +1149,6 @@ int ccNavi::MakeBeaconTbl( ccPath *tbl, short *bp, int gx, int gy )
 ccNavi::SetBeacon
 ================
 */
-#ifdef NON_MATCHING // 00515470 SetBeacon__6ccNaviFP6ccPath OPEN: 25 of 65 words, control flow: retail exits the copy loop with a branch out and a jump back
 int ccNavi::SetBeacon( ccPath *tbl )
 {
     int n;
@@ -1168,10 +1167,15 @@ int ccNavi::SetBeacon( ccPath *tbl )
         beacon.pos[n].y = tbl->pos[i].y;
         n++;
         i = tbl->pos[i].next;
-        if ( i == 255 )
+        // the end of the path: retail leaves the loop by a branch and a jump back, the shape of a switch here
+        switch ( i )
         {
+        case 255:
             break;
+        default:
+            continue;
         }
+        break;
     }
     beacon.num = n;
     step = n;
@@ -1181,7 +1185,6 @@ int ccNavi::SetBeacon( ccPath *tbl )
     }
     return n;
 }
-#endif
 
 /*
 ================
