@@ -1618,14 +1618,11 @@ void ccAnmNote::DelAll()
     ccAnmNote *nxt;
     ccAnmNote *now;
     now = this;
-    if ( now != 0 )
+    while ( now != 0 )
     {
-        do
-        {
-            nxt = now->next;
-            delete now;
-            now = nxt;
-        } while ( now != 0 );
+        nxt = now->next;
+        delete now;
+        now = nxt;
     }
 }
 
