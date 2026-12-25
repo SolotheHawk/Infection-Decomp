@@ -1229,18 +1229,16 @@ void ccAnmChunk::ConvLCNum2ALCNum( ccStreamReader *readPtr, unsigned char * &dat
 ccStream::MakeAnimeIndex
 ================
 */
-#ifdef NON_MATCHING // 001474b0 MakeAnimeIndex__8ccStreamFP10ccAnmChunk OPEN: 14 of 132 words, register/schedule: retail starts the strides of the two outer loops as sll zero (ours move zero), holds the index table in s0 and the loop limit in s2 (ours s2, t8); lines: same statements
 void ccStream::MakeAnimeIndex( ccAnmChunk *anmChunk )
 {
-    ccCoordChunk *coord;                     // t6
-    unsigned int resize;                     // v0
-    ccChunkIndex *index;                     // t0
-    unsigned int j;                          // v0
-    unsigned int i;                          // a1
-    unsigned int num;                        // sp+72
-    unsigned char *readPtr;                  // sp+76
-    ccAnmIndexCntTbl *tbl;                   // s0
-
+    ccCoordChunk *coord;
+    unsigned int resize;
+    ccChunkIndex *index;
+    unsigned int j;
+    unsigned int i;
+    unsigned int num;
+    unsigned char *readPtr;
+    ccAnmIndexCntTbl *tbl;
     tbl = ALCNumTbl;
     num = 0;
     readPtr = (unsigned char *)anmChunk->data;
@@ -1253,14 +1251,15 @@ void ccStream::MakeAnimeIndex( ccAnmChunk *anmChunk )
     }
     anmChunk->indexNum = num;
     anmChunk->indexTbl = (ccAnmIndexTbl *)ccMalloc( num * sizeof( ccAnmIndexTbl ) );
-    for ( i = 0; i < num; i++ )
+    // both loops clear j as well: retail works the first table offsets out from the copied zero (sll zero)
+    for ( i = j = 0; i < num; i++ )
     {
         anmChunk->indexTbl[ i ].index = chunkIndex + ( tbl[ i ].lcnum >> 2 );
         anmChunk->indexTbl[ i ].ctrl = tbl[ i ].ctrl;
     }
     anmChunk->matNum = 0;
     anmChunk->parentTbl = (short *)ccMalloc( num * sizeof( short ) );
-    for ( i = 0; i < anmChunk->indexNum; i++ )
+    for ( i = j = 0; i < anmChunk->indexNum; i++ )
     {
         index = anmChunk->indexTbl[ i ].index;
         switch ( index->ccstag )
@@ -1288,7 +1287,6 @@ next:
         ;
     }
 }
-#endif
 
 /*
 ================
