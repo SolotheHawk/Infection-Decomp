@@ -367,19 +367,13 @@ ccChar *ccEntryGimCircle( ccEntry *ent )
 ccDestMagicCircle
 ================
 */
-#ifdef NON_MATCHING // 00455870 ccDestMagicCircle__FP10ccEntryObj MATCH-PENDING: R17, the test and the helper call go through a fresh cast of obj instead of gw only to fix the operand order of one addu
 static void ccDestMagicCircle( ccEntryObj *obj )
 {
     ccMagicCircle *gw;
 
     gw = (ccMagicCircle *)obj;
-    if ( ( (ccMagicCircle *)obj )->partFlag )
-    {
-        ( (ccMagicCircle *)obj )->deletePart();
-        gw->partFlag = 0;
-    }
+    gw->deletePart();
 }
-#endif
 
 /*
 ================
@@ -428,22 +422,14 @@ unsigned char ccMagicCircle::main()
 
     if ( actNum == 0 && freezeFlag )
     {
-        if ( partFlag )
-        {
-            for ( i = 0; i < 128; i++ )
-            {
-                pa = &mcpart[i];
-                delete pa->eff;
-            }
-            partFlag = 0;
-        }
+        deletePart();
         return 0;
     }
     if ( !partFlag )
     {
         for ( i = 0; i < 128; i++ )
         {
-            pa = &mcpart[i];
+            pa = getPart( i );
             pa->status = 0;
             pa->eff = new ccEff( (ccEffChunk *)ccsc->GetChunk( "EFF_xmagpat1" ), 0 );
         }
@@ -539,7 +525,7 @@ unsigned char ccMagicCircle::main()
     createPart();
     for ( i = 0; i < 128; i++ )
     {
-        pa = &mcpart[i];
+        pa = getPart( i );
         if ( pa->status )
         {
             pa->main();
@@ -561,7 +547,7 @@ unsigned char ccMagicCircle::main()
                 anm->Draw();
                 for ( i = 0; i < 128; i++ )
                 {
-                    pa = &mcpart[i];
+                    pa = getPart( i );
                     if ( pa->status )
                     {
                         rate *= pa->transparency;
