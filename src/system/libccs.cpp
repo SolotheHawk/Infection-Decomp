@@ -830,10 +830,18 @@ static void ConvALCNum_Obj( ccStreamReader *readPtr, unsigned char * &dataPtr, c
 }
 #endif
 
-// invented name: the rest of a camera controller's data, the keys its flag word doesn't mask
-static inline void ccAnmConvCameraKeys( ccStreamReader *readPtr, unsigned char *&dataPtr, unsigned int flag )
+/*
+================
+ConvALCNum_Camera
+================
+*/
+#ifdef NON_MATCHING // 00144980 ConvALCNum_Camera__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUi OPEN: 9 of 120 words, register/schedule: key/offset registers a2/a0 swapped, flag copy order
+static void ConvALCNum_Camera( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
-    ccAnmPutU32( dataPtr, flag );
+    unsigned int flag;
+
+    ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
+    flag = ccAnmPutU32( dataPtr, readPtr->GetU32() );
     if ( !( flag & 0x2 ) )
     {
         ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
@@ -866,18 +874,6 @@ static inline void ccAnmConvCameraKeys( ccStreamReader *readPtr, unsigned char *
     {
         ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
     }
-}
-
-/*
-================
-ConvALCNum_Camera
-================
-*/
-#ifdef NON_MATCHING // 00144980 ConvALCNum_Camera__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUi OPEN: 9 of 120 words, register/schedule: key/offset registers a2/a0 swapped, flag copy order
-static void ConvALCNum_Camera( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
-{
-    ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
-    ccAnmConvCameraKeys( readPtr, dataPtr, readPtr->GetU32() );
 }
 #endif
 
