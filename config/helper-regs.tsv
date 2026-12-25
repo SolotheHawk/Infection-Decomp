@@ -29,6 +29,7 @@ source/world.cpp	DrawSubObjectOnMiniMap__5WORLDFiiPiPif
 source/world.cpp	Generate__5WORLDFv
 source/world.cpp	GetHeight__5WORLDFff
 source/world.cpp	SetMagicCircle__5WORLDFv
+system/sprite.cpp	MakePacketS__6ccMaskFii
 system/sprite.cpp	MakePacketStr__8ccSpriteFPci
 system/sysaxis.cpp	EigenVector__FPfPfPA4_f
 system/sysview.cpp	SetFrame__6ccViewFffffffff
