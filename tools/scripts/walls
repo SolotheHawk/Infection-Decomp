@@ -12,6 +12,7 @@
 source "$(dirname "$0")/common.sh"
 write=; [ "$1" = -w ] && { write=1; shift; }
 units=("$@")
+for u in "${units[@]}"; do [ -f "src/$u" ] || { echo "walls: no src/$u (a unit is written source/x.cpp)"; exit 2; }; done
 [ ${#units[@]} -gt 0 ] || mapfile -t units < <(cd src && grep -rl '^#ifdef NON_MATCHING // ' --include='*.cpp' --include='*.CPP' --include='*.c' . | sed 's|^\./||' | sort)
 out=build/walls.tsv
 JOBDIR=$(mktemp -d); trap 'rm -rf "$JOBDIR"' EXIT
