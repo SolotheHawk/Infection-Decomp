@@ -80,7 +80,6 @@ void ccThKyvia03( ccTscb *tscb )
 ccBossKyvia03::ccBossKyvia03
 ================
 */
-#ifdef NON_MATCHING // 004c7de0 __ct__13ccBossKyvia03Fi OPEN: 15 of 503 words, register/schedule: kLv and i swap s1 and s2 (6 words); the rest is li before the camera at ZrotControlFlg (gone with an inline ccBossCam::SetZrotControl( 1 ) in bosscam.h) and the float load order (`uninit` set 10 once the setter is there); `lines` shows the same statements
 ccBossKyvia03::ccBossKyvia03( int kLv )
 {
     int n;
@@ -128,7 +127,7 @@ ccBossKyvia03::ccBossKyvia03( int kLv )
     CamRotX = 0.25f;
     bossCam->Xrot = CamRotX;
     bossCam->SetRotXLimit( 0.6f );
-    bossCam->ZrotControlFlg = 1;
+    bossCam->SetZrotControl( 1 );
     anmw = new ccAnm;
     anmw->SetAnm( ccsc, "ANM_ex0batc0", 0 );
     transDist = 0;
@@ -154,7 +153,7 @@ ccBossKyvia03::ccBossKyvia03( int kLv )
     CORE_THIS = SlaveCore;
     for ( i = 0; i < 1; i++ )
     {
-        slv->DammyBossCam = bossCam;
+        slv->SetBossCam( bossCam );
         slv->CoreInit( kLv );
         slv->SetMaster( this, i );
         slv->kAtkFlg = 0;
@@ -171,7 +170,6 @@ ccBossKyvia03::ccBossKyvia03( int kLv )
         DmgGp[n] = 0;
     }
 }
-#endif
 
 /*
 ================

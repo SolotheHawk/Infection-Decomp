@@ -64,6 +64,8 @@ public:
     void ActionStart_K();
     kyviaCore();
     void CoreInit( short kLv );
+    // invented name: hands the core the camera its boss uses (kyviaCore, kyviaGomora: the same member and call)
+    void SetBossCam( ccBossCam *c ) { DammyBossCam = c; }
     void StartInit();
     void ThinkESCAPE();
 

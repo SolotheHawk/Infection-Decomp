@@ -15,6 +15,9 @@ class ccChar;
 class ccBossCam
 {   // size 0x140
 public:
+    // invented name: retail's kyvia constructors load the value before the camera, as a helper's argument
+    void SetZrotControl( unsigned char f ) { ZrotControlFlg = f; }
+
     void SetRotXLimit( float rot );
     void QuakeCam( float *vec );
     void SetMode( int mode, float SetRenge, float *SetHi, ccChar *tmpchar );

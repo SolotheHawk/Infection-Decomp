@@ -184,7 +184,7 @@ void kyviaCore::CoreInit( short kLv )
     slv = (kyviaGomora *)slaveCtrl[0];
     for ( i = 0; i < 5; i++ )
     {
-        slv->DammyBossCam = DammyBossCam;
+        slv->SetBossCam( DammyBossCam );
         slv->GomoraInit( kLv );
         slv->SetMaster( this, i );
         slv->state = 2;

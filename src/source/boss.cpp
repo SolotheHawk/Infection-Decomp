@@ -123,13 +123,6 @@ static inline void ccCopyVector4( float *d, float *s )
     d[3] = w;
 }
 
-// invented name: ties an after-image to its manager (ccBoss's constructor, which expands the manager's,
-// adds the manager first in the store's address, as a helper's argument)
-static inline void SetManager( ccBossAfterImageEx *img, ccBossAfterImageManager *m )
-{
-    img->m_mngr = m;
-}
-
 /*
 ================
 ccBossAfterImageManager::ccBossAfterImageManager
@@ -144,7 +137,7 @@ ccBossAfterImageManager::ccBossAfterImageManager()
     m_setPreDrawCB = 0;
     for ( i = 0; i < 256; i++ )
     {
-        SetManager( &afterImgs[i], this );
+        afterImgs[i].SetManager( this );
     }
 }
 

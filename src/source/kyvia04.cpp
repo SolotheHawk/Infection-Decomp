@@ -92,7 +92,6 @@ void ccThKyvia04( ccTscb *tscb )
 ccBossKyvia04::ccBossKyvia04
 ================
 */
-#ifdef NON_MATCHING // 004d0d90 __ct__13ccBossKyvia04Fi OPEN: 10 of 722 words, register/schedule: kLv and i swap s1 and s2 (6 words); the rest is li before the camera at ZrotControlFlg (gone with an inline ccBossCam::SetZrotControl( 1 ) in bosscam.h); `lines` shows the same statements
 ccBossKyvia04::ccBossKyvia04( int kLv )
 {
     int n;
@@ -139,7 +138,7 @@ ccBossKyvia04::ccBossKyvia04( int kLv )
     InitBossCamera( 250.0f, 700.0f );
     CamRotX = 0.13f;
     bossCam->Xrot = CamRotX;
-    bossCam->ZrotControlFlg = 1;
+    bossCam->SetZrotControl( 1 );
     anmw = new ccAnm;
     anmw->SetAnm( ccsc, "ANM_ex0batc0", 0 );
     transDist = 0;
@@ -165,7 +164,7 @@ ccBossKyvia04::ccBossKyvia04( int kLv )
     CORE_THIS = SlaveCore;
     for ( i = 0; i < 1; i++ )
     {
-        slv->DammyBossCam = bossCam;
+        slv->SetBossCam( bossCam );
         slv->CoreInit( kLv );
         slv->SetMaster( this, i );
         slv->kAtkFlg = 0;
@@ -230,7 +229,6 @@ ccBossKyvia04::ccBossKyvia04( int kLv )
     DeadSetPos[2] = 1000.0f;
     DeadSetPos[3] = 1.0f;
 }
-#endif
 
 /*
 ================

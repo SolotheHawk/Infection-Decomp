@@ -3624,28 +3624,18 @@ INVENTED NAME: stands in for the inline helper retail expands twice in
 ccCheckConditionSkillSuccess (a rolled tolerance check).
 ================
 */
-static inline void ToleranceRoll( int tol, int &ret )
-{
-    if ( tol >= 1000 )
-    {
-        ret = 0;
-    }
-    else if ( rand() % 1000 + 100 < tol )
-    {
-        ret = 0;
-    }
-}
-
 /*
 ================
 ccCheckConditionSkillSuccess
 ================
 */
-#ifdef NON_MATCHING // 00571830 ccCheckConditionSkillSuccess__FP6ccChari MATCH-PENDING: ToleranceRoll is an invented stand-in helper; OPEN: 7 of 116 words, register: tot and the rolled tolerance swap s0/s2. `lines`: retail has the roll written out on four lines in the function itself, yet keeps the tolerance in s0 across rand, with no local recorded for it (written out from tot->body it reloads: 88 words); retail also records a ccSkillParam *sk nothing visible uses
+#ifdef NON_MATCHING // 00571830 ccCheckConditionSkillSuccess__FP6ccChari OPEN: 11 of 116 words, register/schedule: the tolerance pointer and the rolls take other saved registers; `lines`: each roll is four statements in retail, written out here (one helper for both gives 7 words, but the line table rules it out)
 int ccCheckConditionSkillSuccess( ccChar *t, int s )
 {
     ccTolerance *tot;
     int charType;
+    // the debug info records it; nothing reads it
+    ccSkillParam *sk = 0;
     int ret;
 
     if ( ccCheckTarget( t ) == 0 )
@@ -3673,11 +3663,25 @@ int ccCheckConditionSkillSuccess( ccChar *t, int s )
     if ( s == 156 || s == 157 || s == 158 || s == 163 || s == 164 || s == 165
          || s == 169 || s == 170 || s == 171 || s == 172 || s == 173 || s == 174 )
     {
-        ToleranceRoll( tot->body, ret );
+        if ( tot->body >= 1000 )
+        {
+            ret = 0;
+        }
+        else if ( tot->body > rand() % 1000 + 100 )
+        {
+            ret = 0;
+        }
     }
     if ( s == 159 || s == 160 || s == 161 || s == 162 || s == 166 || s == 167 || s == 168 )
     {
-        ToleranceRoll( tot->spirit, ret );
+        if ( tot->spirit >= 1000 )
+        {
+            ret = 0;
+        }
+        else if ( tot->spirit > rand() % 1000 + 100 )
+        {
+            ret = 0;
+        }
     }
     return ret;
 }

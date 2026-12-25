@@ -55,6 +55,8 @@ public:
     void InitData();
     void SetGomoraState( int sta );
     void SetMasterPos( float (*POS)[4] );
+    // invented name: hands the core the camera its boss uses (kyviaCore, kyviaGomora: the same member and call)
+    void SetBossCam( ccBossCam *c ) { DammyBossCam = c; }
 
     ccClump *clumpx;                             // 0x29350
     ccClump *clumpw;                             // 0x29354

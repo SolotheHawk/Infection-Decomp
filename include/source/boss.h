@@ -106,6 +106,10 @@ public:
     void Release();
     ccBossAfterImageEx();
 
+    // invented name: ccBoss's constructor, which expands the manager's, adds the image's address in the order a member
+    // function's object has
+    void SetManager( ccBossAfterImageManager *m ) { m_mngr = m; }
+
     ccBossAfterImageManager *m_mngr;             // 0x90
     ccAnm m_anm __attribute__( ( aligned( 16 ) ) ); // 0xa0
     float m_pos[4];                              // 0x1b0

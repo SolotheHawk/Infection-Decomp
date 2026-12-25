@@ -1876,7 +1876,7 @@ NameEntry_Control::~NameEntry_Control()
 NameEntry_Control::Init
 ================
 */
-#ifdef NON_MATCHING // 004195b0 Init__17NameEntry_ControlFv OPEN: 12 of 761 words, referent: hdSynPortVol is declared [4] in sndSYS.h, so it is read gp-relative where retail reads it absolutely. `lines`: the same statements on both sides
+#ifdef NON_MATCHING // 004195b0 Init__17NameEntry_ControlFv OPEN: 12 of 761 words, referent: retail reads hdSynPortVol absolutely, and this unit's debug info records it with no size (`[]`), the sound units' with [4]: the original declared it here itself. Exact with `extern unsigned short hdSynPortVol[];` in place of sndSYS.h, which R2 forbids
 void NameEntry_Control::Init()
 {
     int n;

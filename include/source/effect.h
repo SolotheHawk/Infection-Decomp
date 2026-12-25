@@ -30,6 +30,9 @@ public:
     // invented names: the effect as a ccEff, and its speed vector
     ccEff *GetEff() { return (ccEff *)effPtr; }
     void SetSpeed( float *p ) { sceVu0CopyVector( speed, p ); }
+    // invented name: the character the effect follows, and where it stands now (one source line in retail at
+    // every site); defined in effect.cpp, its only user
+    void SetTarget( ccChar *t );
 
     sceVu0FVECTOR pos;                           // 0x00
     sceVu0FVECTOR offset;                        // 0x10
@@ -86,8 +89,8 @@ public:
 
 inline ccEffect *ccEffectCtrl::NewEffect( int e )
 {
-    ccEffect *ep;
     int i;
+    ccEffect *ep;
 
     ep = 0;
     for ( i = 0; i < 500; i++ )

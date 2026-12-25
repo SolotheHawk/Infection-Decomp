@@ -335,7 +335,7 @@ struct MAP_INFO
 
 struct ccStreamLoadTbl
 {   // size 0x18
-    char *name;                                  // 0x00
+    const char *name;                            // 0x00
     ccStream *adrs;                              // 0x04
     short type;                                  // 0x08
     short flag;                                  // 0x0a

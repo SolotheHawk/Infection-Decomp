@@ -366,7 +366,6 @@ static void ccDecodeThread( ccTscb *tsm )
 ccStreamLoadPlay::DecodeThread
 ================
 */
-#ifdef NON_MATCHING // 00198830 DecodeThread__16ccStreamLoadPlayFP6ccTscb OPEN: 4 of 347 words, register/schedule: the element pointer before strcpy is in a1, ours in a0; exact when ccStreamLoadTbl::name in mother.h is `const char *` (the debug info drops const)
 void ccStreamLoadPlay::DecodeThread( ccTscb *tsm )
 {
     int i;
@@ -481,7 +480,6 @@ void ccStreamLoadPlay::DecodeThread( ccTscb *tsm )
         tsm->Breath( 1 );
     }
 }
-#endif
 
 /*
 ================

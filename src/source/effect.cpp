@@ -122,11 +122,16 @@ static inline float *CharPosPtr( ccChar *c )
     return c->pos;
 }
 
-// invented name: copies where a character stands (retail forms the destination before it reaches the
-// character, as a helper's arguments are)
+// invented name: copies where a character stands
 static inline void CopyCharPos( float *d, ccChar *c )
 {
     sceVu0CopyVector( d, c->pos );
+}
+
+inline void ccEffect::SetTarget( ccChar *t )
+{
+    targetPtr = t;
+    CopyCharPos( posT, targetPtr );
 }
 
 // invented name: the crush effects' shared tail, a generator of the given table entry started at p (retail inlines it in effCrush*, effOpenTrapBox)
@@ -3537,11 +3542,9 @@ ccEffect *effHitRing( float *pos, float *rot )
 effHitPhoton
 ================
 */
-#ifdef NON_MATCHING // 001cc550 effHitPhoton__FPfPf OPEN: 10 of 52 words, register/schedule: pos, rot and eff sit in other saved registers; exact when ccEffectCtrl::NewEffect in effect.h declares `int i;` before `ccEffect *ep;`; `lines`: the same statements on both sides
 ccEffect *effHitPhoton( float *pos, float *rot )
 {
-    ccEffect *eff;                           // v0
-
+    ccEffect *eff;
     eff = effc->NewEffect( -23 );
     if ( eff != 0 )
     {
@@ -3550,7 +3553,6 @@ ccEffect *effHitPhoton( float *pos, float *rot )
     }
     return eff;
 }
-#endif
 
 /*
 ================
@@ -3611,8 +3613,7 @@ ccEffect *effAttributeGuard( ccChar *target, ccChar *attacker )
     eff = effc->NewEffect( 170 );
     if ( eff )
     {
-        eff->targetPtr = target;
-        CopyCharPos( eff->posT, eff->targetPtr );
+        eff->SetTarget( target );
         sceVu0CopyVector( pos, target->pos );
         pos[2] = pos[2] + 0.5f * target->base->height;
         ccVu0ZeroVector( rot );
@@ -3666,8 +3667,7 @@ ccEffect *effAttributeCritical( ccChar *target )
     eff = effc->NewEffect( 169 );
     if ( eff )
     {
-        eff->targetPtr = target;
-        CopyCharPos( eff->posT, eff->targetPtr );
+        eff->SetTarget( target );
         ccVu0ZeroVector( pos );
         pos[2] = 0.5f * target->base->height;
         sceVu0CopyVector( eff->offset, pos );
@@ -3926,8 +3926,7 @@ ccEffect *effAfterDrain( ccChar *target, int size )
     if ( eff )
     {
         sceVu0CopyVector( eff->pos, target->pos );
-        eff->targetPtr = target;
-        CopyCharPos( eff->posT, eff->targetPtr );
+        eff->SetTarget( target );
     }
     return eff;
 }
@@ -3982,8 +3981,7 @@ ccEffect *effMeteoFireBall2( float *p, ccChar *t, int atr )
         eff1->lifeTime = 300;
         eff1->param = atr;
         sceVu0CopyVector( eff1->offset, p );
-        eff1->targetPtr = t;
-        sceVu0CopyVector( eff1->posT, eff1->targetPtr->pos );
+        eff1->SetTarget( t );
         switch ( p3 )
         {
         case 1:
@@ -4136,8 +4134,7 @@ ccEffect *effLevelUp( ccChar *t )
     eff = StartEffect( 2 );
     if ( eff )
     {
-        eff->targetPtr = t;
-        CopyCharPos( eff->posT, eff->targetPtr );
+        eff->SetTarget( t );
         eff->lifeTime = 80;
         eff->velocity = 10.0f;
         eff->temp[0].i = 0;
@@ -4168,8 +4165,7 @@ ccEffect *effTransferRing( ccChar *t, float offZ )
         sceVu0CopyVector( eff->offset, p );
         p[2] = DEG2RAD( rand() & 0x3f00 );
         sceVu0CopyVector( eff->rot, p );
-        eff->targetPtr = t;
-        CopyCharPos( eff->posT, eff->targetPtr );
+        eff->SetTarget( t );
     }
     return eff;
 }
@@ -4187,8 +4183,7 @@ ccEffect *effTransfer( ccChar *t )
     eff = StartEffect( 4 );
     if ( eff )
     {
-        eff->targetPtr = t;
-        CopyCharPos( eff->posT, eff->targetPtr );
+        eff->SetTarget( t );
         eff->lifeTime = 12;
         eff->temp[0].f = 20.0f + t->base->height;
         sceVu0CopyVector( p, t->pos );
@@ -4210,8 +4205,7 @@ ccEffect *effWarpTransfer( ccChar *t )
     eff = StartEffect( -25 );
     if ( eff )
     {
-        eff->targetPtr = t;
-        CopyCharPos( eff->posT, eff->targetPtr );
+        eff->SetTarget( t );
         eff->lifeTime = 2;
         eff->temp[0].f = 20.0f + t->base->height;
         sceVu0CopyVector( p, t->pos );
@@ -4439,8 +4433,7 @@ ccEffect *effResurrect( ccChar *tp )
     if ( eff )
     {
         eff->lifeTime = 120;
-        eff->targetPtr = tp;
-        CopyCharPos( eff->posT, eff->targetPtr );
+        eff->SetTarget( tp );
         eff->temp[0].f = 0.5f * tp->base->height;
         gp = new ccParticleGenerator( &particleGeneratorTbl[61], 0, 0, 0, 0 );
         ccVu0ZeroVector( pos );
@@ -4467,8 +4460,7 @@ ccEffect *effCure( ccChar *tp )
     if ( eff )
     {
         eff->lifeTime = 120;
-        eff->targetPtr = tp;
-        CopyCharPos( eff->posT, eff->targetPtr );
+        eff->SetTarget( tp );
         eff->temp[0].f = 0.5f * tp->base->height;
         gp = new ccParticleGenerator( &particleGeneratorTbl[107], 0, 0, 0, 0 );
         ccVu0ZeroVector( pos );
@@ -4495,8 +4487,7 @@ ccEffect *effSanity( ccChar *tp )
     if ( eff )
     {
         eff->lifeTime = 120;
-        eff->targetPtr = tp;
-        CopyCharPos( eff->posT, eff->targetPtr );
+        eff->SetTarget( tp );
         eff->temp[0].f = 0.5f * tp->base->height;
         gp = new ccParticleGenerator( &particleGeneratorTbl[108], 0, 0, 0, 0 );
         ccVu0ZeroVector( pos );
@@ -4559,8 +4550,7 @@ ccEffect *effProtect( ccChar *target, int sw, int size )
     if ( eff )
     {
         sceVu0CopyVector( eff->pos, target->pos );
-        eff->targetPtr = target;
-        CopyCharPos( eff->posT, eff->targetPtr );
+        eff->SetTarget( target );
         eff->posPtr = &target->pos;
         if ( sw )
         {
@@ -4575,7 +4565,6 @@ ccEffect *effProtect( ccChar *target, int sw, int size )
 effVirusCrystal
 ================
 */
-#ifdef NON_MATCHING // 001cf420 effVirusCrystal__FPf OPEN: 9 of 71 words, register/schedule: pos and eff swap s0 and s1; exact when ccEffectCtrl::NewEffect in effect.h declares `int i;` before `ccEffect *ep;`; `lines`: the same statements on both sides
 ccEffect *effVirusCrystal( float *pos )
 {
     ccEffect *eff;
@@ -4592,7 +4581,6 @@ ccEffect *effVirusCrystal( float *pos )
     }
     return eff;
 }
-#endif
 
 /*
 ================
@@ -5051,7 +5039,6 @@ int effStatueOfGod( float *p, int *sw )
 effEvolvePG
 ================
 */
-#ifdef NON_MATCHING // 001d0f00 effEvolvePG__FP6ccChar OPEN: 9 of 49 words, register/schedule: tp and eff swap s0 and s1; exact when ccEffectCtrl::NewEffect in effect.h declares `int i;` before `ccEffect *ep;`; `lines`: the same statements on both sides
 ccEffect *effEvolvePG( ccChar *tp )
 {
     ccEffect *eff;
@@ -5060,12 +5047,10 @@ ccEffect *effEvolvePG( ccChar *tp )
     if ( eff )
     {
         eff->lifeTime = 120;
-        eff->targetPtr = tp;
-        CopyCharPos( eff->posT, eff->targetPtr );
+        eff->SetTarget( tp );
     }
     return eff;
 }
-#endif
 
 /*
 ================
@@ -6102,8 +6087,7 @@ ccEffect *effSkillStart( ccChar *tp, ccSkillParam *skp, int item, int sw )
         eff->param = atr;
         eff->flags = ccSkillCheckType( skp );
         sceVu0CopyVector( eff->offset, pos );
-        eff->targetPtr = tp;
-        CopyCharPos( eff->posT, eff->targetPtr );
+        eff->SetTarget( tp );
     }
     if ( item == 0 )
     {
@@ -6195,8 +6179,7 @@ ccEffect *effSkillStartEffect( ccChar *tp, int atr, int sw )
         eff->param = atr;
         eff->flags = 1;
         sceVu0CopyVector( eff->offset, pos );
-        eff->targetPtr = tp;
-        CopyCharPos( eff->posT, eff->targetPtr );
+        eff->SetTarget( tp );
     }
     effSkillExecForceRing2( tp, atr, sw );
     effSkillExecForceRing( tp, atr, sw );
@@ -6912,8 +6895,7 @@ ccEffect *effSkillChargeObject( ccChar *tp, int atr, int lvl )
     if ( eff )
     {
         eff->lifeTime = 200;
-        eff->targetPtr = tp;
-        CopyCharPos( eff->posT, eff->targetPtr );
+        eff->SetTarget( tp );
         eff->param = atr;
         eff->level = lvl;
         eff->temp[0].i = 0;
@@ -7010,8 +6992,7 @@ void effSkillChargeObj( ccChar *tp, float r, int atr, int *sw, int wait )
         eff->lifeTime = 60;
         eff->velocity = v;
         eff->speed[2] = effIV;
-        eff->targetPtr = tp;
-        CopyCharPos( eff->posT, eff->targetPtr );
+        eff->SetTarget( tp );
         sceVu0ScaleVector( eff->scale, oneVector, sc );
         eff->temp[0].i = (int)sw;
         eff->temp[1].i = wait;
@@ -7282,8 +7263,7 @@ ccEffect *effAbilityUp( ccChar *tp, int ab )
     eff = effc->NewEffect( -20 );
     if ( eff )
     {
-        eff->targetPtr = tp;
-        CopyCharPos( eff->posT, eff->targetPtr );
+        eff->SetTarget( tp );
         eff->param = ab;
         gp = new ccParticleGenerator( &particleGeneratorTbl[212], 0, 0, 0, 0 );
         gp->SyncPos( CharPosPtr( tp ) );
@@ -7301,8 +7281,7 @@ ccEffect *effAbilityUp( ccChar *tp, int ab )
     if ( eff )
     {
         eff->lifeTime = -1;
-        eff->targetPtr = tp;
-        CopyCharPos( eff->posT, eff->targetPtr );
+        eff->SetTarget( tp );
         eff->param = ab;
     }
     return eff;
@@ -7334,8 +7313,7 @@ ccEffect *effAbilityDown( ccChar *tp, int ab )
     if ( eff )
     {
         eff->lifeTime = -1;
-        eff->targetPtr = tp;
-        CopyCharPos( eff->posT, eff->targetPtr );
+        eff->SetTarget( tp );
         eff->param = ab;
     }
     return eff;
@@ -7391,7 +7369,7 @@ int checkEffAbilityColor( int ab )
 effDrainCtrl
 ================
 */
-#ifdef NON_MATCHING // 001d79f0 effDrainCtrl__FP6ccCharP6ccChariii OPEN: 10 of 146 words, register/schedule: type, time, num land in s3, s2, s5 where retail has s5, s3, s2; a do-while macro around the target store and copy closes it, but the same macro breaks effSkillStart and effSkillStartEffect, so it is no original macro; an inline function setting the target leaves the 10 words. `lines`: the same statements on both sides
+#ifdef NON_MATCHING // 001d79f0 effDrainCtrl__FP6ccCharP6ccChariii OPEN: exact in the parked build, 7 words off in the default one, register/schedule: the slot search's registers follow a function still parked above it (AGENTS.md, inline context); unpark once that one matches
 ccEffect *effDrainCtrl( ccChar *ap, ccChar *bp, int type, int time, int num )
 {
     ccEffect *eff;
@@ -7404,8 +7382,7 @@ ccEffect *effDrainCtrl( ccChar *ap, ccChar *bp, int type, int time, int num )
         eff->param = type;
         eff->lifeTime = (int)(float)time;
         eff->flags = num;
-        eff->targetPtr = ap;
-        CopyCharPos( eff->posT, eff->targetPtr );
+        eff->SetTarget( ap );
         eff->temp[0].i = (int)bp;
         eff->temp[1].f = (float)num / (float)time;
     }
@@ -7475,8 +7452,7 @@ ccEffect *effDrain( ccChar *ap, ccChar *bp, int type, int num )
         if ( eff )
         {
             eff->lifeTime = 240;
-            eff->targetPtr = ap;
-            CopyCharPos( eff->posT, eff->targetPtr );
+            eff->SetTarget( ap );
             sceVu0CopyVector( av, ap->pos );
             av[2] += 0.5f * ap->base->height;
             sceVu0CopyVector( bv, bp->pos );
@@ -7563,7 +7539,6 @@ void effSkillBreakSE( float *pos, int attr )
 effSBLockon
 ================
 */
-#ifdef NON_MATCHING // 001d8190 effSBLockon__FPf OPEN: 8 of 47 words, register/schedule: p and eff swap s0 and s1; exact when ccEffectCtrl::NewEffect in effect.h declares `int i;` before `ccEffect *ep;`; `lines`: the same statements on both sides
 ccEffect *effSBLockon( float *p )
 {
     ccEffect *eff;
@@ -7576,7 +7551,6 @@ ccEffect *effSBLockon( float *p )
     }
     return eff;
 }
-#endif
 
 /*
 ================
