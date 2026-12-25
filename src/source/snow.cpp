@@ -13,14 +13,6 @@
 #include "system/sysview.h"
 #include <math.h>
 
-// the scratchpad frame LEAF::Draw builds its draw parameters in (unit-private, as the debug info
-// records it)
-struct S
-{
-    float local_world[4][4];
-    ccDrawModelParam param;
-};
-
 // invented name: sets a billboard effect's transparency (retail inlines it: the effect is loaded ahead
 // of a constant value)
 static inline void ccSetEffTransparency( ccEff *e, float t )
@@ -783,6 +775,12 @@ LEAF::Draw
 */
 void LEAF::Draw()
 {
+    // the scratchpad frame the draw parameters are built in
+    struct S
+    {
+        float local_world[4][4];
+        ccDrawModelParam param;
+    };
     S *s;
     float p[4];
 
