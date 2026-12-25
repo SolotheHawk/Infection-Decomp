@@ -1959,7 +1959,7 @@ void ccStream::InitScene( ccLayer *layer, ccDrawEnv *drawEnv )
     ccStreamShadow *shadow;                  // sp+220
     int matNum;                              // s0
     ccMaterialChunk *matChunk;               // v0
-    ccEffChunk *chunk;                       // v0
+    ccClumpChunk *chunk;                     // sp+224
     ccClump *clump;                          // sp+240
     ccObj *obj;                              // v0
     ccEffObj *eff;                           // v0
@@ -2042,8 +2042,6 @@ void ccStream::InitScene( ccLayer *layer, ccDrawEnv *drawEnv )
         {
         case 0x0900:
         {
-            ccClumpChunk *chunk;
-
             chunk = (ccClumpChunk *)index->chunk;
             clump = new ccClump( chunk );
             l_anmIndex[ i ].subst = clump;
@@ -2194,6 +2192,8 @@ void ccStream::InitScene( ccLayer *layer, ccDrawEnv *drawEnv )
                     }
                     else
                     {
+                        ccEffChunk *chunk;
+
                         chunk = (ccEffChunk *)index->chunk;
                         layerIndex = chunk->layerIndex;
                         shadowIndex = 0;
