@@ -1094,13 +1094,13 @@ void ccMenuCtrl::Disp()
         case 6:
             if ( cmndt )
             {
-                if ( cmndt->base->type & 7 )
+                if ( cmndt->GetType() & 7 )
                 {
                     menuWindow->SetPos( 39.0f, 129.0f );
                     n0 = ml->y + 1;
                     n1 = 169;
                 }
-                else if ( cmndt->base->type & 0xe0 )
+                else if ( cmndt->GetType() & 0xe0 )
                 {
                     menuWindow->SetPos( 39.0f, 129.0f );
                     n0 = ml->y;
@@ -1388,7 +1388,7 @@ void ccMenuCtrl::Disp()
     nameStr[0] = 0;
     if ( cmndt )
     {
-        ccKanjiStrcat( nameStr, cmndt->base->name, 16 );
+        ccKanjiStrcat( nameStr, cmndt->GetName(), 16 );
     }
     else
     {
@@ -1396,7 +1396,7 @@ void ccMenuCtrl::Disp()
     }
     if ( cmndt )
     {
-        n0 = cmndt->base->type;
+        n0 = cmndt->GetType();
         if ( n0 & 0x0f001f1f )
         {
             ccKanjiStrcat( nameStr, helpStr[0], 16 );
@@ -1420,10 +1420,10 @@ void ccMenuCtrl::Disp()
     }
     for ( i = 0; i < 3; i++ )
     {
-        cmnd = ccPartyManager.memberChar[i];
+        cmnd = ccGetPartyChar( i );
         if ( cmnd )
         {
-            ccKanjiStrcat( nameStr, cmnd->base->name, 16 );
+            ccKanjiStrcat( nameStr, cmnd->GetName(), 16 );
         }
         else
         {
@@ -1444,7 +1444,7 @@ void ccMenuCtrl::Disp()
             tbtElm = 0;
             tat = 0;
             tatElm = 0;
-            if ( cmndt->base->type & 0x60 )
+            if ( cmndt->GetType() & 0x60 )
             {
                 n0 = ccGetEnemyParam( cmndt->base->id )->Exdefense;
                 tbt = (ccBattleAbility *)cmndt->personality;
@@ -1452,7 +1452,7 @@ void ccMenuCtrl::Disp()
                 tat = &( (ccEnemyParam *)cmndt->personality )->real.attribute;
                 tatElm = &ccGetEnemyParam( cmndt->base->id )->elm.attribute;
             }
-            else if ( cmndt->base->type & 0x80 )
+            else if ( cmndt->GetType() & 0x80 )
             {
                 n0 = ccGetBossParam( cmndt->base->id )->Exdefense;
                 tbt = (ccBattleAbility *)cmndt->personality;
@@ -1539,7 +1539,7 @@ void ccMenuCtrl::Disp()
     {
         if ( cmndt == cmndTarget || cmndt == dummyTarget )
         {
-            n0 = cmndt->base->type;
+            n0 = cmndt->GetType();
             if ( ( n0 & 0x0fbfdfff ) && !cursolOff )
             {
                 tpc = n0 & 0xe0;
@@ -1726,7 +1726,7 @@ void ccMenuCtrl::Disp()
         SetSpriteColor( menuWindow, 7 );
         menuWindow->SetAlpha( targetAlpha );
         menuWindow->SetPos( 35.0f, 96.0f );
-        menuWindow->DispTarget( ccKanjiStrlen( cmndt->base->name ), 0 );
+        menuWindow->DispTarget( ccKanjiStrlen( cmndt->GetName() ), 0 );
         SetSpriteColor( nameKanji, 7 );
         nameKanji->SetAlpha( targetAlpha );
         nameKanji->SetPos( 60.0f, 102.0f );
@@ -1734,7 +1734,7 @@ void ccMenuCtrl::Disp()
         if ( CheckMenuType() == -1 && !plAttack && !ccSkillCheck( plw.pw )
              && !plw.pw->restraintSW )
         {
-            n0 = cmndt->base->type;
+            n0 = cmndt->GetType();
             if ( n0 & 0x6 )
             {
                 menuWindow->SetPos( 47.0f, 176.0f );
@@ -1768,7 +1768,7 @@ void ccMenuCtrl::Disp()
             }
             nameKanji->MakePacket( 1, 1 );
         }
-        if ( cmndt->base->type & 0xe7 )
+        if ( cmndt->GetType() & 0xe7 )
         {
             SetSpriteColor( menuWindow, 7 );
             menuWindow->SetAlpha( targetAlpha );
@@ -1839,7 +1839,7 @@ void ccMenuCtrl::Disp()
                 font->MakeNum( 0, i, cmndt->maxHP );
             }
         }
-        if ( cmndt->base->type & 0x7 )
+        if ( cmndt->GetType() & 0x7 )
         {
             SetSpriteColor( menuWindow, 7 );
             menuWindow->SetAlpha( targetAlpha );
@@ -1879,7 +1879,7 @@ void ccMenuCtrl::Disp()
             font->MakePacketStr( (char *)"/", 0 );
             font->MakeNum( 0, i, cmndt->maxSP );
         }
-        else if ( cmndt->base->type & 0xe0 )
+        else if ( cmndt->GetType() & 0xe0 )
         {
             an = cmndt->CheckCharAttribute( 0 );
             if ( an >= 0 )
@@ -1899,8 +1899,8 @@ void ccMenuCtrl::Disp()
     if ( game->area && cmndt )
     {
         n0 = cmndt->base->id;
-        if ( ( ( cmndt->base->type & 0x80 ) && ccGetBossParam( n0 )->Exdefense )
-             || ( ( cmndt->base->type & 0x60 )
+        if ( ( ( cmndt->GetType() & 0x80 ) && ccGetBossParam( n0 )->Exdefense )
+             || ( ( cmndt->GetType() & 0x60 )
                   && ccGetEnemyParam( n0 )->Exdefense ) )
         {
             SetSpriteColor( nameKanji, 23 );
@@ -1997,7 +1997,7 @@ void ccMenuCtrl::Disp()
     }
     for ( i = 0; i < 3; i++ )
     {
-        if ( ccPartyManager.memberChar[i] )
+        if ( ccGetPartyChar( i ) )
         {
             if ( panelBure[i] > 0 )
             {
@@ -2027,7 +2027,7 @@ void ccMenuCtrl::Disp()
         alertSE = 0;
         for ( i = 0; i < 3; i++ )
         {
-            cmnd = ccPartyManager.memberChar[i];
+            cmnd = ccGetPartyChar( i );
             if ( cmnd )
             {
                 fcol = 0x80808080;
@@ -2107,7 +2107,7 @@ void ccMenuCtrl::Disp()
         {
             for ( cmnd = cmndSortRoot, i = 0; cmnd; cmnd = cmnd->cmndSort )
             {
-                if ( ( cmnd->base->type & 0xe0 ) && !cmnd->condition.dead )
+                if ( ( cmnd->GetType() & 0xe0 ) && !cmnd->condition.dead )
                 {
                     cslist[i++] = cmnd;
                     if ( i >= 12 )
@@ -2179,13 +2179,13 @@ void ccMenuCtrl::Disp()
                             eneLife->SetAlpha( a * 4 / 5 );
                             eneLife->MakePacket( 0, 1 );
                         }
-                        if ( cmnd->base->type & 0x60 )
+                        if ( cmnd->GetType() & 0x60 )
                         {
                             ccEnemyParam *ep = (ccEnemyParam *)cmnd->personality;
 
                             pcnt = ep->PPcount;
                         }
-                        else if ( cmnd->base->type & 0x80 )
+                        else if ( cmnd->GetType() & 0x80 )
                         {
                             ccBossParam *ep = (ccBossParam *)cmnd->personality;
 
@@ -2476,7 +2476,7 @@ void ccMenuCtrl::Disp()
     menuWindowA->SendPacket();
     for ( i = 0; i < 3; i++ )
     {
-        if ( ccPartyManager.memberChar[i] )
+        if ( ccGetPartyChar( i ) )
         {
             menuFace[i]->SendPacket();
         }
@@ -8852,14 +8852,14 @@ void ccMenuCtrl::DataDrainMenu()
         ccSetBGColor( ccSys, 0 );
         ccBreathThread( 2 );
         menuFade->DeleteFade( fn );
-        if ( cmndTarget->base->type & 0x80 )
+        if ( cmndTarget->GetBaseParam()->type & 0x80 )
         {
             cmndTarget->EntryAffect( plw.pw, 21, 0, 0, 0 );
         }
         tsmEne = 0;
         if ( ccCheckTarget( cmndTarget ) )
         {
-            if ( cmndTarget->base->type & 0x60 )
+            if ( cmndTarget->GetBaseParam()->type & 0x60 )
             {
                 if ( !saveData->drainDemo )
                 {
@@ -8880,35 +8880,35 @@ void ccMenuCtrl::DataDrainMenu()
             }
             else
             {
-                if ( cmndTarget->base->id == 0 )
+                if ( cmndTarget->GetBaseParam()->id == 0 )
                 {
                     sn = 18;
                 }
-                else if ( cmndTarget->base->id == 1 )
+                else if ( cmndTarget->GetBaseParam()->id == 1 )
                 {
                     sn = 37;
                 }
-                else if ( cmndTarget->base->id == 2 )
+                else if ( cmndTarget->GetBaseParam()->id == 2 )
                 {
                     sn = 44;
                 }
-                else if ( cmndTarget->base->id == 3 )
+                else if ( cmndTarget->GetBaseParam()->id == 3 )
                 {
                     sn = 67;
                 }
-                else if ( cmndTarget->base->id == 4 )
+                else if ( cmndTarget->GetBaseParam()->id == 4 )
                 {
                     sn = 69;
                 }
-                else if ( cmndTarget->base->id == 5 )
+                else if ( cmndTarget->GetBaseParam()->id == 5 )
                 {
                     sn = 111;
                 }
-                else if ( cmndTarget->base->id == 6 )
+                else if ( cmndTarget->GetBaseParam()->id == 6 )
                 {
                     sn = 111;
                 }
-                else if ( cmndTarget->base->id == 7 )
+                else if ( cmndTarget->GetBaseParam()->id == 7 )
                 {
                     sn = 100;
                 }
@@ -8936,7 +8936,7 @@ void ccMenuCtrl::DataDrainMenu()
             {
                 ccBreathThread( 1 );
             }
-            if ( cmndTarget->base->type & 0x60 )
+            if ( cmndTarget->GetBaseParam()->type & 0x60 )
             {
                 tsmEne = ccStartThread(
                     (void (*)( void * ))ccThDrainEnemy, 65, 2048 );
@@ -8993,16 +8993,16 @@ void ccMenuCtrl::DataDrainMenu()
             break;
         }
         saveData->AddLvErosion(
-            cmndTarget->base->level - plw.pw->base->level, fl );
+            cmndTarget->GetBaseParam()->level - plw.pw->GetBaseParam()->level, fl );
         drainItemCnt = 0;
         for ( int i = 0; i < 17; i++ )
         {
             drainItem[i] = -1;
         }
-        if ( cmndTarget->base->type & 0x60 )
+        if ( cmndTarget->GetBaseParam()->type & 0x60 )
         {
             ccEnemyParamData *ed =
-                ccGetEnemyParam( cmndTarget->base->id );
+                ccGetEnemyParam( cmndTarget->GetBaseParam()->id );
             int r;
 
             if ( itemNum >= 4 )
@@ -9028,9 +9028,9 @@ void ccMenuCtrl::DataDrainMenu()
                 drainItem[0] = ed->item[0];
             }
         }
-        else if ( cmndTarget->base->type & 0x80 )
+        else if ( cmndTarget->GetBaseParam()->type & 0x80 )
         {
-            ccBossParamData *ed = ccGetBossParam( cmndTarget->base->id );
+            ccBossParamData *ed = ccGetBossParam( cmndTarget->GetBaseParam()->id );
 
             drainItemCnt++;
             drainItem[0] = ed->item[0];
@@ -9047,7 +9047,7 @@ void ccMenuCtrl::DataDrainMenu()
             {
                 if ( cmnd != cmndTarget && !cmnd->condition.dead )
                 {
-                    if ( cmnd->base->type & 0x60 )
+                    if ( cmnd->GetBaseParam()->type & 0x60 )
                     {
                         ccEnemyParam *ep = (ccEnemyParam *)cmnd->personality;
 
@@ -9057,7 +9057,7 @@ void ccMenuCtrl::DataDrainMenu()
                             continue;
                         }
                     }
-                    else if ( cmnd->base->type & 0x80 )
+                    else if ( cmnd->GetBaseParam()->type & 0x80 )
                     {
                         ccBossParam *ep = (ccBossParam *)cmnd->personality;
 
@@ -9077,12 +9077,12 @@ void ccMenuCtrl::DataDrainMenu()
                     pos[2] = 0.0f;
                     pos[3] = 1.0f;
                     dist = sqrtf( sceVu0InnerProduct( pos, pos ) );
-                    if ( dist <= spm->targetRange + cmnd->base->width )
+                    if ( dist <= spm->targetRange + cmnd->GetBaseParam()->width )
                     {
-                        if ( cmnd->base->type & 0x60 )
+                        if ( cmnd->GetBaseParam()->type & 0x60 )
                         {
                             ccEnemyParamData *ed =
-                                ccGetEnemyParam( cmnd->base->id );
+                                ccGetEnemyParam( cmnd->GetBaseParam()->id );
                             int r = saveData->erosion;
 
                             r = rand() % 100 + r / 2;
@@ -9101,10 +9101,10 @@ void ccMenuCtrl::DataDrainMenu()
                                 drainItem[i + 1] = ed->item[2];
                             }
                         }
-                        else if ( cmnd->base->type & 0x80 )
+                        else if ( cmnd->GetBaseParam()->type & 0x80 )
                         {
                             ccBossParamData *ed =
-                                ccGetBossParam( cmnd->base->id );
+                                ccGetBossParam( cmnd->GetBaseParam()->id );
 
                             drainItemCnt++;
                             drainItem[i + 1] = ed->item[0];
@@ -9118,7 +9118,7 @@ void ccMenuCtrl::DataDrainMenu()
                 cmnd = ccNextCmnd( cmnd );
             }
         }
-        if ( !( cmndTarget->base->type & 0x80 ) )
+        if ( !( cmndTarget->GetBaseParam()->type & 0x80 ) )
         {
             ccDeleteCmnd( cmndTarget );
         }
@@ -9570,11 +9570,11 @@ void ccMenuCtrl::DataDrainMenu()
             break;
         case 23:
         {
-            exp = plw.pw->base->exp - 200;
+            exp = plw.pw->GetBaseParam()->exp - 200;
 
             if ( exp < 0 )
             {
-                if ( plw.pw->base->level >= 2 )
+                if ( plw.pw->GetBaseParam()->level >= 2 )
                 {
                     exp += 1000;
                     ml->page = 1;
@@ -9584,18 +9584,18 @@ void ccMenuCtrl::DataDrainMenu()
                     exp = 0;
                 }
             }
-            plw.pw->base->exp = exp;
+            plw.pw->GetBaseParam()->exp = exp;
             ccEntryFlyFontNewExp( 23, -200, pos, plw.pw );
             effAfterDrain( plw.pw, 0 );
             break;
         }
         case 24:
         {
-            exp = plw.pw->base->exp - 400;
+            exp = plw.pw->GetBaseParam()->exp - 400;
 
             if ( exp < 0 )
             {
-                if ( plw.pw->base->level >= 2 )
+                if ( plw.pw->GetBaseParam()->level >= 2 )
                 {
                     exp += 1000;
                     ml->page = 1;
@@ -9605,18 +9605,18 @@ void ccMenuCtrl::DataDrainMenu()
                     exp = 0;
                 }
             }
-            plw.pw->base->exp = exp;
+            plw.pw->GetBaseParam()->exp = exp;
             ccEntryFlyFontNewExp( 23, -400, pos, plw.pw );
             effAfterDrain( plw.pw, 0 );
             break;
         }
         case 25:
         {
-            exp = plw.pw->base->exp - 600;
+            exp = plw.pw->GetBaseParam()->exp - 600;
 
             if ( exp < 0 )
             {
-                if ( plw.pw->base->level >= 2 )
+                if ( plw.pw->GetBaseParam()->level >= 2 )
                 {
                     exp += 1000;
                     ml->page = 1;
@@ -9626,18 +9626,18 @@ void ccMenuCtrl::DataDrainMenu()
                     exp = 0;
                 }
             }
-            plw.pw->base->exp = exp;
+            plw.pw->GetBaseParam()->exp = exp;
             ccEntryFlyFontNewExp( 23, -600, pos, plw.pw );
             effAfterDrain( plw.pw, 0 );
             break;
         }
         case 26:
         {
-            exp = plw.pw->base->exp - 800;
+            exp = plw.pw->GetBaseParam()->exp - 800;
 
             if ( exp < 0 )
             {
-                if ( plw.pw->base->level >= 2 )
+                if ( plw.pw->GetBaseParam()->level >= 2 )
                 {
                     exp += 1000;
                     ml->page = 1;
@@ -9647,18 +9647,18 @@ void ccMenuCtrl::DataDrainMenu()
                     exp = 0;
                 }
             }
-            plw.pw->base->exp = exp;
+            plw.pw->GetBaseParam()->exp = exp;
             ccEntryFlyFontNewExp( 23, -800, pos, plw.pw );
             effAfterDrain( plw.pw, 0 );
             break;
         }
         case 27:
         {
-            exp = plw.pw->base->exp - 1000;
+            exp = plw.pw->GetBaseParam()->exp - 1000;
 
             if ( exp < 0 )
             {
-                if ( plw.pw->base->level >= 2 )
+                if ( plw.pw->GetBaseParam()->level >= 2 )
                 {
                     exp += 1000;
                     ml->page = 1;
@@ -9668,7 +9668,7 @@ void ccMenuCtrl::DataDrainMenu()
                     exp = 0;
                 }
             }
-            plw.pw->base->exp = exp;
+            plw.pw->GetBaseParam()->exp = exp;
             ccEntryFlyFontNewExp( 23, -1000, pos, plw.pw );
             effAfterDrain( plw.pw, 0 );
             break;
@@ -17474,12 +17474,12 @@ void ccMenuCtrl::InuMenu()
             ccChangeCmndTarget( cmndTargetPrev );
             ccPGuso *pg = (ccPGuso *)cmndTarget;
 
-            base = pg->base;
+            base = pg->GetBaseParam();
             if ( base->msg )
             {
                 pg->EntryAffect( plw.pw, 14, 0, 0, 0 );
                 msg = (ccEvMsgData *)base->msg;
-                ccOpenTalk( msg, cmndTarget->base->name,
+                ccOpenTalk( msg, cmndTarget->GetBaseParam()->name,
                             ccCheckVoiceGrp( base->id ),
                             ((ccPGuso *)cmndTarget)->msgNum );
             }
@@ -18800,7 +18800,7 @@ void ccMenuCtrl::TradeSubMenu()
     }
     else
     {
-        ccCharBaseParam *base = cmndTargetPrev->base;
+        ccCharBaseParam *base = cmndTargetPrev->GetBaseParam();
 
         if ( base->type & 4 )
         {
@@ -19076,7 +19076,7 @@ void ccMenuCtrl::TradeSubMenu()
                                           drainItem[3] & 0xffff ) * temp[3];
                 }
 
-                ccCharBaseParam *base = cmndTargetPrev->base;
+                ccCharBaseParam *base = cmndTargetPrev->GetBaseParam();
 
                 if ( ( base->type & 4 ) && base->id == 1 )
                 {
@@ -19098,7 +19098,7 @@ void ccMenuCtrl::TradeSubMenu()
                 }
                 if ( cmndTargetPrev )
                 {
-                    if ( cmndTargetPrev->base->type & 4 )
+                    if ( cmndTargetPrev->GetBaseParam()->type & 4 )
                     {
                         int fs;
 
@@ -19330,10 +19330,10 @@ void ccMenuCtrl::TradeSubMenu()
             saveData->AddItem( 0, drainItem[0] >> 16, drainItem[0] & 0xffff,
                                temp[0] );
             ccSeOn( 74 );
-            ccAddTrade( cmndTargetPrev->base->type, cmndTargetPrev->base->id );
+            ccAddTrade( cmndTargetPrev->GetBaseParam()->type, cmndTargetPrev->GetBaseParam()->id );
             cmndTargetPrev->EntryAffect( plw.pw, 0, 0, 0, 0 );
 
-            ccCharBaseParam *base = cmndTargetPrev->base;
+            ccCharBaseParam *base = cmndTargetPrev->GetBaseParam();
 
             if ( base->type & 4 )
             {
@@ -19377,7 +19377,7 @@ void ccMenuCtrl::TradeSubMenu()
         {
             ccMsg->Close();
             ml->index = 0;
-            if ( cmndTargetPrev->base->type & 4 )
+            if ( cmndTargetPrev->GetBaseParam()->type & 4 )
             {
                 bgStatus = 1;
                 waitCount = 0;
@@ -19408,7 +19408,7 @@ void ccMenuCtrl::TradeSubMenu()
                     char str[64];
 
                     AddSpcItem( cmndTargetPrev, ca, in, temp[i], 1 );
-                    strcpy( str, cmndTargetPrev->base->name );
+                    strcpy( str, cmndTargetPrev->GetBaseParam()->name );
                     strcat( str,
                             ccKanjiStrSeparate( presentMenuHelp[5], 0 ) );
                     strcat( str, "#G" );
@@ -19470,7 +19470,7 @@ void ccMenuCtrl::TradeSubMenu()
             {
                 char str[64];
 
-                strcpy( str, cmndTargetPrev->base->name );
+                strcpy( str, cmndTargetPrev->GetBaseParam()->name );
                 strcat( str, ccKanjiStrSeparate( presentMenuHelp[4], 0 ) );
                 strcat( str, "#G" );
                 strcat( str, ccGetItemName( drainItem[ix] >> 16,
@@ -19723,8 +19723,8 @@ void ccMenuCtrl::TradeMenuDisp()
         }
 
         strcpy( str, tradeMenuStr );
-        ccKanjiStrcat( str, cmndTargetPrev->base->name, 16 );
-        ccKanjiStrcat( str, plw.pw->base->name, 16 );
+        ccKanjiStrcat( str, cmndTargetPrev->GetName(), 16 );
+        ccKanjiStrcat( str, plw.pw->GetName(), 16 );
         if ( drainItem[0] < 0 )
         {
             ccKanjiStrcat( str, 0, 16 );
@@ -19769,7 +19769,7 @@ void ccMenuCtrl::TradeMenuDisp()
         SetSpriteColor( menuWindow, 7 );
         menuWindow->SetAlpha( alpha );
         menuWindow->SetPos( 40.0f, y );
-        menuWindow->DispTarget( ccKanjiStrlen( cmndTargetPrev->base->name ), 0 );
+        menuWindow->DispTarget( ccKanjiStrlen( cmndTargetPrev->GetName() ), 0 );
         settingKanji[0]->SetPos( 65.0f, 30.0f );
         settingKanji[0]->MakePacket( 2, 1 );
         menuWindow->SetType( 1 );
@@ -19802,7 +19802,7 @@ void ccMenuCtrl::TradeMenuDisp()
         SetSpriteColor( menuWindow, 7 );
         menuWindow->SetAlpha( alpha );
         menuWindow->SetPos( 322.0f, y );
-        menuWindow->DispTarget( ccKanjiStrlen( plw.pw->base->name ), 0 );
+        menuWindow->DispTarget( ccKanjiStrlen( plw.pw->GetName() ), 0 );
         settingKanji[0]->SetPos( 347.0f, 30.0f );
         settingKanji[0]->MakePacket( 3, 1 );
         menuWindow->SetType( 1 );
