@@ -409,41 +409,69 @@ void FIELD::CalcVertexColor( float *ambient, ccDistantLight *light )
 FIELD::InitQuad
 ================
 */
-#ifdef NON_MATCHING // 005aee30 InitQuad__5FIELDFv OPEN: 293 of 293 words, inline/call set: body partial (the face and normal words of each quad are not written; retail makes 3 calls)
 void FIELD::InitQuad()
 {
-    float z3;
-    float y3;
-    float x3;
-    float z2;
-    float y2;
-    float x2;
-    float z1;
-    float y1;
-    float x1;
-    float ln[4];
-    int j;
     int i;
-    for ( i = 0; i < 80; i++ )
+    int j;
+    float ln[4];
+    float x1;
+    float y1;
+    float z1;
+    float x2;
+    float y2;
+    float z2;
+    float x3;
+    float y3;
+    float z3;
+
+    for ( j = 0; j < 80; j++ )
     {
-        for ( j = 0; j < 80; j++ )
+        for ( i = 0; i < 80; i++ )
         {
             quad[i][j].pos[0][0] = i * 600.0f;
             quad[i][j].pos[0][1] = j * 600.0f;
-            quad[i][j].pos[0][2] = map[i][j];
+            quad[i][j].pos[0][2] = GetHeight( i, j );
             quad[i][j].pos[1][0] = ( i + 1 ) * 600.0f;
             quad[i][j].pos[1][1] = j * 600.0f;
-            quad[i][j].pos[1][2] = map[( i + 1 ) % 80][j];
+            quad[i][j].pos[1][2] = GetHeight( i + 1, j );
             quad[i][j].pos[2][0] = i * 600.0f;
             quad[i][j].pos[2][1] = ( j + 1 ) * 600.0f;
-            quad[i][j].pos[2][2] = map[i][( j + 1 ) % 80];
+            quad[i][j].pos[2][2] = GetHeight( i, j + 1 );
             quad[i][j].pos[3][0] = ( i + 1 ) * 600.0f;
             quad[i][j].pos[3][1] = ( j + 1 ) * 600.0f;
-            quad[i][j].pos[3][2] = map[( i + 1 ) % 80][( j + 1 ) % 80];
+            quad[i][j].pos[3][2] = GetHeight( i + 1, j + 1 );
+            x1 = quad[i][j].pos[2][0];
+            y1 = quad[i][j].pos[2][1];
+            z1 = quad[i][j].pos[2][2];
+            x2 = quad[i][j].pos[0][0];
+            y2 = quad[i][j].pos[0][1];
+            z2 = quad[i][j].pos[0][2];
+            x3 = quad[i][j].pos[3][0];
+            y3 = quad[i][j].pos[3][1];
+            z3 = quad[i][j].pos[3][2];
+            ln[0] = ( y2 - y1 ) * ( z3 - z2 ) - ( z2 - z1 ) * ( y3 - y2 );
+            ln[1] = ( z2 - z1 ) * ( x3 - x2 ) - ( x2 - x1 ) * ( z3 - z2 );
+            ln[2] = ( x2 - x1 ) * ( y3 - y2 ) - ( y2 - y1 ) * ( x3 - x2 );
+            ln[3] = 1.0f;
+            sceVu0Normalize( quad[i][j].face[0], ln );
+            x1 = quad[i][j].pos[1][0];
+            y1 = quad[i][j].pos[1][1];
+            z1 = quad[i][j].pos[1][2];
+            x2 = quad[i][j].pos[3][0];
+            y2 = quad[i][j].pos[3][1];
+            z2 = quad[i][j].pos[3][2];
+            x3 = quad[i][j].pos[2][0];
+            y3 = quad[i][j].pos[2][1];
+            z3 = quad[i][j].pos[2][2];
+            ln[0] = ( y2 - y1 ) * ( z3 - z2 ) - ( z2 - z1 ) * ( y3 - y2 );
+            ln[1] = ( z2 - z1 ) * ( x3 - x2 ) - ( x2 - x1 ) * ( z3 - z2 );
+            ln[2] = ( x2 - x1 ) * ( y3 - y2 ) - ( y2 - y1 ) * ( x3 - x2 );
+            ln[3] = 1.0f;
+            sceVu0Normalize( quad[i][j].face[1], ln );
         }
     }
+    CalcQuadVertexNormal();
 }
-#endif
 
 /*
 ================
