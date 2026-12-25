@@ -82,7 +82,7 @@ public:
     virtual int MenuFunc();
 
     // invented name: both MenuFuncs expand it (sysdebug.cpp)
-    int ItemsFunc( short ix, short iy );
+    int ItemsFunc( short ix, short iy, unsigned int mask );
 
     ccSysMenuItem *root;                         // 0x18
     int activeItem;                              // 0x1c
