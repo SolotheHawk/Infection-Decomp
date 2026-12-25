@@ -3094,25 +3094,203 @@ void ccEff::Draw( float *pos, unsigned short patNum )
     Draw( patNum );
 }
 
+// invented names: the DMA tag setters
+static inline void ccSetDmaTag( _sceDmaTag *tag, int id, int qwc, void *next )
+{
+    *(u_long128 *)tag = 0;
+    tag->id = id;
+    tag->qwc = qwc;
+    tag->next = (_sceDmaTag *)next;
+}
+
+static inline void ccSetDmaTag( _sceDmaTag *tag, int id, int qwc )
+{
+    *(u_long128 *)tag = 0;
+    tag->id = id;
+    tag->qwc = qwc;
+}
+
+static inline void ccSetDmaTag( _sceDmaTag *tag, int id, void *next )
+{
+    *(u_long128 *)tag = 0;
+    tag->id = id;
+    tag->next = (_sceDmaTag *)next;
+}
+
 /*
 ================
 ccEff::Draw
 ================
 */
-#ifdef NON_MATCHING // 0013bcb0 Draw__5ccEffFUs
+#ifdef NON_MATCHING // 0013bcb0 Draw__5ccEffFUs OPEN: 78 of 416 words, register/schedule: retail keeps this in s0, t in s1 and the scratch-pad block in s4, where the block ranks first here; the two clip compares load their operands the other way round
 void ccEff::Draw( unsigned short patNum )
 {
-    // int aref;                                // v0
-    // unsigned long test1;                     // a2
-    // unsigned long gif1Tbl[2];                // sp+128
-    // unsigned long gif0Tbl[2];                // sp+112
-    // ccEffPac0 *dl;                           // v0
-    // ccView *view;                            // s3
-    // ccLayer *layer;                          // s2
-    // S *s;                                    // v0
-    // unsigned int uv;                         // s5
-    // int t;                                   // s1
-    // TODO
+    struct S
+    {
+        sceVu0FMATRIX m0;
+        float z;
+    };
+
+    ccLayer *layer;
+    ccView *view;
+    unsigned int uv;
+    S *s;
+    int t;
+    ccEffPac0 *dl;
+
+    t = ccFtoI0( transparency * (int)pat[patNum].transparency ) >> 5;
+    if ( t < 0 )
+    {
+        return;
+    }
+    if ( t > 255 )
+    {
+        t = 255;
+    }
+    uv = *(unsigned int *)&pat[patNum];
+    s = (S *)ccSpadAlloc( sizeof( S ) );
+    layer = ccLayer::active;
+    view = layer->view;
+    sceVu0UnitMatrix( s->m0 );
+    s->m0[0][0] = scaleX;
+    s->m0[1][1] = scaleY;
+    if ( rotate != 0.0f )
+    {
+        sceVu0RotMatrixZ( s->m0, s->m0, rotate );
+    }
+    sceVu0MulMatrix( s->m0, view->fview, s->m0 );
+    sceVu0TransMatrix( s->m0, s->m0, pos );
+    sceVu0MulMatrix( s->m0, view->world_screen, s->m0 );
+    if ( !( s->m0[3][3] < view->bboxClipMin[3] ) && s->m0[3][3] <= view->bboxClipMax[3] )
+    {
+        dl = (ccEffPac0 *)layer->packetCtrl.GetWork( sizeof( ccEffPac0 ) );
+        if ( dl )
+        {
+            ccSetDmaTag( &dl->nextTag1, 0x20, &dl->nextTag2 );
+            ccSetDmaTag( &dl->nextTag2, 0x20, 25 );
+            dl->nextTag2.p[0] = 0x05000000;
+            dl->nextTag2.p[1] = 0x01000404;
+            if ( tex.texChunk && tex.texChunk->bltData )
+            {
+                tex.texChunk->bltData->SendUnlocked( layer, tex.texChunk->mipmap + 1, &dl->nextTag1 );
+            }
+            if ( tex.clutChunk && tex.clutChunk->bltData )
+            {
+                tex.clutChunk->bltData->SendUnlocked( layer, &dl->nextTag1 );
+            }
+            // t is 255 at most here, so the sprite is always sorted
+            if ( t < 4096 || ( flag & CC_MODEL_BLEND ) || ( tex.texChunk ? tex.texChunk->flag & 8 : 0 ) )
+            {
+                layer->sort.Add( s->m0[3][2] / s->m0[3][3], &dl->nextTag1, &dl->nextTag2 );
+            }
+            else
+            {
+                layer->AddPacketFront( &dl->nextTag1, &dl->nextTag2 );
+            }
+            dl->vif0[0] = 0x20000000;
+            dl->vif0[1] = 0x50505050;
+            dl->vif0[2] = 0x13000000;
+            dl->vif0[3] = 0x6c124000;
+            sceVu0CopyMatrix( dl->matrix, s->m0 );
+            dl->fogInfo[0] = ccDrawEnv::active->fMin;
+            dl->fogInfo[1] = ccDrawEnv::active->fMax;
+            dl->fogInfo[2] = ccDrawEnv::active->fogB;
+            dl->fogInfo[3] = ccDrawEnv::active->fogA;
+
+            unsigned long gif0Tbl[2] = { 0xa000000000000001UL, 0xeeeeeeeeeeeeeeeeUL };
+            unsigned long gif1Tbl[2] = { 0, 0x52525252aUL };
+            int aref;
+            unsigned long test1;
+
+            gif1Tbl[0] = 0x9000400000008001UL | ( (unsigned long)prim << 47 );
+            *(u_long128 *)&dl->gtag0 = *(u_long128 *)gif0Tbl;
+            if ( !( flag & CC_MODEL_BLEND ) )
+            {
+                aref = tex.texChunk ? ( tex.texChunk->aref * t ) >> 7 : 0;
+                test1 = test | ( (long)aref << 4 );
+            }
+            else
+            {
+                test1 = test;
+            }
+            *(unsigned long *)&dl->alpha = *(unsigned long *)&alpha;
+            dl->alphaAdrs = 0x42;    // SCE_GS_ALPHA_1
+            if ( test1 & CC_TEST_ZTE )
+            {
+                *(unsigned long *)&dl->test = test1;
+                dl->testAdrs = 0x47;    // SCE_GS_TEST_1
+                *(unsigned long *)&dl->zbuf = ccSys->zbuf_1;
+                dl->zbufAdrs = 0x4e;    // SCE_GS_ZBUF_1
+            }
+            else
+            {
+                *(unsigned long *)&dl->test = ( test1 & ~(unsigned long)0x70000 ) | 0x30000;
+                dl->testAdrs = 0x47;    // SCE_GS_TEST_1
+                *(unsigned long *)&dl->zbuf = ccSys->zbuf_1 | ( 1UL << 32 );
+                dl->zbufAdrs = 0x4e;    // SCE_GS_ZBUF_1
+            }
+            if ( tex.texChunk )
+            {
+                if ( tex.clutChunk )
+                {
+                    *(unsigned long *)&dl->tex0 =
+                        *(unsigned long *)&tex.texChunk->tex0 | *(unsigned long *)&tex.clutChunk->tex0;
+                }
+                else
+                {
+                    *(unsigned long *)&dl->tex0 = *(unsigned long *)&tex.texChunk->tex0;
+                }
+                dl->tex0Adrs = 6;    // SCE_GS_TEX0_1
+                *(unsigned long *)&dl->tex1 =
+                    *(unsigned long *)&tex.texChunk->tex1 | *(unsigned long *)&ccDrawEnv::active->tex1;
+                dl->tex1Adrs = 0x14;    // SCE_GS_TEX1_1
+                *(unsigned long *)&dl->miptbp1 = *(unsigned long *)&tex.texChunk->miptbp1;
+                dl->miptbp1Adrs = 0x34;    // SCE_GS_MIPTBP1_1
+                *(unsigned long *)&dl->clamp = *(unsigned long *)&tex.texChunk->clamp;
+                dl->clampAdrs = 8;    // SCE_GS_CLAMP_1
+            }
+            else
+            {
+                *(unsigned long *)&dl->tex0 = 0;
+                dl->tex0Adrs = 6;    // SCE_GS_TEX0_1
+                *(unsigned long *)&dl->tex1 = 0;
+                dl->tex1Adrs = 0x14;    // SCE_GS_TEX1_1
+                *(unsigned long *)&dl->miptbp1 = 0;
+                dl->miptbp1Adrs = 0x34;    // SCE_GS_MIPTBP1_1
+                *(unsigned long *)&dl->clamp = 0;
+                dl->clampAdrs = 8;    // SCE_GS_CLAMP_1
+            }
+            *(unsigned long *)&dl->texflush = 0;
+            dl->texflushAdrs = 0x3f;    // SCE_GS_TEXFLUSH
+            *(unsigned long *)&dl->rgbaq =
+                (unsigned long)( ( color & 0xffffff ) | ( t << 24 ) ) | ( (unsigned long)0x3f800000 << 32 );
+            dl->rgbaqAdrs = 1;    // SCE_GS_RGBAQ
+            *(unsigned long *)&dl->fogcol = ccDrawEnv::active->fogColor;
+            dl->fogcolAdrs = 0x3d;    // SCE_GS_FOGCOL
+            *(u_long128 *)&dl->gtag1 = *(u_long128 *)gif1Tbl;
+            dl->vif1[0] = 0x05000001;
+            dl->vif1[1] = 0x30000000;
+            dl->vif1[2] = uv & 0xffff;
+            dl->vif1[3] = uv >> 16;
+            dl->vif1[4] = 0;
+            dl->vif1[5] = 0x3f800000;
+            dl->vif1[6] = 0;
+            dl->vif1[7] = 0x75044020;
+            dl->uv0 = 0;
+            dl->uv1 = (unsigned short)wh;
+            dl->uv2 = wh & 0xffff0000;
+            dl->uv3 = wh;
+            dl->vif2[0] = 0;
+            dl->vif2[1] = 0x74044024;
+            dl->x0 = dl->x2 = x0;
+            dl->x1 = dl->x3 = x1;
+            dl->y0 = dl->y1 = y0;
+            dl->y2 = dl->y3 = y1;
+            dl->vif3[0] = 0;
+            dl->vif3[1] = 0x14000000 | ( (int)mc_DrawEff >> 3 );
+        }
+    }
+    ccSpadFree( s );
 }
 #endif
 
@@ -4183,22 +4361,7 @@ static void ccSetFogBlendColor( float &fog, unsigned int &fogCol, float zz, int 
     fog = ( 100.0f - br ) * 2.55f;
 }
 
-// invented names: the DMA tag setters, and the material's texture offset (u and v read as one word)
-static inline void ccSetDmaTag( _sceDmaTag *tag, int id, int qwc, void *next )
-{
-    *(u_long128 *)tag = 0;
-    tag->id = id;
-    tag->qwc = qwc;
-    tag->next = (_sceDmaTag *)next;
-}
-
-static inline void ccSetDmaTag( _sceDmaTag *tag, int id, int qwc )
-{
-    *(u_long128 *)tag = 0;
-    tag->id = id;
-    tag->qwc = qwc;
-}
-
+// invented name: the material's texture offset (u and v read as one word)
 static inline unsigned int ccGetMaterialUV( ccMaterial *mat )
 {
     return mat ? *(unsigned int *)&mat->u : 0;

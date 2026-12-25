@@ -1635,6 +1635,7 @@ extern "C" void mc02_Start01( void );
 extern "C" void mc_SetMatrix( void );
 extern "C" void mc_SetObjParam( void );
 // the VU1 microprograms that draw a model's triangles: lit or unlit, clipped or not
+extern "C" void mc_DrawEff( void );
 extern "C" void mc_DrawTriL( void );
 extern "C" void mc_DrawTriLC( void );
 extern "C" void mc_DrawTriFast( void );
