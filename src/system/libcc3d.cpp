@@ -1221,7 +1221,7 @@ void ccCoord::SetMatrix_PosRotZYX( float *pos, float *rot )
 ccCoord::_SetLWMatrix
 ================
 */
-#ifdef NON_MATCHING // 00138380 _SetLWMatrix__7ccCoordFv OPEN: 20 of 66 words, register/schedule: original assembly by retail's line table: every instruction but the branch-delay ones has a source line of its own, in sequence, a dead `move t0,zero` among them; it also records no local, and reads the unsigned flag with lb
+#ifdef NON_MATCHING // 00138380 _SetLWMatrix__7ccCoordFv ORIGINAL-ASM: written in assembly (config/original-asm.tsv); this C body only says what it does
 void ccCoord::_SetLWMatrix()
 {
     ccCoord *c;

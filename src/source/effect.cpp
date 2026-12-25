@@ -3835,12 +3835,12 @@ ccEffect *effHugeFlareRing( float *pos, int col )
 effStackRangeRing
 ================
 */
-#ifdef NON_MATCHING // 001cd1e0 effStackRangeRing__FPfi OPEN: 2 of 102 words, register/schedule: retail zeroes the effect pointer before loading life = 9, this build loads life first
 ccEffect *effStackRangeRing( float *pos, int range )
 {
     int life;
     ccEffect *eff;
 
+    eff = 0;
     life = 9;
     eff = StartEffect( 172 );
     if ( eff )
@@ -3881,7 +3881,6 @@ ccEffect *effStackRangeRing( float *pos, int range )
     }
     return eff;
 }
-#endif
 
 /*
 ================

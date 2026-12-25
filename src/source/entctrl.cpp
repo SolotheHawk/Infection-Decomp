@@ -1895,7 +1895,6 @@ ccEntryObj *ccEntryCtrl::entryObject( ccEntryParam *ep, int objNum )
 ccEntryCtrl::entryObject
 ================
 */
-#ifdef NON_MATCHING // 00430c90 entryObject__11ccEntryCtrlFP12ccEntryParam OPEN: 4 of 118 words, register/schedule: retail keeps the inlined absolute value in s0 (objNum), compiled uses v0
 ccEntryObj *ccEntryCtrl::entryObject( ccEntryParam *ep )
 {
     ccEntry *entT;
@@ -1910,7 +1909,9 @@ ccEntryObj *ccEntryCtrl::entryObject( ccEntryParam *ep )
         }
         entT = &enemyTbl[ep->id].entry;
         objNum = entT->esize;
-        objNum = ccAbsInt( ccRand() % objNum ) + 1;
+        objNum = ccRand() % objNum;
+        objNum = ccAbsInt( objNum );
+        objNum++;
         switch ( entT->esize )
         {
         case 4:
@@ -1943,7 +1944,6 @@ ccEntryObj *ccEntryCtrl::entryObject( ccEntryParam *ep )
     }
     return entryObject( ep, objNum );
 }
-#endif
 
 /*
 ================
