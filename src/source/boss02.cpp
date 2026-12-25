@@ -2039,7 +2039,6 @@ unsigned char ccBoss02::CheckRange( float *pos )
 ccBoss02::RndTarget
 ================
 */
-#ifdef NON_MATCHING // 00484540 RndTarget__8ccBoss02Fv OPEN: 15 of 77 words, register/schedule: retail walks cmndPcRoot in a1 in both loops (pc is recorded in v0, n in a0) and compiles the Retake test without the extra nop; compiled swaps a0/a1
 ccChar *ccBoss02::RndTarget()
 {
     int n;
@@ -2055,34 +2054,31 @@ ccChar *ccBoss02::RndTarget()
     {
         num++;
     }
-    while ( 1 )
+// the retry is a goto: retail has no loop-exit nop after it
+retry:
+    CharFlg = abs( ccRand() % 15 );
+    target = SelectTarget( CharFlg, 999999.0f );
+    if ( Retake > 0 && !target )
     {
-        CharFlg = abs( ccRand() % 15 );
-        target = SelectTarget( CharFlg, 999999.0f );
-        if ( Retake > 0 && !target )
+        Retake--;
+        ccInitRand();
+        goto retry;
+    }
+    if ( Retake <= 0 && !target )
+    {
+        pc = cmndPcRoot;
+        for ( n = 0; n < num; n++ )
         {
-            Retake--;
-            ccInitRand();
-            continue;
-        }
-        if ( Retake <= 0 && !target )
-        {
-            pc = cmndPcRoot;
-            for ( n = 0; n < num; n++ )
+            if ( pc->HP > 0 )
             {
-                if ( pc->HP > 0 )
-                {
-                    target = pc;
-                    break;
-                }
-                pc = ccNextCmnd( pc );
+                target = pc;
+                break;
             }
+            pc = ccNextCmnd( pc );
         }
-        break;
     }
     return target;
 }
-#endif
 
 /*
 ================
