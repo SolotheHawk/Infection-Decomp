@@ -9,10 +9,12 @@
 #include "source/webnews.h"
 #include "source/evmng.h"
 #include "source/mother.h"
+#include "source/opening.h"
 #include "source/namemsg.h"
 #include "source/sdmng.h"
 #include "source/sndlib.h"
 #include "source/stream.h"
+#include "system/fade.h"
 #include "system/font.h"
 #include "system/sprite.h"
 #include "system/sysdrawenv.h"
@@ -202,15 +204,146 @@ void Desktop_control::SelectMode()
 Desktop_control::ChooseMode
 ================
 */
-#ifdef NON_MATCHING // 00401020 ChooseMode__15Desktop_controlFv
 void Desktop_control::ChooseMode()
 {
-    int No;                                  // v0
-    int fn;                                  // v0
-    int exitFlg;                             // s0
-    // TODO
+    int No;
+    int fn = 0;    // the debug info records it; nothing reads it
+    int exitFlg;
+
+    switch ( App )
+    {
+    case 0:
+        game->enableReset = 0;
+        ccSeOn( 8 );
+        exitFlg = scFadeDef->EntryFade( 20, 0, 0x80000000, 0.0f, 0.0f, 512.0f, 384.0f );
+        ccSoundFadeOut();
+        while ( scFadeDef->CheckFade( exitFlg ) )
+        {
+            DrawLogo();
+            DrawBack();
+            ccBreathThread( 1 );
+        }
+        game->ChangeRequest( 4, 7 );
+        goto done;
+    case 1:
+        if ( DrawFlg == 1 )
+        {
+            DrawFlg = 0;
+        }
+        Mailer->SetBack( ccsc, kanjilayer, mask );
+        ccSeOn( 4 );
+        while ( 1 )
+        {
+            exitFlg = Mailer->MainMailer();
+            if ( exitFlg == -1 )
+            {
+            ccSeOn( 7 );
+                break;
+            }
+            Mailer->DrawBack();
+            DrawMailer();
+            ccBreathThread( 1 );
+        }
+        break;
+    case 2:
+        if ( DrawFlg == 1 )
+        {
+            DrawFlg = 0;
+        }
+        weber->SetData( ccsc, kanjilayer );
+        ccSeOn( 4 );
+        while ( 1 )
+        {
+            exitFlg = weber->MainWebNews();
+            if ( exitFlg == -1 )
+            {
+            ccSeOn( 7 );
+                break;
+            }
+            weber->DrawBack();
+            if ( exitFlg != 3 )
+            {
+                DrawWebnews( 1 );
+            }
+            else
+            {
+                DrawWebnews( 0 );
+            }
+            ccBreathThread( 1 );
+        }
+        break;
+    case 3:
+        No = saveData->dtWallpaper;
+        tempWall = &WallTbl[No];
+        acces->ControlDataSet( kanjilayer, ScrBack, tempWall );
+        ccSeOn( 4 );
+        if ( DrawFlg == 1 )
+        {
+            DrawFlg = 0;
+        }
+        while ( 1 )
+        {
+            exitFlg = acces->MainAcces_control();
+            if ( exitFlg == -1 )
+            {
+            ccSeOn( 7 );
+                break;
+            }
+            DrawAccess();
+            acces->DrawBack();
+            ccBreathThread( 1 );
+        }
+        break;
+    case 4:
+        if ( DrawFlg == 1 )
+        {
+            DrawFlg = 0;
+        }
+        audio->ControlDataSet( kanjilayer );
+        ccSeOn( 4 );
+        while ( 1 )
+        {
+            exitFlg = audio->MainAudio_control();
+            if ( exitFlg == -1 )
+            {
+            ccSeOn( 7 );
+                break;
+            }
+            audio->DrawBack();
+            DrawAudio();
+            ccBreathThread( 1 );
+        }
+        break;
+    case 5:
+        if ( DrawFlg == 1 )
+        {
+            DrawFlg = 0;
+        }
+        game->enableReset = 0;
+        ccSeOn( 4 );
+        saveSys->StartReq( 3 );
+        save->SetData( ccsc, kanjilayer );
+        while ( 1 )
+        {
+            exitFlg = save->MainSaveData_control();
+            if ( exitFlg == -1 )
+            {
+            ccSeOn( 7 );
+            game->SetEnableReset( 1 );
+            saveSys->EndReq();
+                break;
+            }
+            save->DrawBack();
+            DrawData();
+            ccBreathThread( 1 );
+        }
+        break;
+    }
+    check = DrawLogo();
+    DrawBack();
+done:
+    App = -1;
 }
-#endif
 
 /*
 ================
@@ -349,17 +482,109 @@ void Desktop_control::NewIconDraw()
 Desktop_control::DrawBack
 ================
 */
-#ifdef NON_MATCHING // 00402300 DrawBack__15Desktop_controlFv
 void Desktop_control::DrawBack()
 {
-    ccKanji *temp;                           // v0
-    int n;                                   // s0
-    int f;                                   // v0
-    int view2;                               // v0
-    int view;                                // v0
-    // TODO
+    ccKanji *temp;
+    int n;
+    int f;
+    int view2;
+    int view;
+
+    SetActiveView( *Back->cam );
+    ScrBack->Draw();
+    if ( acces->PhantomFlg )
+    {
+        acces->PhantomDrawBack();
+    }
+    NewIconDraw();
+    if ( DrawFlg != 1 )
+    {
+        Back[1].Draw();
+        for ( n = 2; n < 5; n++ )
+        {
+            view = Back[n].AnimateForward();
+            Back[n].Draw();
+            if ( view )
+            {
+                Back[n].SetAnm( ccsc, BackAnm[n], 0 );
+            }
+        }
+        Title->Draw();
+    }
+    else
+    {
+        BackBar->Draw();
+    }
+    // Icon holds the six icons, then their six lit ones
+    for ( n = 0; n < 6; n++ )
+    {
+        view2 = Icon[n].AnimateForward();
+        f = ( Icon + 6 )[n].AnimateForward();
+        switch ( dsel )
+        {
+        case 7:
+            if ( n == 5 )
+            {
+                Icon[11].Draw();
+            }
+            else
+            {
+                Icon[n].Draw();
+            }
+            break;
+        case 6:
+            if ( n == 0 )
+            {
+                Icon[6].Draw();
+            }
+            else
+            {
+                Icon[n].Draw();
+            }
+            break;
+        default:
+            if ( n == dsel )
+            {
+                ( Icon + 6 )[dsel].Draw();
+            }
+            else
+            {
+                Icon[n].Draw();
+            }
+            break;
+        }
+    }
+    if ( NewMail )
+    {
+        if ( infoFlg > 200 )
+        {
+            if ( NewMail == 1 )
+            {
+                temp = Mailer->InfoKanji;
+                Mailer->SetA( temp, alpha );
+                alpha -= 5;
+            }
+            if ( alpha <= 0 )
+            {
+                NewMail = 0;
+            }
+        }
+        if ( infoFlg < 200 && NewMail == 1 )
+        {
+            if ( alpha < 128 )
+            {
+                alpha += 5;
+                if ( alpha >= 128 )
+                {
+                    alpha = 128;
+                }
+                temp = Mailer->InfoKanji;
+                Mailer->SetA( temp, alpha );
+            }
+        }
+        infoFlg = Mailer->InfoWindow();
+    }
 }
-#endif
 
 /*
 ================
