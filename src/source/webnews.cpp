@@ -631,19 +631,21 @@ void Web_control::DrawPage()
 Web_control::SetWebLength
 ================
 */
-#ifdef NON_MATCHING // 0040e7e0 SetWebLength__11Web_controlFv OPEN: 110 of 126 words, register/schedule: retail evaluates the Temp divisor (MovePoint * ( Html->hight / MovePoint )) first and loads zero through f2 before the move to breakRemit; the debug info records locals T and h that the code never uses
 void Web_control::SetWebLength()
 {
     float Temp;
+    float T;
+    float h;
     float x;
     float y;
     float Len;
     float breakRemit;
     int moveY;
 
-    breakRemit = 0.0f;
-    Temp = scrweb.hi * ( ( (float)MovePoint * ( websize.hi / (float)MovePoint ) )
-                         / (float)( MovePoint * ( Html->hight / MovePoint ) ) );
+    breakRemit = Len = 0.0f;
+    h = MovePoint * ( Html->hight / MovePoint );
+    T = (float)MovePoint * ( websize.hi / (float)MovePoint ) / h;
+    Temp = scrweb.hi * T;
     if ( (float)Html->hight <= websize.hi )
     {
         Temp = scrweb.hi;
@@ -669,7 +671,6 @@ void Web_control::SetWebLength()
     WebScrmask->SetPos( x, y );
     WebScrmask->MakePacket( 0, 1 );
 }
-#endif
 
 
 /*
