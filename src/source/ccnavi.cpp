@@ -1349,7 +1349,57 @@ void ccNavi::CheckBeaconPos2D( float *p, int n )
 SetPathFindingMap
 ================
 */
-#ifdef NON_MATCHING // 00515aa0 SetPathFindingMap__Fv OPEN: 88 of 165 words, size/frame: order the four neighbour terms are added in
+#ifdef NON_MATCHING // 00515aa0 SetPathFindingMap__Fv OPEN: 1 of 163 words, register/schedule: the first add of the sum takes the left and down terms the other way round
+// invented names: one test per neighbour (retail expands four such blocks, each with its own bounds test, and adds
+// their results at the end)
+static inline int SideUp( unsigned char *t, int x, int y )
+{
+    if ( y - 1 < 0 )
+    {
+        return 0;
+    }
+    if ( t[x * 256 + y - 1] != 0 && t[x * 256 + y - 1] != 4 )
+    {
+        return 1;
+    }
+    return 0;
+}
+static inline int SideRight( unsigned char *t, int x, int y )
+{
+    if ( x + 1 > 255 )
+    {
+        return 0;
+    }
+    if ( t[( x + 1 ) * 256 + y] != 0 && t[( x + 1 ) * 256 + y] != 4 )
+    {
+        return 2;
+    }
+    return 0;
+}
+static inline int SideDown( unsigned char *t, int x, int y )
+{
+    if ( y + 1 > 255 )
+    {
+        return 0;
+    }
+    if ( t[x * 256 + y + 1] != 0 && t[x * 256 + y + 1] != 4 )
+    {
+        return 4;
+    }
+    return 0;
+}
+static inline int SideLeft( unsigned char *t, int x, int y )
+{
+    if ( x - 1 < 0 )
+    {
+        return 0;
+    }
+    if ( t[( x - 1 ) * 256 + y] != 0 && t[( x - 1 ) * 256 + y] != 4 )
+    {
+        return 8;
+    }
+    return 0;
+}
 void SetPathFindingMap()
 {
     int mm[4];
@@ -1378,10 +1428,8 @@ void SetPathFindingMap()
                     a = t[x * 256 + y];
                     if ( a != 0 && a != 4 )
                     {
-                        buf[x * 256 + y] = ( y - 1 < 0 ? 0 : t[x * 256 + y - 1] != 0 && t[x * 256 + y - 1] != 4 ? 1 : 0 )
-                            + ( x + 1 >= 256 ? 0 : t[( x + 1 ) * 256 + y] != 0 && t[( x + 1 ) * 256 + y] != 4 ? 2 : 0 )
-                            + ( y + 1 >= 256 ? 0 : t[x * 256 + y + 1] != 0 && t[x * 256 + y + 1] != 4 ? 4 : 0 )
-                            + ( x - 1 < 0 ? 0 : t[( x - 1 ) * 256 + y] != 0 && t[( x - 1 ) * 256 + y] != 4 ? 8 : 0 );
+                        buf[x * 256 + y] = SideDown( t, x, y ) + SideLeft( t, x, y ) + SideRight( t, x, y )
+                            + SideUp( t, x, y );
                     }
                 }
             }
