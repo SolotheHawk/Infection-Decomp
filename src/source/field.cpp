@@ -170,7 +170,6 @@ void FIELD::SetSmallMESH( int x, int y, ccModel *model )
 FIELD::SetObjectPosition2
 ================
 */
-#ifdef NON_MATCHING // 005ae560 SetObjectPosition2__5FIELDFUiUiiiP7ccClumpif OPEN: 19 of 39 words, register/schedule, size or frame: retail stores the same byte four times at one address in the inner loop, not reproduced
 void FIELD::SetObjectPosition2( unsigned int x, unsigned int y, int w, int h, ccClump *, int flatflag, float  )
 {
     int i;
@@ -180,11 +179,14 @@ void FIELD::SetObjectPosition2( unsigned int x, unsigned int y, int w, int h, cc
     {
         for ( i = 0; i < w; i++ )
         {
+            // R36, the original's quirk: the same cell is stored four times (four lines in retail's table)
+            check[x + i][y + j] = flatflag + 1;
+            check[x + i][y + j] = flatflag + 1;
+            check[x + i][y + j] = flatflag + 1;
             check[x + i][y + j] = flatflag + 1;
         }
     }
 }
-#endif
 
 /*
 ================
