@@ -1315,7 +1315,6 @@ ccConvergenceElement::~ccConvergenceElement()
 ccConvergenceElement::Main
 ================
 */
-#ifdef NON_MATCHING // 004ebc70 Main__20ccConvergenceElementFv MATCH-PENDING: R17, exact only with the element fetched through GetElm, a pass-through nothing but the register assignment argues for; with the member read directly, i, elm and allEnd take the wrong registers (142 of 758 words)
 void ccConvergenceElement::Main()
 {
     ELEMENT_T *elements;
@@ -1361,6 +1360,8 @@ void ccConvergenceElement::Main()
                         ccSeOn3D( 0x3f, m_tPos );
                         m_generateSEOne = 1;
                     }
+                    // the debug info records elm in v0 while the code keeps it in a saved register: it is set from
+                    // an inline's result
                     elm = elements[i].GetElm();
                     elm->Main();
                     sceVu0CopyVector( sp, elm->m_sp );
@@ -1594,7 +1595,6 @@ void ccConvergenceElement::Main()
     }
     }
 }
-#endif
 
 /*
 ================
