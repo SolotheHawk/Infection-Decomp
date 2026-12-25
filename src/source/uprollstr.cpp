@@ -252,7 +252,7 @@ void ccDamUprStr::ResetAll()
 ccDamUprStr::CtrlAll
 ================
 */
-#ifdef NON_MATCHING // 0051b780 CtrlAll__11ccDamUprStrFv OPEN: 40 of 231 words, same calls/branches/size/frame; left: retail keeps nowl/damupr in s3 (this build s1, n and meterOfsY rotate with it; every order of the locals tried), and after the delete retail branches to a padded label then to the loop test where this build branches straight to the test; also control flow: branch 5 of 24 lands in another block (retail +0x8c)
+#ifdef NON_MATCHING // 0051b780 CtrlAll__11ccDamUprStrFv OPEN: 38 of 231 words, register/schedule: retail keeps nowl/damupr in s3 (this build s1, n and meterOfsY rotate with it; every order of the locals tried), and after the delete retail branches to a padded label then to the loop test
 void ccDamUprStr::CtrlAll()
 {
     ccList2 *nowl;
@@ -293,8 +293,7 @@ void ccDamUprStr::CtrlAll()
                         tpc = damupr->ch->base->id;
                         n = checkPartyMenberNum( tpc );
                         n1 = ccConditionIconNum( damupr->ch ) + 4;
-                        damupr->uproll.x = n * 170 + 60;
-                        damupr->uproll.y = 360 - ( n1 / 5 ) * 32;
+                        damupr->uproll.SetPos( n * 170 + 60, 360 - ( n1 / 5 ) * 32 );
                         damupr->uproll.dispSw = 1;
                         goto ctrl;
                     }
@@ -339,8 +338,7 @@ void ccDamUprStr::CtrlAll()
                         {
                             ivec[1] = 436;
                         }
-                        damupr->uproll.x = ivec[0];
-                        damupr->uproll.y = ivec[1] + meterOfsY;
+                        damupr->uproll.SetPos( ivec[0], ivec[1] + meterOfsY );
                         f = 1;
                     }
                     damupr->uproll.dispSw = f != 0;

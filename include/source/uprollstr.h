@@ -30,6 +30,8 @@ public:
     ccUprollStr();
     void Draw();
     void Ctrl();
+    // invented name: the string's place (CtrlAll stores both halves on one line, the second computed first)
+    void SetPos( int px, int py ) { x = px; y = py; }
     void AddStr( char const *str, int fontColor, int fontType, float _sx, float _sy );
 
     ccUprollStrLine line[16];                    // 0x00
