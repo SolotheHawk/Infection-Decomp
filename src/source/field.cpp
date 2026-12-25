@@ -442,7 +442,6 @@ void FIELD::InitQuad()
 Lambert
 ================
 */
-#ifdef NON_MATCHING // 005af2d0 Lambert__FPfPfPfPfPf OPEN: 17 of 100 words, register/schedule: w sits in $f2 (retail $f0); the -1.0 operand order follows; uninit search found no set that closes it
 void Lambert( float *light, float *n, float *color, float *ambient, float *lightcolor )
 {
     float m0[4][4];
@@ -455,7 +454,8 @@ void Lambert( float *light, float *n, float *color, float *ambient, float *light
     sceVu0RotMatrixZ( m0, m0, light[2] );
     sceVu0ApplyMatrix( lv, m0, lightVector );
     sceVu0Normalize( lv, lv );
-    w = -1.0f * sceVu0InnerProduct( n, lv );
+    w = sceVu0InnerProduct( n, lv );
+    w *= -1.0f;
     if ( w < 0.0f )
     {
         w = 0.0f;
@@ -473,5 +473,4 @@ void Lambert( float *light, float *n, float *color, float *ambient, float *light
         }
     }
 }
-#endif
 
