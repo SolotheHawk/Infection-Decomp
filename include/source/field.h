@@ -11,6 +11,8 @@
 #include "source/mother.h"
 
 class ccModel;
+struct ccModelDmaVertex;
+struct ccModelDmaColor;
 class ccStream;
 class ccClump;
 class ccDistantLight;
@@ -20,6 +22,9 @@ class FIELD
 public:
     float GetHeight( int x, int y );
     void SetSmallMESH( int x, int y, ccModel *model );
+    // invented names (SetSmallMESH expands six of each)
+    void SetVertexHeight( ccModelDmaVertex *v, float h, float scale, float *z );
+    void SetVertexColor( ccModelDmaColor *c, int x, int y );
     void SetCCS( ccStream *p );
     void SetHeight( int x, int y, float z );
     ~FIELD();

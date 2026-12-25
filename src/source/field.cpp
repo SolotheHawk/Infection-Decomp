@@ -155,19 +155,67 @@ void FIELD::MakeField( int type )
     }
 }
 
+// invented names: one vertex's height (which also widens the mesh's z range, z[0] to z[1]) and colour, read from the
+// field grid
+inline void FIELD::SetVertexHeight( ccModelDmaVertex *v, float h, float scale, float *z )
+{
+    if ( h > z[1] )
+    {
+        z[1] = h;
+    }
+    if ( h < z[0] )
+    {
+        z[0] = h;
+    }
+    v->z = 4096.0f * ( h / scale );
+}
+
+inline void FIELD::SetVertexColor( ccModelDmaColor *c, int x, int y )
+{
+    float col[4];
+
+    GetColor( col, x, y );
+    c->r = col[0];
+    c->g = col[1];
+    c->b = col[2];
+}
+
 /*
 ================
 FIELD::SetSmallMESH
 ================
 */
-#ifdef NON_MATCHING // 005ade80 SetSmallMESH__5FIELDFiiP7ccModel OPEN: body unwritten: the model DMA chunks (ccModelDmaColor, ccModelDmaNormal, ccModelDmaVertex, ccMmat) are not recovered
+#ifdef NON_MATCHING // 005ade80 SetSmallMESH__5FIELDFiiP7ccModel OPEN: 76 of 439 words, register/schedule: registers only (the height sits in $f12 and the coordinates in a2/a3 in retail)
 void FIELD::SetSmallMESH( int x, int y, ccModel *model )
 {
-    ccModelDmaColor *colorData;
-    ccModelDmaNormal *normalData;
-    ccModelDmaVertex *vertexData;
     ccMmat *mat;
-    // TODO
+    ccModelDmaVertex *vertexData;
+    ccModelDmaNormal *normalData;
+    ccModelDmaColor *colorData;
+    float z[2];     // invented name: the lowest and highest height (held in registers, so the debug info has none)
+
+    mat = model->mmat;
+    vertexData = mat->vertexData;
+    normalData = mat->normalData;
+    colorData = mat->colorData;
+    // R36, the original's quirk: the range starts the wrong way round, so it never narrows
+    z[0] = -5000.0f;
+    z[1] = 5000.0f;
+    SetVertexHeight( &vertexData[0], GetHeight( x - 1, y ), model->vertexScale, z );
+    SetVertexColor( &colorData[0], x - 1, y );
+    SetVertexHeight( &vertexData[1], GetHeight( x - 1, y - 1 ), model->vertexScale, z );
+    SetVertexColor( &colorData[1], x - 1, y - 1 );
+    SetVertexHeight( &vertexData[2], GetHeight( x, y ), model->vertexScale, z );
+    SetVertexColor( &colorData[2], x, y );
+    SetVertexHeight( &vertexData[3], GetHeight( x, y - 1 ), model->vertexScale, z );
+    SetVertexColor( &colorData[3], x, y - 1 );
+    SetVertexHeight( &vertexData[4], GetHeight( x, y ), model->vertexScale, z );
+    SetVertexColor( &colorData[4], x, y );
+    SetVertexHeight( &vertexData[5], GetHeight( x - 1, y - 1 ), model->vertexScale, z );
+    SetVertexColor( &colorData[5], x - 1, y - 1 );
+    model->bbox->center[2] = ( z[0] + z[1] ) / 2.0f;
+    model->bbox->vertex[0][2] = z[0];
+    model->bbox->vertex[1][2] = z[1];
 }
 #endif
 
