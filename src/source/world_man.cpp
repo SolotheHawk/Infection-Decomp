@@ -1029,7 +1029,6 @@ static void CopyWordParam( WORDPARAM *wp, WORDPARAM *wp2 )
 WORLD_MAN::SimGenerateCode
 ================
 */
-#ifdef NON_MATCHING // 0019e5c0 SimGenerateCode__9WORLD_MANFiii MATCH-PENDING: R30, p0-p2 are stand-ins: retail holds the three GetWordParamPtr results in registers across the seeding and records no local for them; assigning paramsort directly stores each at once (537 of 567 words)
 // invented name: the weather a field type allows (retail expands it twice in SimGenerateCode)
 static inline int LimitWeather( int fieldType, int weather )
 {
@@ -1086,19 +1085,21 @@ void WORLD_MAN::SimGenerateCode( int w0, int w1, int w2 )
     A = w0;
     B = w1;
     C = w2;
-    // invented locals: see the note on the #ifdef line
-    WORDPARAM *p0 = GetWordParamPtr( 0, 0, w0 );
-    WORDPARAM *p1 = GetWordParamPtr( 0, 1, w1 );
-    WORDPARAM *p2 = GetWordParamPtr( 0, 2, w2 );
+    // the three words (invented name): an array the compiler holds in registers, so the debug info records none
+    WORDPARAM *word[3];
+
+    word[0] = GetWordParamPtr( 0, 0, w0 );
+    word[1] = GetWordParamPtr( 0, 1, w1 );
+    word[2] = GetWordParamPtr( 0, 2, w2 );
     root = w0 * 1000000 + w1 * 1000 + w2;
     seed = root;
     fieldSeed = fieldrand( 0xfffffffe );
     dungeonSeed[0] = fieldrand( 0xfffffffe );
     dungeonSeed[1] = fieldrand( 0xfffffffe );
     dungeonSeed[2] = fieldrand( 0xfffffffe );
-    paramsort[0] = p0;
-    paramsort[1] = p1;
-    paramsort[2] = p2;
+    paramsort[0] = word[0];
+    paramsort[1] = word[1];
+    paramsort[2] = word[2];
     for ( i = 1; i < 3; i++ )
     {
         for ( j = i - 1; j >= 0; j-- )
@@ -1189,7 +1190,6 @@ void WORLD_MAN::SimGenerateCode( int w0, int w1, int w2 )
     dungeonLevelNum = dungeonData[wordparam->dungeonSize].levelMax;
     dungeonRoomNum = dungeonData[wordparam->dungeonSize].roomMax;
 }
-#endif
 
 /*
 ================
