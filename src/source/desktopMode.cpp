@@ -731,15 +731,409 @@ void Desktop_control::DrawBack()
 Desktop_control::DrawLogo
 ================
 */
-#ifdef NON_MATCHING // 00402690 DrawLogo__15Desktop_controlFv
 int Desktop_control::DrawLogo()
 {
-    int Titleflg;                            // s2
-    int Outflg;                              // s1
-    int Inflg;                               // s0
-    // TODO
+    int Inflg;
+    int Outflg;
+    int Titleflg;
+
+    Inflg = 0;
+    Outflg = 0;
+    Titleflg = 0;
+    switch ( dsel )
+    {
+    case 6:
+        if ( Lock )
+        {
+            Logo->SetAnm( ccsc, LogoAnm[0], 0 );
+        }
+        Logo->Animate();
+        Logo->Draw();
+        if ( LRflg )
+        {
+            if ( Lock )
+            {
+                PageTitle_IN->SetAnm( ccsc, PageTitleAnm_R_I[0], 0 );
+                PageTitle_OUT->SetAnm( ccsc, PageTitleAnm_L_O[5], 0 );
+                Title->SetAnm( ccsc, TitleLogo[0], 0 );
+                Lock = 0;
+            }
+            Inflg = PageTitle_IN->AnimateForward();
+            Outflg = PageTitle_OUT->AnimateForward();
+            Titleflg = Title->AnimateForward();
+            if ( DrawFlg != 1 )
+            {
+                PageTitle_IN->Draw();
+                PageTitle_OUT->Draw();
+            }
+            else
+            {
+                return 1;
+            }
+        }
+        if ( Titleflg == 1 && Inflg == 1 && Outflg == 1 )
+        {
+            dsel = 0;
+        }
+        break;
+    case 0:
+        if ( Lock )
+        {
+            Logo->SetAnm( ccsc, LogoAnm[0], 0 );
+        }
+        Logo->Animate();
+        Logo->Draw();
+        if ( LRflg )
+        {
+            if ( Lock )
+            {
+                PageTitle_IN->SetAnm( ccsc, PageTitleAnm_R_I[0], 0 );
+                Title->SetAnm( ccsc, TitleLogo[0], 0 );
+                Lock = 0;
+            }
+            Inflg = PageTitle_IN->AnimateForward();
+            Titleflg = Title->AnimateForward();
+            Outflg = 1;
+            if ( DrawFlg != 1 )
+            {
+                PageTitle_IN->Draw();
+            }
+            else
+            {
+                return 1;
+            }
+        }
+        else
+        {
+            if ( Lock )
+            {
+                PageTitle_IN->SetAnm( ccsc, PageTitleAnm_L_I[0], 0 );
+                PageTitle_OUT->SetAnm( ccsc, PageTitleAnm_R_O[1], 0 );
+                Title->SetAnm( ccsc, TitleLogo[0], 0 );
+                Lock = 0;
+            }
+            Outflg = PageTitle_OUT->AnimateForward();
+            Inflg = PageTitle_IN->AnimateForward();
+            Titleflg = Title->AnimateForward();
+            if ( DrawFlg != 1 )
+            {
+                PageTitle_OUT->Draw();
+                PageTitle_IN->Draw();
+            }
+            else
+            {
+                return 1;
+            }
+        }
+        break;
+    case 1:
+        if ( Lock )
+        {
+            Logo->SetAnm( ccsc, LogoAnm[1], 0 );
+        }
+        Logo->Animate();
+        Logo->Draw();
+        if ( LRflg )
+        {
+            if ( Lock )
+            {
+                Title->SetAnm( ccsc, TitleLogo[1], 0 );
+                PageTitle_IN->SetAnm( ccsc, PageTitleAnm_R_I[1], 0 );
+                PageTitle_OUT->SetAnm( ccsc, PageTitleAnm_L_O[0], 0 );
+                Lock = 0;
+            }
+            Inflg = PageTitle_IN->AnimateForward();
+            Outflg = PageTitle_OUT->AnimateForward();
+            Titleflg = Title->AnimateForward();
+            if ( DrawFlg != 1 )
+            {
+                PageTitle_IN->Draw();
+                if ( StartFlg )
+                {
+                    PageTitle_OUT->Draw();
+                }
+            }
+            else
+            {
+                return 1;
+            }
+        }
+        else
+        {
+            if ( Lock )
+            {
+                Title->SetAnm( ccsc, TitleLogo[1], 0 );
+                PageTitle_IN->SetAnm( ccsc, PageTitleAnm_L_I[1], 0 );
+                PageTitle_OUT->SetAnm( ccsc, PageTitleAnm_R_O[2], 0 );
+                Lock = 0;
+            }
+            Titleflg = Title->AnimateForward();
+            Inflg = PageTitle_IN->AnimateForward();
+            Outflg = PageTitle_OUT->AnimateForward();
+            if ( DrawFlg != 1 )
+            {
+                PageTitle_IN->Draw();
+                PageTitle_OUT->Draw();
+            }
+            else
+            {
+                return 1;
+            }
+        }
+        break;
+    case 2:
+        if ( Lock )
+        {
+            Logo->SetAnm( ccsc, LogoAnm[2], 0 );
+        }
+        Logo->Animate();
+        Logo->Draw();
+        if ( LRflg )
+        {
+            if ( Lock )
+            {
+                PageTitle_IN->SetAnm( ccsc, PageTitleAnm_R_I[2], 0 );
+                PageTitle_OUT->SetAnm( ccsc, PageTitleAnm_L_O[1], 0 );
+                Title->SetAnm( ccsc, TitleLogo[2], 0 );
+                Lock = 0;
+            }
+            Inflg = PageTitle_IN->AnimateForward();
+            Outflg = PageTitle_OUT->AnimateForward();
+            Titleflg = Title->AnimateForward();
+            if ( DrawFlg != 1 )
+            {
+                PageTitle_IN->Draw();
+                PageTitle_OUT->Draw();
+            }
+            else
+            {
+                return 1;
+            }
+        }
+        else
+        {
+            if ( Lock )
+            {
+                PageTitle_IN->SetAnm( ccsc, PageTitleAnm_L_I[2], 0 );
+                PageTitle_OUT->SetAnm( ccsc, PageTitleAnm_R_O[3], 0 );
+                Title->SetAnm( ccsc, TitleLogo[2], 0 );
+                Lock = 0;
+            }
+            Inflg = PageTitle_IN->AnimateForward();
+            Outflg = PageTitle_OUT->AnimateForward();
+            Titleflg = Title->AnimateForward();
+            if ( DrawFlg != 1 )
+            {
+                PageTitle_IN->Draw();
+                PageTitle_OUT->Draw();
+            }
+            else
+            {
+                return 1;
+            }
+        }
+        break;
+    case 3:
+        if ( Lock )
+        {
+            Logo->SetAnm( ccsc, LogoAnm[3], 0 );
+        }
+        Logo->Animate();
+        Logo->Draw();
+        if ( LRflg )
+        {
+            if ( Lock )
+            {
+                PageTitle_IN->SetAnm( ccsc, PageTitleAnm_R_I[3], 0 );
+                PageTitle_OUT->SetAnm( ccsc, PageTitleAnm_L_O[2], 0 );
+                Title->SetAnm( ccsc, TitleLogo[3], 0 );
+                Lock = 0;
+            }
+            Inflg = PageTitle_IN->AnimateForward();
+            Outflg = PageTitle_OUT->AnimateForward();
+            Titleflg = Title->AnimateForward();
+            if ( DrawFlg != 1 )
+            {
+                PageTitle_IN->Draw();
+                PageTitle_OUT->Draw();
+            }
+            else
+            {
+                return 1;
+            }
+        }
+        else
+        {
+            if ( Lock )
+            {
+                PageTitle_IN->SetAnm( ccsc, PageTitleAnm_L_I[3], 0 );
+                PageTitle_OUT->SetAnm( ccsc, PageTitleAnm_R_O[4], 0 );
+                Title->SetAnm( ccsc, TitleLogo[3], 0 );
+                Lock = 0;
+            }
+            Inflg = PageTitle_IN->AnimateForward();
+            Outflg = PageTitle_OUT->AnimateForward();
+            Titleflg = Title->AnimateForward();
+            if ( DrawFlg != 1 )
+            {
+                PageTitle_IN->Draw();
+                PageTitle_OUT->Draw();
+            }
+            else
+            {
+                return 1;
+            }
+        }
+        break;
+    case 4:
+        if ( Lock )
+        {
+            Logo->SetAnm( ccsc, LogoAnm[4], 0 );
+        }
+        Logo->Animate();
+        Logo->Draw();
+        if ( LRflg )
+        {
+            if ( Lock )
+            {
+                Title->SetAnm( ccsc, TitleLogo[4], 0 );
+                PageTitle_IN->SetAnm( ccsc, PageTitleAnm_R_I[4], 0 );
+                PageTitle_OUT->SetAnm( ccsc, PageTitleAnm_L_O[3], 0 );
+                Lock = 0;
+            }
+            Inflg = PageTitle_IN->AnimateForward();
+            Outflg = PageTitle_OUT->AnimateForward();
+            Titleflg = Title->AnimateForward();
+            if ( DrawFlg != 1 )
+            {
+                PageTitle_IN->Draw();
+                PageTitle_OUT->Draw();
+            }
+            else
+            {
+                return 1;
+            }
+        }
+        else
+        {
+            if ( Lock )
+            {
+                Title->SetAnm( ccsc, TitleLogo[4], 0 );
+                PageTitle_IN->SetAnm( ccsc, PageTitleAnm_L_I[4], 0 );
+                PageTitle_OUT->SetAnm( ccsc, PageTitleAnm_R_O[5], 0 );
+                Lock = 0;
+            }
+            Inflg = PageTitle_IN->AnimateForward();
+            Outflg = PageTitle_OUT->AnimateForward();
+            Titleflg = Title->AnimateForward();
+            if ( DrawFlg != 1 )
+            {
+                PageTitle_IN->Draw();
+                PageTitle_OUT->Draw();
+            }
+            else
+            {
+                return 1;
+            }
+        }
+        break;
+    case 5:
+        if ( Lock )
+        {
+            Logo->SetAnm( ccsc, LogoAnm[5], 0 );
+        }
+        Logo->Animate();
+        Logo->Draw();
+        if ( LRflg )
+        {
+            if ( Lock )
+            {
+                Title->SetAnm( ccsc, TitleLogo[5], 0 );
+                PageTitle_IN->SetAnm( ccsc, PageTitleAnm_R_I[5], 0 );
+                PageTitle_OUT->SetAnm( ccsc, PageTitleAnm_L_O[4], 0 );
+                Lock = 0;
+            }
+            Inflg = PageTitle_IN->AnimateForward();
+            Outflg = PageTitle_OUT->AnimateForward();
+            Titleflg = Title->AnimateForward();
+            if ( DrawFlg != 1 )
+            {
+                PageTitle_IN->Draw();
+                PageTitle_OUT->Draw();
+            }
+            else
+            {
+                return 1;
+            }
+        }
+        else
+        {
+            if ( Lock )
+            {
+                Title->SetAnm( ccsc, TitleLogo[5], 0 );
+                PageTitle_IN->SetAnm( ccsc, PageTitleAnm_L_I[4], 0 );
+                PageTitle_OUT->SetAnm( ccsc, PageTitleAnm_R_O[5], 0 );
+                Lock = 0;
+            }
+            Inflg = PageTitle_IN->AnimateForward();
+            Outflg = PageTitle_OUT->AnimateForward();
+            Titleflg = Title->AnimateForward();
+            if ( DrawFlg != 1 )
+            {
+                PageTitle_IN->Draw();
+                PageTitle_OUT->Draw();
+            }
+            else
+            {
+                return 1;
+            }
+        }
+        break;
+    case 7:
+        if ( Lock )
+        {
+            Logo->SetAnm( ccsc, LogoAnm[5], 0 );
+        }
+        Logo->Animate();
+        Logo->Draw();
+        if ( LRflg != 1 )
+        {
+            if ( Lock )
+            {
+                Title->SetAnm( ccsc, TitleLogo[5], 0 );
+                PageTitle_IN->SetAnm( ccsc, PageTitleAnm_L_I[5], 0 );
+                PageTitle_OUT->SetAnm( ccsc, PageTitleAnm_R_O[0], 0 );
+                Lock = 0;
+            }
+            Inflg = PageTitle_IN->AnimateForward();
+            Outflg = PageTitle_OUT->AnimateForward();
+            Titleflg = Title->AnimateForward();
+            if ( DrawFlg != 1 )
+            {
+                PageTitle_IN->Draw();
+                PageTitle_OUT->Draw();
+            }
+            else
+            {
+                return 1;
+            }
+        }
+        if ( Titleflg == 1 && Inflg == 1 && Outflg == 1 )
+        {
+            dsel = 5;
+        }
+        break;
+    }
+    if ( Titleflg == 1 && Inflg == 1 && Outflg == 1 )
+    {
+        StartFlg = 1;
+        return 1;
+    }
+    PageTitle_IN->frameSpd = 768;
+    PageTitle_OUT->frameSpd = 768;
+    Title->frameSpd = 768;
+    return 0;
 }
-#endif
 
 /*
 ================
