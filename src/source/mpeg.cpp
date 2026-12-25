@@ -360,23 +360,6 @@ int voBufIsFull( VoBuf *f )
 
 /*
 ================
-ccAddTrxReg, ccAddTrxPos
-================
-*/
-// invented name: adds TRXREG, the size of the rectangle to transfer
-static inline void ccAddTrxReg( sceGifPacket *p, unsigned int w, unsigned int h )
-{
-    sceGifPkAddGsAD( p, 0x52, (unsigned long)w | (unsigned long)h << 32 );
-}
-
-// invented name: adds TRXPOS, where in local memory the rectangle goes
-static inline void ccAddTrxPos( sceGifPacket *p, unsigned int x, unsigned int y )
-{
-    sceGifPkAddGsAD( p, 0x51, (unsigned long)x << 32 | (unsigned long)y << 48 );
-}
-
-/*
-================
 setImageTag
 ================
 */
@@ -385,12 +368,11 @@ void setImageTag( unsigned int *tags, void *image, int index, int image_w, int i
     unsigned int dbp;
     unsigned int dbw;
     unsigned int dpsm;
-    // the debug info records dir, dsax, dsay, rrw and rrh; nothing reads them
-    unsigned int dir = 0;
-    unsigned int dsax = 0;
-    unsigned int dsay = 0;
-    unsigned int rrw = 0;
-    unsigned int rrh = 0;
+    unsigned int dir;
+    unsigned int dsax;
+    unsigned int dsay;
+    unsigned int rrw;
+    unsigned int rrh;
     unsigned int xdir;
     int mbx = image_w >> 4;
     int mby = image_h >> 4;
@@ -408,10 +390,16 @@ void setImageTag( unsigned int *tags, void *image, int index, int image_w, int i
     dpsm = 0;
     if ( index == 0 )
     {
+        dsax = 0;
+        dsay = 0;
+        dir = 0;
+        rrw = 16;
+        rrh = 16;
+        xdir = 0;
         sceGifPkCnt( &packet, 0, 0, 0 );
         sceGifPkOpenGifTag( &packet, *(u_long128 *)giftag );
         sceGifPkAddGsAD( &packet, 0x50, (unsigned long)dbp << 32 | (unsigned long)dbw << 48 | (unsigned long)dpsm << 56 );
-        ccAddTrxReg( &packet, 16, 16 );
+        sceGifPkAddGsAD( &packet, 0x52, (unsigned long)rrw | (unsigned long)rrh << 32 );
         sceGifPkCloseGifTag( &packet );
         for ( i = 0; i < mbx; i++ )
         {
@@ -419,8 +407,7 @@ void setImageTag( unsigned int *tags, void *image, int index, int image_w, int i
             {
                 sceGifPkCnt( &packet, 0, 0, 0 );
                 sceGifPkOpenGifTag( &packet, *(u_long128 *)giftag );
-                ccAddTrxPos( &packet, i * 16, j * 16 );
-                xdir = 0;
+                sceGifPkAddGsAD( &packet, 0x51, (unsigned long)( dsax + i * 16 ) << 32 | (unsigned long)( dsay + j * 16 ) << 48 | (unsigned long)dir << 59 );
                 sceGifPkAddGsAD( &packet, 0x53, xdir );
                 sceGifPkCloseGifTag( &packet );
                 tag = (unsigned long *)sceGifPkReserve( &packet, 4 );
@@ -431,8 +418,9 @@ void setImageTag( unsigned int *tags, void *image, int index, int image_w, int i
             }
         }
     }
-    index = image_w << 4;
-    mby = image_h << 4;
+    // i and mby again, now the size in GS units: retail has a statement for each value and records no local of its own
+    i = image_w * 16;
+    mby = image_h * 16;
     sceGifPkEnd( &packet, 0, 0, 0 );
     ccLayer::active->view->GetScreenClip( spos );
     sceGifPkOpenGifTag( &packet, *(u_long128 *)giftag_eop );
@@ -445,7 +433,7 @@ void setImageTag( unsigned int *tags, void *image, int index, int image_w, int i
     sceGifPkAddGsAD( &packet, 0, 0x116 );
     sceGifPkAddGsAD( &packet, 3, 0x80008 );
     sceGifPkAddGsAD( &packet, 5, (long)spos[0] | (long)spos[1] << 16 );
-    sceGifPkAddGsAD( &packet, 3, (long)( index + 8 ) | (long)( mby + 8 ) << 16 );
+    sceGifPkAddGsAD( &packet, 3, (long)( i + 8 ) | (long)( mby + 8 ) << 16 );
     sceGifPkAddGsAD( &packet, 5, (long)spos[2] | (long)spos[3] << 16 );
     sceGifPkCloseGifTag( &packet );
     sceGifPkTerminate( &packet );
@@ -993,7 +981,8 @@ int viBufAddDMA( ViBuf *f )
     }
     setD4Chcr( 5 );
     d4chcr = *D4_CHCR;
-    consume = read_start = dmaIndex( f, *D4_MADR );
+    read_start = dmaIndex( f, *D4_MADR );
+    consume = read_start;
     consume = ( consume + f->n - f->dmaStart ) % f->n;
     f->dmaStart = ( f->dmaStart + consume ) % f->n;
     f->dmaN -= consume;

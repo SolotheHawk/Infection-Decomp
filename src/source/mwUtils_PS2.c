@@ -63,7 +63,7 @@ mwInitOverlay
 */
 // invented name: clears the bss behind the size bytes loaded and runs the static initializers. A helper,
 // as retail's debug info records no local for the header or the size of the bss
-static inline void mwInitOverlay( void *pAddress, int size )
+static inline void mwInitOverlay( char *pAddress, int size )
 {
     struct mwOverlayHeader *header;
     unsigned int bss;
@@ -73,7 +73,8 @@ static inline void mwInitOverlay( void *pAddress, int size )
     FlushCache( 2 );
     if ( bss )
     {
-        memset( pAddress = (char *)pAddress + size, 0, bss );
+        pAddress += size;
+        memset( pAddress, 0, bss );
     }
     __initialize_cpp_rts( (void **)header->_static_init, (void **)header->_static_init_end, 0, 0 );
 }

@@ -498,8 +498,7 @@ public:
         float time;                                  // 0x30
         int status;                                  // 0x34
         int life;                                    // 0x38
-        // invented name: used only by the parked ccConvergenceElement::Main
-        // (MATCH-PENDING)
+        // invented name: the debug info shows ccConvergenceElement::Main's elm set from an inline's result
         ccDrawElement *GetElm() { return elm; }
     };
     virtual void Main();
