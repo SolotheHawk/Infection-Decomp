@@ -8591,16 +8591,10 @@ void ccMenuCtrl::TargetMenu()
             if ( ( spm && ( spm->type & 0x6000 ) ) || sid == 3 || sid == 5 )
             {
                 float pos0[4];
-                ccChar *cmndt;
+                ccChar *cmndt = ( spm->type & 0x2000 )
+                                    ? plw.pw
+                                    : cmndTarget;
 
-                if ( spm->type & 0x2000 )
-                {
-                    cmndt = plw.pw;
-                }
-                else
-                {
-                    cmndt = cmndTarget;
-                }
                 sceVu0CopyVector( pos0, cmndt->posP );
                 if ( cmndTarget->base->type & 6 )
                 {
