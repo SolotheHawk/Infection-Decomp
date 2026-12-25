@@ -1,6 +1,8 @@
 // snow.cpp -- the weather effects: lens flare, snow, falling leaves and clouds
 
 #include "source/snow.h"
+#include "system/libcc3d.h"
+#include "system/libccs2.h"
 #include "source/world_man.h"
 #include "source/calc.h"
 #include "system/system.h"
@@ -100,26 +102,37 @@ static void calcPos3( float *base, float *pos, float *direc, float range, float 
 LENSFLARE::LENSFLARE
 ================
 */
-#ifdef NON_MATCHING // 00503090 __ct__9LENSFLAREFP8ccStream
 LENSFLARE::LENSFLARE( ccStream *ccs )
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    eff[0] = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sflenz_2", 0 ), 1 );
+    eff[1] = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sflenz_3", 0 ), 1 );
+    eff[2] = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sflenz_4", 0 ), 1 );
+    eff[3] = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sflenz_5", 0 ), 1 );
+    eff[4] = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sflenz_6", 0 ), 1 );
+    eff[5] = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sflenz_1", 0 ), 1 );
+    for ( i = 0; i < 6; i++ )
+    {
+        eff[i]->SetRenderState( S_ZENABLE, 0 );
+        eff[i]->SetFogSw( 0 );
+    }
 }
-#endif
 
 /*
 ================
 LENSFLARE::~LENSFLARE
 ================
 */
-#ifdef NON_MATCHING // 005032d0 __dt__9LENSFLAREFv
 LENSFLARE::~LENSFLARE()
 {
-    int i;                                   // s0
-    // TODO
+    int i;
+
+    for ( i = 0; i < 6; i++ )
+    {
+        delete eff[i];
+    }
 }
-#endif
 
 /*
 ================
@@ -161,24 +174,30 @@ SNOW::SNOW( ccStream *ccs, int tp )
 SNOW::SNOW
 ================
 */
-#ifdef NON_MATCHING // 00503cf0 __ct__4SNOWFP8ccStreamPf
 SNOW::SNOW( ccStream *ccs, float *base )
 {
-    // TODO
+    type = 3;
+    range = 15.0f;
+    speed = 1.0f;
+    cnt = fieldrand( 10 ) + 3;
+    life = fieldrand( 50 ) + 10;
+    sceVu0CopyVector( basePos, base );
+    eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_o_spark_s0_", 0 ), 1 );
+    eff->scaleX = 0.5f;
+    eff->scaleY = 0.5f;
+    calcPos3( basePos, pos, direc, range, speed );
+    eff->SetFogSw( 0 );
 }
-#endif
 
 /*
 ================
 SNOW::~SNOW
 ================
 */
-#ifdef NON_MATCHING // 00503e10 __dt__4SNOWFv
 SNOW::~SNOW()
 {
-    // TODO
+    delete eff;
 }
-#endif
 
 /*
 ================
@@ -203,7 +222,18 @@ SNOW::Draw
 #ifdef NON_MATCHING // 005042f0 Draw__4SNOWFv
 void SNOW::Draw()
 {
-    // TODO
+    if ( type == 2 || type == 3 )
+    {
+        if ( life < 32 )
+        {
+            eff->transparency = life / 100.0f;
+        }
+        else
+        {
+            eff->transparency = 1.0f;
+        }
+    }
+    eff->Draw( 0 );
 }
 #endif
 
@@ -212,24 +242,19 @@ void SNOW::Draw()
 CLOUD::CLOUD
 ================
 */
-#ifdef NON_MATCHING // 00504380 __ct__5CLOUDFv
 CLOUD::CLOUD()
 {
-    // TODO
 }
-#endif
 
 /*
 ================
 CLOUD::~CLOUD
 ================
 */
-#ifdef NON_MATCHING // 00504390 __dt__5CLOUDFv
 CLOUD::~CLOUD()
 {
-    // TODO
+    delete eff;
 }
-#endif
 
 /*
 ================
@@ -317,24 +342,35 @@ static void calcLeafPos( float *pos, float *direc, float range, float speed )
 LEAF::LEAF
 ================
 */
-#ifdef NON_MATCHING // 00505050 __ct__4LEAFFP8ccStreamPf
 LEAF::LEAF( ccStream *ccs, float *p )
 {
-    // TODO
+    sceVu0CopyVector( base, p );
+    range = 15.0f;
+    speed = 0.6f;
+    cnt = fieldrand( 20 ) + 10;
+    roll = 0.0f;
+    if ( fieldrand( 100 ) > 50 )
+    {
+        rollspeed = 0.05f;
+    }
+    else
+    {
+        rollspeed = -0.05f;
+    }
+    pitch = -2.0f * ccRandF();
+    model = new ccModel( (ccModelChunk *)ccs->GetChunkAdrsF( "MDL_se4_2lea", 0 ) );
+    calcLeafPos( pos, direc, range, speed );
 }
-#endif
 
 /*
 ================
 LEAF::~LEAF
 ================
 */
-#ifdef NON_MATCHING // 00505180 __dt__4LEAFFv
 LEAF::~LEAF()
 {
-    // TODO
+    delete model;
 }
-#endif
 
 /*
 ================
@@ -355,10 +391,13 @@ void LEAF::Draw()
 LEAF::Move
 ================
 */
-#ifdef NON_MATCHING // 00505360 Move__4LEAFFv
 void LEAF::Move()
 {
-    // TODO
+    sceVu0AddVector( pos, pos, direc );
+    pos[3] = 1.0f;
+    if ( pos[2] < 300.0f )
+    {
+        calcLeafPos( pos, direc, range, speed );
+    }
 }
-#endif
 
