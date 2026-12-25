@@ -672,7 +672,7 @@ static void ccSortCmnd( ccChar *cmnd )
 ccSelectTarget
 ================
 */
-#ifdef NON_MATCHING // 00518cc0 ccSelectTarget__Fi OPEN: 85 of 351 words, register/schedule: f, cmnd and the two counts take the saved registers in another order (f s0 for s3)
+#ifdef NON_MATCHING // 00518cc0 ccSelectTarget__Fi OPEN: 83 of 351 words, register/schedule: f, cmnd and the two counts take the saved registers in another order (f s0 for s3); retail records cmnd in v0, as from an inline result (none found)
 static ccChar *ccSelectTarget( int f )
 {
     int cn;
@@ -695,7 +695,8 @@ static ccChar *ccSelectTarget( int f )
         {
             for ( int i = 0; i < 8; i++ )
             {
-                ct1[i] = ct2[i] = 0;
+                ct1[i] = 0;
+                ct2[i] = 0;
             }
             cmnd = cmndSortRoot;
             ci1 = 0;
