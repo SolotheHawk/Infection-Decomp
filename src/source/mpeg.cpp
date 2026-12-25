@@ -1129,6 +1129,12 @@ int viBufRestartDMA( ViBuf *f )
 }
 #endif
 
+// invented name: whether pos lies in the len bytes from start of a ring of size bytes
+static inline int isInRange( int pos, int start, int len, int size )
+{
+    return ( pos + size - start ) % size < len;
+}
+
 /*
 ================
 viBufModifyPts
@@ -1189,27 +1195,24 @@ int viBufModifyPts( ViBuf *f, TimeStamp *new_ts )
 viBufGetTs
 ================
 */
-#ifdef NON_MATCHING // 0040c520 viBufGetTs__FP5ViBufP9TimeStamp OPEN: 53 of 118 words, register/schedule: d4madr/ipubp/bp and isEnd land in other registers than retail, and the second modulo is signed in retail
 int viBufGetTs( ViBuf *f, TimeStamp *ts )
 {
-    unsigned int d4madr;                     // v1
-    unsigned int ipubp;                      // a1
-    int bp;                                  // s3
-    int fp;                                  // v0
-    int ifc;                                 // v0
-    unsigned int d4madr_next;                // v0
-    unsigned int stop;                       // v0
-    int datasize;                            // v0
-    int isEnd;                               // s4
-    int tscount;                             // v1
-    int wt;                                  // a0
-    int i;                                   // a1
-    int rd;                                  // a3
-
+    unsigned int d4madr;
+    unsigned int ipubp;
+    int bp;
+    int fp;
+    int ifc;
+    unsigned int d4madr_next;
+    unsigned int stop;
+    int datasize;
+    int isEnd;
+    int tscount;
+    int wt;
+    int i;
+    int rd;
     d4madr = *D4_MADR;
     ipubp = *IPU_BP;
-    stop = f->env.ipubp;
-    bp = stop & 0x7f;
+    bp = f->env.ipubp & 0x7f;
     fp = ( ipubp >> 16 ) & 3;
     ifc = ( ipubp >> 8 ) & 0xf;
     d4madr_next = d4madr - ( fp + ifc ) * 16;
@@ -1224,20 +1227,19 @@ int viBufGetTs( ViBuf *f, TimeStamp *ts )
     for ( i = 0; i < tscount && !isEnd; i++ )
     {
         rd = ( i + ( f->n_ts + ( wt - tscount ) ) ) % f->n_ts;
-        if ( ( (int)stop + datasize - f->ts[rd].pos ) % datasize < f->ts[rd].len )
+        if ( isInRange( stop, f->ts[rd].pos, f->ts[rd].len, datasize ) )
         {
             ts->pts = f->ts[rd].pts;
             ts->dts = f->ts[rd].dts;
             f->ts[rd].pts = -1;
             f->ts[rd].dts = -1;
             isEnd = 1;
-            f->count_ts -= f->count_ts > 0 ? isEnd : f->count_ts;
+            f->count_ts -= f->count_ts <= 0 ? f->count_ts : 1;
         }
     }
     SignalSema( f->sema );
     return 1;
 }
-#endif
 
 /*
 ================
