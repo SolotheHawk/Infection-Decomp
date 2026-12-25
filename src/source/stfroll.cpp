@@ -165,7 +165,7 @@ inline ccLayer *ccThStaffRollCtrl::GetLayer()
 ccThStaffRollCtrl::ccThStaffRollCtrl
 ================
 */
-#ifdef NON_MATCHING // 004126d0 __ct__17ccThStaffRollCtrlFv OPEN: 7 of 188 words, register/schedule: the lines' layer comes out in a0 and the kanji pointer in v0, retail has them the other way round
+#ifdef NON_MATCHING // 004126d0 __ct__17ccThStaffRollCtrlFv OPEN: 3 of 188 words, register/schedule: retail stores the lines' layer into the kanji before the line's m_setLayer; lines: same statements
 ccThStaffRollCtrl::ccThStaffRollCtrl()
 {
     ccSRDataGrp *grp;
@@ -180,7 +180,7 @@ ccThStaffRollCtrl::ccThStaffRollCtrl()
     m_layer->SetViewFrame( 0, 0, 512.0f, 384.0f );
     for ( i = 0; i < 19; i++ )
     {
-        lineTbl->m_setLayer = lineTbl->m_kanji->layer = GetLayer();
+        lineTbl->m_kanji->SetLayer( lineTbl->m_setLayer = GetLayer() );
         lineTbl->m_setCtrl = this;
         lineTbl->m_lineIndex = i;
         x = -262;
