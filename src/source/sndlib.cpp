@@ -1959,33 +1959,11 @@ int ccWordsPlay( int code, ccChar *cp )
     return 0;
 }
 
-// invented names: a queued skill call's speaker and skill (retail keeps both
-// across the string copy and records no local for them: a two-entry array the
-// compiler promotes to registers)
-static inline int ccSelWordsChar( int n )
-{
-    SELECTSE &p = ccSnd->selWordsBuf[n];
-
-    return p.charType;
-}
-
-static inline int ccSelWordsSkill( int n )
-{
-    return ccSnd->selWordsBuf[n].skillID;
-}
-
 /*
 ================
 skillVoicePlay
 ================
 */
-// invented name: 0 for a skill with the flag set, 1 otherwise (retail takes the
-// flag as an argument, then narrows the result to a byte)
-static inline unsigned char ccSkillVoiceType( int f )
-{
-    return f ? 0 : 1;
-}
-
 void skillVoicePlay()
 {
     int playFlag;
@@ -2014,16 +1992,15 @@ void skillVoicePlay()
     {
         return;
     }
-    short id[2];
-    id[0] = ccSelWordsChar( selNum );
-    id[1] = ccSelWordsSkill( selNum );
+    SELECTSE sel;
+    sel = ccSnd->selWordsBuf[selNum];
     if ( saveData->voice == 0 )
     {
-        openfile = spcVoiceData[id[0]];
+        openfile = spcVoiceData[sel.charType];
     }
     else
     {
-        openfile = spcVoiceDataE[id[0]];
+        openfile = spcVoiceDataE[sel.charType];
     }
     if ( !openfile )
     {
@@ -2032,25 +2009,25 @@ void skillVoicePlay()
     strcpy( vBank.fName, openfile );
     if ( !saveData->voice )
     {
-        vdata = voiceData[id[0]];
+        vdata = voiceData[sel.charType];
     }
     else
     {
-        vdata = voiceDataE[id[0]];
+        vdata = voiceDataE[sel.charType];
     }
-    skillType = ccSkillVoiceType( ccGetSkillParam( id[1] )->type & 1 );
-    switch ( id[0] )
+    skillType = ( ccGetSkillParam( sel.skillID )->type & 1 ) ? false : true;
+    switch ( sel.charType )
     {
     case 0:
     case 7:
     case 11:
         if ( !skillType )
         {
-            skillNum = id[1] - 6;
+            skillNum = sel.skillID - 6;
         }
         else
         {
-            skillNum = id[1] - 123;
+            skillNum = sel.skillID - 123;
         }
         break;
 
@@ -2061,11 +2038,11 @@ void skillVoicePlay()
     case 12:
         if ( !skillType )
         {
-            skillNum = id[1] - 33;
+            skillNum = sel.skillID - 33;
         }
         else
         {
-            skillNum = id[1] - 123;
+            skillNum = sel.skillID - 123;
         }
         break;
 
@@ -2073,11 +2050,11 @@ void skillVoicePlay()
     case 13:
         if ( !skillType )
         {
-            skillNum = id[1] - 123;
+            skillNum = sel.skillID - 123;
         }
         else
         {
-            skillNum = id[1] - 123;
+            skillNum = sel.skillID - 123;
         }
         break;
 
@@ -2085,11 +2062,11 @@ void skillVoicePlay()
     case 14:
         if ( !skillType )
         {
-            skillNum = id[1] - 96;
+            skillNum = sel.skillID - 96;
         }
         else
         {
-            skillNum = id[1] - 123;
+            skillNum = sel.skillID - 123;
         }
         break;
 
@@ -2097,11 +2074,11 @@ void skillVoicePlay()
     case 15:
         if ( !skillType )
         {
-            skillNum = id[1] - 60;
+            skillNum = sel.skillID - 60;
         }
         else
         {
-            skillNum = id[1] - 114;
+            skillNum = sel.skillID - 114;
         }
         break;
 
@@ -2115,12 +2092,12 @@ void skillVoicePlay()
         }
         else
         {
-            skillNum = id[1] - 150;
+            skillNum = sel.skillID - 150;
         }
         break;
 
     default:
-        skillNum = id[1] - 6;
+        skillNum = sel.skillID - 6;
         break;
     }
     vdata = &vdata[skillNum];
