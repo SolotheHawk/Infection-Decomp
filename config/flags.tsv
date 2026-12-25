@@ -44,7 +44,7 @@ source/ccnavi.cpp	-O2,p -inline auto	probe: ccSetNaviMap, ccNavi::ccNavi (the lo
 source/common.cpp	-O2,p -inline auto	matched under -O2 and -O2,p: the accessors (ccGetItemParam, ccGetEquipParam), ccAdd*/ccMul*, ClearCondition family; ,p: loop-exit nop of ccStoreSpcCondition
 source/demo.cpp	-O2,p	probe (ccThDemo: the loop-exit nops need -O2,p; ccAddRequestFileListDemo, ccThDemoDelete, __sinit_demo.cpp match)
 source/desktop.cpp	-O2	probe (ccThDesktopDelete, ccAddRequestFileListDesktop, __sinit_desktop.cpp; no loop exit to tell ,p)
-source/desktopMode.cpp	-O2,p	Desktop_control ctor: not settled yet
+source/desktopMode.cpp	-O2,p	all 17 exact; -O2 loses 5 (990 words), -O4,p all 17; loop-exit nops need ,p; no unit-local inline chain to tell -inline apart
 source/dfcomplete.cpp	-O2,p	delay 0/6
 source/dog.cpp	-O2,p	probe (every function matches; ccDog::effect needs ,p: its float constants are built with lui/ori+mtc1, -O2 loads them gp-relative)
 source/dungeon.cpp	-O2,p -inline auto,level=3	SetLight inlines GetWorldPos and SetLWMatrix inside its lamp helpers (a three-deep chain); OpenDoor inlines GetEditDungeonPtr; -O4,p matches one of seven

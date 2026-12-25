@@ -5,6 +5,7 @@
 #include "source/savedata.h"
 #include "source/acces.h"
 #include "source/audio.h"
+#include "source/calc.h"
 #include "source/mailer.h"
 #include "source/webnews.h"
 #include "source/evmng.h"
@@ -180,7 +181,7 @@ void Desktop_control::SelectMode()
                         App = dsel;
                         if ( dsel == 0 )
                         {
-                            game->enableReset = 0;
+                            game->SetEnableReset( 0 );
                         }
                     }
                 }
@@ -214,7 +215,7 @@ void Desktop_control::ChooseMode()
     switch ( App )
     {
     case 0:
-        game->enableReset = 0;
+        game->SetEnableReset( 0 );
         ccSeOn( 8 );
         exitFlg = scFadeDef->EntryFade( 20, 0, 0x80000000, 0.0f, 0.0f, 512.0f, 384.0f );
         ccSoundFadeOut();
@@ -238,7 +239,7 @@ void Desktop_control::ChooseMode()
             exitFlg = Mailer->MainMailer();
             if ( exitFlg == -1 )
             {
-            ccSeOn( 7 );
+                ccSeOn( 7 );
                 break;
             }
             Mailer->DrawBack();
@@ -258,7 +259,7 @@ void Desktop_control::ChooseMode()
             exitFlg = weber->MainWebNews();
             if ( exitFlg == -1 )
             {
-            ccSeOn( 7 );
+                ccSeOn( 7 );
                 break;
             }
             weber->DrawBack();
@@ -287,7 +288,7 @@ void Desktop_control::ChooseMode()
             exitFlg = acces->MainAcces_control();
             if ( exitFlg == -1 )
             {
-            ccSeOn( 7 );
+                ccSeOn( 7 );
                 break;
             }
             DrawAccess();
@@ -307,7 +308,7 @@ void Desktop_control::ChooseMode()
             exitFlg = audio->MainAudio_control();
             if ( exitFlg == -1 )
             {
-            ccSeOn( 7 );
+                ccSeOn( 7 );
                 break;
             }
             audio->DrawBack();
@@ -320,7 +321,7 @@ void Desktop_control::ChooseMode()
         {
             DrawFlg = 0;
         }
-        game->enableReset = 0;
+        game->SetEnableReset( 0 );
         ccSeOn( 4 );
         saveSys->StartReq( 3 );
         save->SetData( ccsc, kanjilayer );
@@ -329,9 +330,9 @@ void Desktop_control::ChooseMode()
             exitFlg = save->MainSaveData_control();
             if ( exitFlg == -1 )
             {
-            ccSeOn( 7 );
-            game->SetEnableReset( 1 );
-            saveSys->EndReq();
+                ccSeOn( 7 );
+                game->SetEnableReset( 1 );
+                saveSys->EndReq();
                 break;
             }
             save->DrawBack();
@@ -562,13 +563,13 @@ void Desktop_control::NewIconDraw()
     tc1 = tc0 + tc0;
     if ( fl )
     {
-        IconY += 12.566371f / tp2;
-        tmpIrot += 12.566371f / tp2;
-        if ( tmpIrot > 3.14159265f )
+        IconY += 4.0f * PI / tp2;
+        tmpIrot += 4.0f * PI / tp2;
+        if ( tmpIrot > PI )
         {
-            tmpIrot -= 6.2831853f;
+            tmpIrot -= 2.0f * PI;
         }
-        if ( !( IconY < 12.566371f ) )
+        if ( !( IconY < 4.0f * PI ) )
         {
             fl++;
             IconY = 0.0f;
@@ -740,6 +741,8 @@ int Desktop_control::DrawLogo()
     Inflg = 0;
     Outflg = 0;
     Titleflg = 0;
+    // each page plays its logo, then slides the old title out and the new one in; 6 and 7 are the
+    // steps past either end, which wrap the page number when the pictures have played
     switch ( dsel )
     {
     case 6:
@@ -1038,6 +1041,7 @@ int Desktop_control::DrawLogo()
         }
         break;
     case 5:
+        // the original: stepping down, the sixth page shows the fifth page's two page-title pictures
         if ( Lock )
         {
             Logo->SetAnm( ccsc, LogoAnm[5], 0 );
