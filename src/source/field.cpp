@@ -112,7 +112,6 @@ void FIELD::SetHeight( int x, int y, float z )
 FIELD::MakeField
 ================
 */
-#ifdef NON_MATCHING // 005adc60 MakeField__5FIELDFi OPEN: 118 of 135 words, control flow: the case blocks are laid out differently; retail stores the same byte four times to check and check2 in the zeroing loop, not reproduced
 void FIELD::MakeField( int type )
 {
     int i;
@@ -121,23 +120,21 @@ void FIELD::MakeField( int type )
     {
         for ( j = 0; j < 40; j++ )
         {
+            // R36, the original's quirk: check and check2 are each zeroed four times (a line each in retail)
             check[i][j] = 0;
+            check[i][j] = 0;
+            check[i][j] = 0;
+            check[i][j] = 0;
+            check2[i][j] = 0;
+            check2[i][j] = 0;
+            check2[i][j] = 0;
             check2[i][j] = 0;
             check3[i][j] = 0;
         }
     }
-    if ( type == 1 )
+    switch ( type )
     {
-        for ( i = 0; i < 80; i++ )
-        {
-            for ( j = 0; j < 80; j++ )
-            {
-                SetHeight( i, j, 0 );
-            }
-        }
-    }
-    else if ( type == 0 )
-    {
+    case 0:
         for ( i = 0; i < 80; i++ )
         {
             for ( j = 0; j < 80; j++ )
@@ -145,9 +142,18 @@ void FIELD::MakeField( int type )
                 map[i][j] = (float)( fieldrand( 64 ) & 0xff );
             }
         }
+        break;
+    case 1:
+        for ( i = 0; i < 80; i++ )
+        {
+            for ( j = 0; j < 80; j++ )
+            {
+                SetHeight( i, j, 0 );
+            }
+        }
+        break;
     }
 }
-#endif
 
 /*
 ================
