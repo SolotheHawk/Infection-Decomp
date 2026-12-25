@@ -134,7 +134,7 @@ void ccThCameraDelete( void * )
 cameraInit
 ================
 */
-#ifdef NON_MATCHING // 00160a00 cameraInit__Fi OPEN: 66 of 166 words, size/frame: frame 80 vs 64, order of the dungeon/floor compares
+#ifdef NON_MATCHING // 00160a00 cameraInit__Fi OPEN: 66 of 166 words, size/frame: retail compares dungeonPrev == dungeon (that order fixes the compares), does not sign-extend cameraMode and keeps no address of t[2] in a saved register
 void cameraInit( int type )
 {
     float dd;
