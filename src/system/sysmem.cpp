@@ -22,11 +22,7 @@ ccHeapFreeList2 ccHeapFree::freeTbl[257];
 ccHeap::InitFirst
 ================
 */
-// open: 55 words, register/schedule. Retail keeps ht/he in a3/t0 (this: t4/t5), counts the unrolled
-// freeTbl loop in a1 with the byte offset in a0 (swapped here) and schedules the useSize/useMax stores
-// among the he/ht masks. The heap_size spelling is the only one tried that keeps retail's
-// ( _stack_size + 0x1000 ) + _end + 0x1000 order unfolded.
-#ifdef NON_MATCHING // 00100370 InitFirst__6ccHeapFv OPEN: 53 of 97 words, order and registers around the heap alignment: retail clears useSize/useMax before the masks
+#ifdef NON_MATCHING // 00100370 InitFirst__6ccHeapFv OPEN: 19 of 97 words, register/schedule: retail stores useSize and useMax ahead of the two masks, and gives the list loop its index in a1 and its offset in a0, the other way round here
 void ccHeap::InitFirst()
 {
     ccHeapFree *free;
@@ -48,10 +44,7 @@ void ccHeap::InitFirst()
     heapEnd = he;
     heapNow = ht;
     useEndB = (unsigned int)he;
-    for ( int i = 0; i < 257; i++ )
-    {
-        ccHeapFree::freeTbl[i].next = ccHeapFree::freeTbl[i].before = &ccHeapFree::freeTbl[i];
-    }
+    ccHeapFree::InitTbl();
     ht->before = 0;
     ht->next = he;
     ht->size = sizeof( ccHeap );

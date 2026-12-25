@@ -20,6 +20,15 @@ public:
     void AddTbl( unsigned int l_size );
     void DelTbl();
     static ccHeapFreeList2 freeTbl[257];
+    // invented name: empties every free list (InitFirst records no index for
+    // its loop, so the loop is an inline function's)
+    static void InitTbl()
+    {
+        for ( int i = 0; i < 257; i++ )
+        {
+            freeTbl[i].Init();
+        }
+    }
 
     ccHeapFreeList2 list;                        // 0x00
     ccHeap *heap;                                // 0x08

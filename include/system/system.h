@@ -446,6 +446,9 @@ struct ccHeapFreeList2
 {   // size 0x8
     ccHeapFreeList2 *next;                       // 0x00
     ccHeapFreeList2 *before;                     // 0x04
+
+    // invented name: an empty list, its head linked to itself
+    void Init() { next = before = this; }
 };
 
 struct ccSubstSearchTbl
