@@ -218,7 +218,7 @@ int checkCameraType()
 cameraMain
 ================
 */
-#ifdef NON_MATCHING // 00160cc0 cameraMain__Fv OPEN: 12 of 312 words, register/schedule: retail materializes 970 before it loads the distance
+#ifdef NON_MATCHING // 00160cc0 cameraMain__Fv OPEN: 12 of 312 words, register/schedule: retail materializes 970 before it loads the distance. `lines`: only conditions split over two lines differ (`/ 4.0f` in place of the product reaches retail's order, but divides)
 void cameraMain()
 {
     int check;

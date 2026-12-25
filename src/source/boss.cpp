@@ -2108,7 +2108,7 @@ int ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skillParam )
     return result;
 }
 
-#ifdef NON_MATCHING // 0045f8b0 ccBossSkillDamage__FP6ccBossP6ccChari OPEN: 4 of 79 words, register/schedule: the target-wrapper list in s2/s3 is swapped; needs the invented static wrapper below, expanded three levels deep (flags.tsv level=4)
+#ifdef NON_MATCHING // 0045f8b0 ccBossSkillDamage__FP6ccBossP6ccChari OPEN: 4 of 79 words, register/schedule: the target-wrapper list in s2/s3 is swapped; needs the invented static wrapper below, expanded three levels deep (flags.tsv level=4). `lines`: the same statements on both sides
 // invented name: the Entry/EraseCmndTarget wrapper around the ccChar target version, expanded
 // into ccBossSkillDamage( ccBoss *, ccChar *, int ) (retail has no out-of-line copy)
 static int ccBossSkillDamage( ccBoss *attacker, ccChar *target, ccSkillParam *skillParam )
@@ -2142,7 +2142,7 @@ int ccBossSkillDamage( ccBoss *attacker, ccChar *target, int skillID )
 ccBossSkillDamage
 ================
 */
-#ifdef NON_MATCHING // 0045f9f0 ccBossSkillDamage__FP6ccBossPfi OPEN: 4 of 79 words, register/schedule: the target-wrapper list in s2/s3 is swapped (flags.tsv level=4)
+#ifdef NON_MATCHING // 0045f9f0 ccBossSkillDamage__FP6ccBossPfi OPEN: 4 of 79 words, register/schedule: the target-wrapper list in s2/s3 is swapped (flags.tsv level=4). `lines`: the same statements on both sides
 int ccBossSkillDamage( ccBoss *attacker, float *tPos, int skillID )
 {
     return ccBossSkillDamage( attacker, tPos, ccGetBossSkillParam( skillID ) );

@@ -1701,7 +1701,7 @@ static inline int GetRoomIndex( ROOMDATA *roomdata )
 DUNGEON::MakeRoom
 ================
 */
-#ifdef NON_MATCHING // 005bcbb0 MakeRoom__7DUNGEONFP8ROOMDATAP9ROOM_INFOi OPEN: 2 of 1307 words, register/schedule: at both start-direction tests retail compares zero with the angle (c.eq.s $f0,$f1), ours the angle with zero; == 0.0f gives the order but swaps f0 and f1 (6 words), because the next test reads the same angle: in retail something without code of its own separates the first test from the second
+#ifdef NON_MATCHING // 005bcbb0 MakeRoom__7DUNGEONFP8ROOMDATAP9ROOM_INFOi OPEN: 2 of 1307 words, register/schedule: at both start-direction tests retail compares zero with the angle (c.eq.s $f0,$f1), ours the angle with zero; == 0.0f gives the order but swaps f0 and f1 (6 words), because the next test reads the same angle: in retail something without code of its own separates the first test from the second. `lines`: each of the tests is a one-line if
 void DUNGEON::MakeRoom( ROOMDATA *roomdata, ROOM_INFO *info, int num )
 {
     int k;

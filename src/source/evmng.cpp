@@ -6476,7 +6476,7 @@ void ccEvent::DelAreaCode( ccEvAreaCode *e )
 ccEvent::CheckAreaCode
 ================
 */
-#ifdef NON_MATCHING // 001b3100 CheckAreaCode__7ccEventFsss OPEN: 8 of 123 words, register/schedule: two of the four word codes trade registers (retail ac a0, bc a2, cc a3, sv t0); every declaration order tried with a chained -1
+#ifdef NON_MATCHING // 001b3100 CheckAreaCode__7ccEventFsss OPEN: 8 of 123 words, register/schedule: two of the four word codes trade registers (retail ac a0, bc a2, cc a3, sv t0); every declaration order tried with a chained -1. `lines`: the same statements on both sides
 int ccEvent::CheckAreaCode( short c0, short c1, short c2 )
 {
     int ret;
@@ -7797,7 +7797,7 @@ void ccThEvent( ccTscb *tscb )
 eventSub
 ================
 */
-#ifdef NON_MATCHING // 001b5ef0 eventSub__Fi OPEN: 2 of 153 words, control flow: the end-of-script test is beq/b to the loop exit instead of bne/b; else, negated test, inline end test, for and do loops leave it or make it worse
+#ifdef NON_MATCHING // 001b5ef0 eventSub__Fi OPEN: 2 of 153 words, control flow: the end-of-script test is beq/b to the loop exit instead of bne/b; else, negated test, inline end test, for and do loops leave it or make it worse. `lines`: the for and while headers each cover two lines
 static void eventSub( int grp )
 {
     int ev;
@@ -7858,7 +7858,7 @@ static void eventSub( int grp )
 ccEventFlagSet
 ================
 */
-#ifdef NON_MATCHING // 001b6160 ccEventFlagSet__Fi OPEN: 2 of 96 words, control flow: the end-of-script test is beq/b to the loop exit instead of bne/b; else, negated test, inline end test, for and do loops leave it or make it worse
+#ifdef NON_MATCHING // 001b6160 ccEventFlagSet__Fi OPEN: 2 of 96 words, control flow: the end-of-script test is beq/b to the loop exit instead of bne/b; else, negated test, inline end test, for and do loops leave it or make it worse. `lines`: the for and while headers each cover two lines
 void ccEventFlagSet( int grp )
 {
     int ev;

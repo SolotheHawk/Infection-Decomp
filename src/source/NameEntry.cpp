@@ -1876,7 +1876,7 @@ NameEntry_Control::~NameEntry_Control()
 NameEntry_Control::Init
 ================
 */
-#ifdef NON_MATCHING // 004195b0 Init__17NameEntry_ControlFv OPEN: 12 of 761 words, referent: hdSynPortVol is declared [4] in sndSYS.h, so it is read gp-relative where retail reads it absolutely
+#ifdef NON_MATCHING // 004195b0 Init__17NameEntry_ControlFv OPEN: 12 of 761 words, referent: hdSynPortVol is declared [4] in sndSYS.h, so it is read gp-relative where retail reads it absolutely. `lines`: the same statements on both sides
 void NameEntry_Control::Init()
 {
     int n;

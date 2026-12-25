@@ -417,7 +417,7 @@ void SaveData_control::DiaWindow()
 SaveData_control::DrawCur
 ================
 */
-#ifdef NON_MATCHING // 00410110 DrawCur__16SaveData_controlFv OPEN: 5 of 37 words, register: retail loads laysize.y before listNO
+#ifdef NON_MATCHING // 00410110 DrawCur__16SaveData_controlFv OPEN: 5 of 37 words, register: retail loads laysize.y before listNO (an accessor taking &laysize.y gives 3 words and stands for nothing). `lines`: the same statements on both sides
 void SaveData_control::DrawCur()
 {
     float Y;

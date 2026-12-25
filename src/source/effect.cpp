@@ -3937,7 +3937,7 @@ ccEffect *effAfterDrain( ccChar *target, int size )
 effMeteoFireBall2
 ================
 */
-#ifdef NON_MATCHING // 001cd4e0 effMeteoFireBall2__FPfP6ccChari OPEN: 16 of 337 words, register/schedule: p, t, atr land in s5, s6, s4 (retail s4, s5, s6)
+#ifdef NON_MATCHING // 001cd4e0 effMeteoFireBall2__FPfP6ccChari OPEN: 16 of 337 words, register/schedule: p, t, atr land in s5, s6, s4 (retail s4, s5, s6). `lines`: the same statements on both sides
 ccEffect *effMeteoFireBall2( float *p, ccChar *t, int atr )
 {
     ccParticleGenerator *gp;
@@ -6794,7 +6794,7 @@ void effSkillTornadeObjectPos( float *tpos, float *offset, float *v, int atr, in
 effSkillTornadeObjPos
 ================
 */
-#ifdef NON_MATCHING // 001d57b0 effSkillTornadeObjPos__FPfPfPfi OPEN: 4 of 217 words, register/schedule: params land in s7,s8,s2,s1 (tpos,offset,v,atr) where retail has s8,s2,s1,s7; same rotation as the Fragment family
+#ifdef NON_MATCHING // 001d57b0 effSkillTornadeObjPos__FPfPfPfi OPEN: 4 of 217 words, register/schedule: params land in s7,s8,s2,s1 (tpos,offset,v,atr) where retail has s8,s2,s1,s7; same rotation as the Fragment family. `lines`: the same statements on both sides
 void effSkillTornadeObjPos( float *tpos, float *offset, float *v, int atr )
 {
     ccEffect *eff;
@@ -7391,7 +7391,7 @@ int checkEffAbilityColor( int ab )
 effDrainCtrl
 ================
 */
-#ifdef NON_MATCHING // 001d79f0 effDrainCtrl__FP6ccCharP6ccChariii OPEN: 10 of 146 words, register/schedule: type, time, num land in s3, s2, s5 where retail has s5, s3, s2; a do-while macro around the target store and copy closes it, but the same macro breaks effSkillStart and effSkillStartEffect, so it is no original macro; an inline function setting the target leaves the 10 words
+#ifdef NON_MATCHING // 001d79f0 effDrainCtrl__FP6ccCharP6ccChariii OPEN: 10 of 146 words, register/schedule: type, time, num land in s3, s2, s5 where retail has s5, s3, s2; a do-while macro around the target store and copy closes it, but the same macro breaks effSkillStart and effSkillStartEffect, so it is no original macro; an inline function setting the target leaves the 10 words. `lines`: the same statements on both sides
 ccEffect *effDrainCtrl( ccChar *ap, ccChar *bp, int type, int time, int num )
 {
     ccEffect *eff;

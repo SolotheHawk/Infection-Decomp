@@ -748,7 +748,7 @@ unsigned int ccNavi::CheckCommonMainLine( int jct1, int jct2 )
 ccNavi::SetRouteMainLineLink
 ================
 */
-#ifdef NON_MATCHING // 00514630 SetRouteMainLineLink__6ccNaviFPUcPUc OPEN: 6 of 78 words, register/schedule: rt and line take each other's saved register
+#ifdef NON_MATCHING // 00514630 SetRouteMainLineLink__6ccNaviFPUcPUc OPEN: 6 of 78 words, register/schedule: rt and line take each other's saved register. `lines`: only the ccASSERT spans two lines; declaration orders do not move it
 unsigned char *ccNavi::SetRouteMainLineLink( unsigned char *rt, unsigned char *link )
 {
     int i;

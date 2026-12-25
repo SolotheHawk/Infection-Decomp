@@ -20,7 +20,7 @@
 Acces_control::MainAcces_control
 ================
 */
-#ifdef NON_MATCHING // 00403c40 MainAcces_control__13Acces_controlFv OPEN: 1 of 66 words, control flow: retail branches case 2 to the break that ends case 1 (+0xa8), the compiler threads it to the end (+0xec) whatever the case 1 and case 2 bodies are
+#ifdef NON_MATCHING // 00403c40 MainAcces_control__13Acces_controlFv OPEN: 1 of 66 words, control flow: retail branches case 2 to the break that ends case 1 (+0xa8), the compiler threads it to the end (+0xec) whatever the case 1 and case 2 bodies are. `lines`: retail has no code between the WallList call and the break; no statement difference
 int Acces_control::MainAcces_control()
 {
     switch ( Accesmode )

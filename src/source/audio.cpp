@@ -571,7 +571,7 @@ void Audio_control::StartStream()
 Audio_control::SimplePlayStream
 ================
 */
-#ifdef NON_MATCHING // 00407100 SimplePlayStream__13Audio_controlFi OPEN: 7 of 82 words, register: num and ccs take s2 and tsmStrm s1, retail the reverse
+#ifdef NON_MATCHING // 00407100 SimplePlayStream__13Audio_controlFi OPEN: 7 of 82 words, register: num and ccs take s2 and tsmStrm s1, retail the reverse. `lines`: the same statements on both sides
 void Audio_control::SimplePlayStream( int num )
 {
     unsigned int bgcol;
