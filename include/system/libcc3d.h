@@ -212,6 +212,8 @@ struct ccTex
     // invented name: a texture of its own, with the clut its chunk names (retail inlines it in
     // ccMaterial::Init, holding the chunk)
     void Set( ccTexChunk *chunk );
+    // invented name: sends the texture's and the clut's image with a packet (libcc3d.cpp)
+    void SendImages( ccLayer *layer, _sceDmaTag *tag );
 };
 
 class ccMaterial

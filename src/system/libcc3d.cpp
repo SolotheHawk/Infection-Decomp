@@ -3151,6 +3151,20 @@ void ccEff::SetBlendType( int type )
     }
 }
 
+// invented name: sends the texture's and the clut's image along with the packet tag (retail inlines it in ccEff::Draw,
+// ccModel::Draw and ccModel::DrawBoneType)
+inline void ccTex::SendImages( ccLayer *layer, _sceDmaTag *tag )
+{
+    if ( texChunk && texChunk->bltData )
+    {
+        texChunk->bltData->SendUnlocked( layer, texChunk->mipmap + 1, tag );
+    }
+    if ( clutChunk && clutChunk->bltData )
+    {
+        clutChunk->bltData->SendUnlocked( layer, tag );
+    }
+}
+
 /*
 ================
 ccEff::Draw
@@ -3192,7 +3206,6 @@ static inline void ccSetDmaTag( _sceDmaTag *tag, int id, void *next )
 ccEff::Draw
 ================
 */
-#ifdef NON_MATCHING // 0013bcb0 Draw__5ccEffFUs OPEN: 78 of 416 words, register/schedule: retail keeps this in s0, t in s1 and the scratch-pad block in s4, where the block ranks first here; the two clip compares load their operands the other way round
 void ccEff::Draw( unsigned short patNum )
 {
     struct S
@@ -3201,11 +3214,11 @@ void ccEff::Draw( unsigned short patNum )
         float z;
     };
 
-    ccLayer *layer;
-    ccView *view;
+    int t;
     unsigned int uv;
     S *s;
-    int t;
+    ccLayer *layer;
+    ccView *view;
     ccEffPac0 *dl;
 
     t = ccFtoI0( transparency * (int)pat[patNum].transparency ) >> 5;
@@ -3224,30 +3237,23 @@ void ccEff::Draw( unsigned short patNum )
     sceVu0UnitMatrix( s->m0 );
     s->m0[0][0] = scaleX;
     s->m0[1][1] = scaleY;
-    if ( rotate != 0.0f )
+    if ( rotate )
     {
         sceVu0RotMatrixZ( s->m0, s->m0, rotate );
     }
     sceVu0MulMatrix( s->m0, view->fview, s->m0 );
     sceVu0TransMatrix( s->m0, s->m0, pos );
     sceVu0MulMatrix( s->m0, view->world_screen, s->m0 );
-    if ( !( s->m0[3][3] < view->bboxClipMin[3] ) && s->m0[3][3] <= view->bboxClipMax[3] )
+    if ( !( s->m0[3][3] < view->GetClipMinW() ) && s->m0[3][3] <= view->GetClipMaxW() )
     {
-        dl = (ccEffPac0 *)layer->packetCtrl.GetWork( sizeof( ccEffPac0 ) );
+        dl = (ccEffPac0 *)layer->GetWork( sizeof( ccEffPac0 ) );
         if ( dl )
         {
             ccSetDmaTag( &dl->nextTag1, 0x20, &dl->nextTag2 );
             ccSetDmaTag( &dl->nextTag2, 0x20, 25 );
             dl->nextTag2.p[0] = 0x05000000;
             dl->nextTag2.p[1] = 0x01000404;
-            if ( tex.texChunk && tex.texChunk->bltData )
-            {
-                tex.texChunk->bltData->SendUnlocked( layer, tex.texChunk->mipmap + 1, &dl->nextTag1 );
-            }
-            if ( tex.clutChunk && tex.clutChunk->bltData )
-            {
-                tex.clutChunk->bltData->SendUnlocked( layer, &dl->nextTag1 );
-            }
+            tex.SendImages( layer, &dl->nextTag1 );
             // t is 255 at most here, so the sprite is always sorted
             if ( t < 4096 || ( flag & CC_MODEL_BLEND ) || ( tex.texChunk ? tex.texChunk->flag & 8 : 0 ) )
             {
@@ -3269,8 +3275,8 @@ void ccEff::Draw( unsigned short patNum )
 
             unsigned long gif0Tbl[2] = { 0xa000000000000001UL, 0xeeeeeeeeeeeeeeeeUL };
             unsigned long gif1Tbl[2] = { 0, 0x52525252aUL };
-            int aref;
             unsigned long test1;
+            int aref;
 
             gif1Tbl[0] = 0x9000400000008001UL | ( (unsigned long)prim << 47 );
             *(u_long128 *)&dl->gtag0 = *(u_long128 *)gif0Tbl;
@@ -3362,7 +3368,6 @@ void ccEff::Draw( unsigned short patNum )
     }
     ccSpadFree( s );
 }
-#endif
 
 /*
 ================
@@ -4694,20 +4699,11 @@ int _ccCheckBoundingBoxEx( float (*vec)[4], ccView *view, float (*localScreen)[4
 // twice in ccModel::Draw)
 inline void ccModel::SendUseMaterials( ccLayer *layer, _sceDmaTag *tag )
 {
-    ccMaterial *mat;
     int i;
 
     for ( i = 0; i < useMatNum; i++ )
     {
-        mat = useMatTbl[i];
-        if ( mat->tex.texChunk && mat->tex.texChunk->bltData )
-        {
-            mat->tex.texChunk->bltData->SendUnlocked( layer, mat->tex.texChunk->mipmap + 1, tag );
-        }
-        if ( mat->tex.clutChunk && mat->tex.clutChunk->bltData )
-        {
-            mat->tex.clutChunk->bltData->SendUnlocked( layer, tag );
-        }
+        useMatTbl[i]->tex.SendImages( layer, tag );
     }
 }
 
@@ -4716,7 +4712,6 @@ inline void ccModel::SendUseMaterials( ccLayer *layer, _sceDmaTag *tag )
 ccModel::Draw
 ================
 */
-#ifdef NON_MATCHING // 0013eab0 Draw__7ccModelFP16ccDrawModelParam OPEN: 6 of 471 words, register/schedule: l_mmat and nowMat swap s2 and s3 (no declaration order moves it); `lines`: the statement order before the loop is retail's
 void ccModel::Draw( ccDrawModelParam *param )
 {
     int bf;
@@ -4868,7 +4863,6 @@ void ccModel::Draw( ccDrawModelParam *param )
         param->layer->AddPacketFront( &nmdl->d0.nextTag, &nmdl->d1.nextTag );
     }
 }
-#endif
 
 /*
 ================

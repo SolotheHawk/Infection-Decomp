@@ -72,6 +72,9 @@ public:
     // invented name: adds a packet ahead of the layer's others. ccModel::DrawBoneType is one instruction longer
     // without it; ccScFade::SendPacket calls the packet controller itself, and is longer with it
     void AddPacketFront( _sceDmaTag *headTag, _sceDmaTag *tailTag ) { packetCtrl.AddPacketFront( headTag, tailTag ); }
+    // invented name: a block of the layer's packet memory. The debug info shows it at the callers that keep the block
+    // in a saved register and record it in v0 (ccEff::Draw, ccShadowModel::Draw): a local set from an inline's result
+    void *GetWork( int size ) { return packetCtrl.GetWork( size ); }
     static ccLayer *root;
 
     ccLayer *next;                               // 0x00

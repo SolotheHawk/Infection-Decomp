@@ -53,6 +53,10 @@ public:
     // calls it (retail keeps the new view's address apart from the one the
     // members are stored through, as after such a call)
     void Init();
+    // invented names: the nearest and the farthest w the view draws. ccEff::Draw loads each one ahead of the w it
+    // compares it with, as a call returning it does; a plain member read loads after
+    float GetClipMinW() { return bboxClipMin[3]; }
+    float GetClipMaxW() { return bboxClipMax[3]; }
     static ccView *root;
 
     ccView *next;                                // 0x00
