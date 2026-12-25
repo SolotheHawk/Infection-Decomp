@@ -301,7 +301,7 @@ What the debug info can't tell, and how it was resolved:
    from two loops show twice); a function retail lists with no locals had none, so a local the source adds is
    invented, even inside a `case` or loop block (`census` checks it). MW records **no** entry for an inlined
    helper's locals and parameters, a local never used, one assigned straight from an inline call's result, or a small
-   array it promotes to registers: so a value retail computes with no local to hold it usually lives in an inline
+   array or struct it promotes to registers (two members loaded on one retail line can be such a struct copied whole): so a value retail computes with no local to hold it usually lives in an inline
    helper, and a local retail does record was used. When that use left no trace in the bytes, declare it with a
    neutral initializer (`int cnt = 0;`, or the cast of the parameter it names) and a comment saying the debug info
    records it and nothing reads it; a specific guessed value (`n = maxX - 1`) is invention: MATCH-PENDING; the listing runs from
