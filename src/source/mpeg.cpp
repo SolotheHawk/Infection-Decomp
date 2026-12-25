@@ -549,7 +549,7 @@ void endDisplay()
 videoCallback
 ================
 */
-#ifdef NON_MATCHING // 0040b010 videoCallback__FP7sceMpegP16sceMpegCbDataStrPv OPEN: 7 of 75 words, register/schedule: retail keeps data (ps1) in s0 and the recorded local s0 in s3 (ours swapped); lines: same statements
+#ifdef NON_MATCHING // 0040b010 videoCallback__FP7sceMpegP16sceMpegCbDataStrPv OPEN: 7 of 75 words, register/schedule: retail keeps data (ps1) in s0 and the recorded local s0 in s3 (ours swapped); declaration orders, statement orders, min helpers and ternaries, an uncached-address helper and the permuter do not move it
 int videoCallback( sceMpeg *, sceMpegCbDataStr *str, void *data )
 {
     int s0;                                  // v0
