@@ -939,7 +939,8 @@ public:
         type = 1;
         targetNum = 0;
     }
-    virtual ~ccMorpher();
+    // inline here too: that leaves Modify to place the vtable, which retail has in libcc3d.cpp with both destructors
+    virtual inline ~ccMorpher();
     virtual void Modify( ccDrawModelParam *param );
     void SetTargetNum( int num );
     void SetTarget( ccModel *model, float rate, int num );
