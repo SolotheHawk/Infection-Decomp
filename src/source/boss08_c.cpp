@@ -2542,7 +2542,6 @@ inline void ccBoss08KillerEye::_SetShotMove( float *r, float v, int rnd )
 ccBoss08KillerEye::OnThinkGenerate
 ================
 */
-#ifdef NON_MATCHING // 004b7f40 OnThinkGenerate__17ccBoss08KillerEyeFv OPEN: 8 of 506 words, register/schedule: retail keeps the faded transparency t in f21 and the direction copy of ccCalcOffsetPos in f20, ours the reverse; uninit finds no set. permute: exact when the t of `t >= 1.0f` comes out of an inline helper (a float returned as it is), so look for one the clamp went through. `lines`: retail has the two transparency stores on one line and clearing r with r[2] = d on one, both already this shape in code
 void ccBoss08KillerEye::OnThinkGenerate()
 {
     float r[4];
@@ -2556,7 +2555,7 @@ void ccBoss08KillerEye::OnThinkGenerate()
         ccVu0ClearVector( moveVector );
         if ( count < 91 )
         {
-            t = transparency;
+            t = GetTransparency();
             t += 0.011111111f;
             if ( t >= 1.0f )
             {
@@ -2650,7 +2649,6 @@ void ccBoss08KillerEye::OnThinkGenerate()
         break;
     }
 }
-#endif
 
 /*
 ================
