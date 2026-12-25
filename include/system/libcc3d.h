@@ -1584,7 +1584,8 @@ void ccModelDmaTag_SetST( _sceDmaTag *dp, unsigned int vertexNum, unsigned short
 // a morph target's weight as four packed 12-bit fixed point halves (invented name). Retail has the sequence once, in
 // ccMorpher::Modify: `qmtc2; vftoi12.x; qmfc2; dsll; or; dsll; or`. Its line table gives each of the seven instructions
 // a source line of its own, like ccBlendVertices' below, and the debug info records no local for the value held in t0:
-// the original wrote them all in assembly, where the C form ors the halves the other way round
+// the original wrote them all in assembly. With ccVu0FtoI12 and the packing in C (eleven spellings, one an inline
+// function) the compiler schedules the store's address in among the shifts; retail keeps the seven together
 // RULE-EXCEPTION: R18, an original asm helper: VU0 moves, a VU0 conversion and the packing written with them
 // (AGENTS.md, R18 ruling)
 #define ccVu0PackWeight( d, f ) \
