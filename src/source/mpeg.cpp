@@ -450,7 +450,6 @@ void setImageTag( unsigned int *tags, void *image, int index, int image_w, int i
 vblankHandler
 ================
 */
-#ifdef NON_MATCHING // 0040ad40 vblankHandler__Fv OPEN: 101 of 141 words, control flow: retail tests voBuf->count with xor/sltiu (an == compare against a zero constant) and builds the tag at one join
 int vblankHandler()
 {
     sceDmaChan *dmaGif_loadimage;
@@ -465,18 +464,11 @@ int vblankHandler()
         handler_error = sceGsSyncPath( 1, 0 );
         if ( handler_error == 0 )
         {
-            if ( voBuf->count == 0 )
-            {
-                tag = 0;
-            }
-            else
-            {
-                tag = &voBuf->tag[( voBuf->write - voBuf->count + voBuf->size ) % voBuf->size];
-            }
+            tag = voBufGetTag( voBuf );
             if ( tag == 0 )
             {
                 ccExitHandler();
- return 0;
+                return 0;
             }
             if ( oddeven == 0 && tag->status == 2 )
             {
@@ -487,7 +479,7 @@ int vblankHandler()
             }
             else if ( oddeven == 1 && tag->status == 1 )
             {
-                ccSys->SwapDoubleBuffer( 0 );
+                ccSys->SwapDoubleBuffer( 1 );
                 sceGsSyncPath( 0, 0 );
                 sceDmaSend( dmaGif_loadimage, tag->v[1] );
                 tag->status = 0;
@@ -495,8 +487,7 @@ int vblankHandler()
             }
             else
             {
-                ccExitHandler();
- return 0;
+                goto exit;
             }
             if ( defMainTh )
             {
@@ -506,21 +497,19 @@ int vblankHandler()
             {
                 iSuspendThread( videoDecTh );
             }
-            ccExitHandler();
- return 1;
+            return 1;
         }
     }
+exit:
     ccExitHandler();
- return 0;
+    return 0;
 }
-#endif
 
 /*
 ================
 handler_endimage
 ================
 */
-#ifdef NON_MATCHING // 0040af60 handler_endimage__Fi OPEN: 12 of 16 words, schedule: retail reloads voBuf->count before the decrement; sync and ei are the pending R18 helper ccExitHandler
 int handler_endimage( int )
 {
     if ( isFrameEnd )
@@ -534,7 +523,6 @@ int handler_endimage( int )
     ccExitHandler();
     return 0;
 }
-#endif
 
 /*
 ================

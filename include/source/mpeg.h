@@ -69,7 +69,7 @@ struct VoBuf
     VoData *data;                                // 0x00
     VoTag *tag;                                  // 0x04
     int write;                                   // 0x08
-    int count;                                   // 0x0c
+    volatile int count;                          // 0x0c  // volatile: shared with the interrupt handlers; retail rereads it (vblankHandler, handler_endimage)
     int size;                                    // 0x10
 };
 
@@ -253,6 +253,22 @@ inline VoData *voBufBeginPut( VoBuf *f )
         return 0;
     }
     return f->data + f->write;
+}
+
+// INVENTED NAME: whether the output ring holds no picture
+inline int voBufIsEmpty( VoBuf *f )
+{
+    return f->count == 0;
+}
+
+// INVENTED NAME: the oldest picture's tag, or 0 when the ring is empty
+inline VoTag *voBufGetTag( VoBuf *f )
+{
+    if ( voBufIsEmpty( f ) )
+    {
+        return 0;
+    }
+    return &f->tag[( f->write - f->count + f->size ) % f->size];
 }
 
 // INVENTED NAME: publishes the slot voBufBeginPut returned; the display side drains it in handler_endimage.
