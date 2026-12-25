@@ -242,7 +242,7 @@ static void ccPuccigusoExit()
                 ccBreathThread( 1 );
             }
             scFadeDef->DeleteFade( fd );
-            ccMenu->forbid = 0;
+            ccMenu->SetForbid( 0 );
             ccPgBgmEnd( 0 );
         }
     }

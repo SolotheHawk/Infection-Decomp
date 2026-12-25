@@ -267,7 +267,6 @@ static void ccThBoss08Delete( void *bs )
 ccThBoss08
 ================
 */
-#ifdef NON_MATCHING // 004a6950 ccThBoss08__FP6ccTscb OPEN: 57 of 91 words, register/schedule: exact with `uninit` set 3 once both flag clears go through setters, ccMenu->SetForbid( 0 ) and a SetForbidChatExcept( 0 ) that menu.h lacks; direct stores swap the registers of tscb and bs
 void ccThBoss08( ccTscb *tscb )
 {
     ccBoss08 *bs;
@@ -282,13 +281,13 @@ void ccThBoss08( ccTscb *tscb )
         tscb->Breath( 1 );
         bs->Main();
     } while ( !bs->CheckExit() );
-    ccMenu->forbid = 0;
-    ccMenu->forbidChatExcept = 0;
+    ccMenu->SetForbid( 0 );
+    ccMenu->SetForbidChatExcept( 0 );
     scFadeDef->EntryFlash( 30, 0x80e0ffff, 0.0f, 0.0f, 512.0f, 384.0f );
     delete bs;
     ccThBoss08b_Main( tscb );
-    ccMenu->forbid = 0;
-    ccMenu->forbidChatExcept = 0;
+    ccMenu->SetForbid( 0 );
+    ccMenu->SetForbidChatExcept( 0 );
     worldman->SetLastStage();
     ccThBoss08c_Main( tscb );
     tscb->param[0] = 1;
@@ -297,7 +296,6 @@ void ccThBoss08( ccTscb *tscb )
         tscb->Breath( 1 );
     }
 }
-#endif
 
 /*
 ================
@@ -1576,7 +1574,7 @@ void ccBoss08Seed::Main()
                         ccMenu->Forbid();
                         if ( bReserveForbidChatExcept )
                         {
-                            ccMenu->forbidChatExcept = 1;
+                            ccMenu->SetForbidChatExcept( 1 );
                         }
                         bReserveForbidMenu = 0;
                         bReserveForbidChatExcept = 0;
@@ -1588,8 +1586,8 @@ void ccBoss08Seed::Main()
         {
             if ( _IsReserveForbidMenu( -1 ) && ccMenu->CheckMenuType() == -1 )
             {
-                ccMenu->forbid = 0;
-                ccMenu->forbidChatExcept = 0;
+                ccMenu->SetForbid( 0 );
+                ccMenu->SetForbidChatExcept( 0 );
                 bReserveForbidMenu = 0;
                 bReserveForbidChatExcept = 0;
             }

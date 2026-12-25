@@ -162,6 +162,7 @@ public:
     // invented names: the menu's lock, targeting lock, party panel and map (retail loads the menu before the
     // constants in ccEvent::MenuBan, MenuClr and the panel and map helpers)
     void SetForbid( int f ) { forbid = f; }
+    void SetForbidChatExcept( int f ) { forbidChatExcept = f; }
     void SetTargetForbid( int f ) { targetForbid = f; }
     void SetPanelStatus( int s ) { panelStatus = s; }
     void SetMapStatus( int s ) { mapStatus = s; }

@@ -257,7 +257,7 @@ void ccBoss08_b::Main()
                         ccMenu->Forbid();
                         if ( bReserveForbidChatExcept )
                         {
-                            ccMenu->forbidChatExcept = 1;
+                            ccMenu->SetForbidChatExcept( 1 );
                         }
                         bReserveForbidMenu = 0;
                         bReserveForbidChatExcept = 0;
@@ -271,8 +271,8 @@ void ccBoss08_b::Main()
             {
                 if ( ccMenu->CheckMenuType() == -1 )
                 {
-                    ccMenu->forbid = 0;
-                    ccMenu->forbidChatExcept = 0;
+                    ccMenu->SetForbid( 0 );
+                    ccMenu->SetForbidChatExcept( 0 );
                     bReserveForbidMenu = 0;
                     bReserveForbidChatExcept = 0;
                 }
