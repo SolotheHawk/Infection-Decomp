@@ -1612,7 +1612,8 @@ void ccMenuCtrl::Disp()
                 else
                 {
                     spd = 32.0f - spd;
-                    spd = spd / 3.0f + 8.0f;
+                    spd /= 3.0f;
+                    spd += 8.0f;
                 }
                 spd /= 16.0f;
                 float pos[4];
@@ -1657,7 +1658,8 @@ void ccMenuCtrl::Disp()
                     if ( plAttack && tpc && CheckMenuType() == -1 )
                     {
                         spd = 32.0f - spd;
-                        spd = spd / 3.5f + 8.0f;
+                        spd /= 3.5f;
+                        spd += 8.0f;
                         spd /= 16.0f;
                         targetCursol->SetSource( 182, 128, 1 );
                         ccSetSpriteSize( targetCursol, 72, 32 );
