@@ -64,21 +64,25 @@ void EigenVec2Mat( float (*smat)[4], float *ev, float *t )
     float mv0[4];
     float mv1[4];
     float mv2[4];
+    int i;
 
     sceVu0UnitMatrix( smat );
     sceVu0Normalize( mv0, ev );
     sceVu0Normalize( mv1, t );
     sceVu0OuterProduct( mv2, mv0, mv1 );
     sceVu0Normalize( mv2, mv2 );
-    smat[0][0] = mv0[0];
-    smat[1][0] = mv0[1];
-    smat[2][0] = mv0[2];
-    smat[0][1] = mv1[0];
-    smat[1][1] = mv1[1];
-    smat[2][1] = mv1[2];
-    smat[0][2] = mv2[0];
-    smat[1][2] = mv2[1];
-    smat[2][2] = mv2[2];
+    for ( i = 0; i < 3; i++ )
+    {
+        smat[i][0] = mv0[i];
+    }
+    for ( i = 0; i < 3; i++ )
+    {
+        smat[i][1] = mv1[i];
+    }
+    for ( i = 0; i < 3; i++ )
+    {
+        smat[i][2] = mv2[i];
+    }
 }
 
 /*
@@ -86,7 +90,6 @@ void EigenVec2Mat( float (*smat)[4], float *ev, float *t )
 m2a
 ================
 */
-#ifdef NON_MATCHING // 00105ec0 m2a__FPfPA4_f OPEN: 63 of 76 words, inline/call set: ours expands EigenVec2Mat, retail calls it; exact once that function counts one statement more (auto-inlining takes up to 15, and it has 15)
 void m2a( float *a, float (*m)[4] )
 {
     float r1[4][4];
@@ -109,7 +112,6 @@ void m2a( float *a, float (*m)[4] )
     sceVu0MulMatrix( xrot, eig, r1 );
     a[3] = atan2( xrot[1][2], xrot[1][1] );
 }
-#endif
 
 /*
 ================
