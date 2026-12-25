@@ -13154,8 +13154,9 @@ void ccMenuCtrl::ControllerMenuDisp()
     ml = &menuList[menu];
     SetSpriteColor( menuWindow, 7 );
     menuWindow->SetAlpha( alpha );
+    x = 39.0f;
     y = 56.0f;
-    menuWindow->SetPos( 39.0f, y );
+    menuWindow->SetPos( x, y );
     menuWindow->DispSquare( ml->x, ml->y, ccListTitle( ml ) );
     menuKanji->SetClm( 16, 0, 0, 1 );
     y += 16.0f;
@@ -13163,7 +13164,7 @@ void ccMenuCtrl::ControllerMenuDisp()
     {
         if ( ml->select == i )
         {
-            menuWindow->DispSelectCursol( 39.0f, y + i * 20, ml->x,
+            menuWindow->DispSelectCursol( x, y + i * 20, ml->x,
                                           ml->select, alpha, 3 );
         }
         if ( ml->index == i )
@@ -13178,12 +13179,14 @@ void ccMenuCtrl::ControllerMenuDisp()
         menuKanji->SetPos( 53.0f, y + i * 20 );
         menuKanji->MakePacket( i, 1 );
     }
+    x = 88.0f;
+    y = 168.0f;
     SetSpriteColor( menuMask, 7 );
     menuMask->SetAlpha( alpha );
     menuMask->SetSource( 0, 0, 1 );
     menuMask->SetSrcSize( 256, 128 );
     menuMask->SetDrawSize( 256.0f, 128.0f );
-    menuMask->SetPos( 88.0f, 168.0f );
+    menuMask->SetPos( x, y );
     menuMask->MakePacket( 0, 1 );
     x = 320.0f;
     y = 128.0f;
@@ -13386,52 +13389,68 @@ void ccMenuCtrl::ControllerMenuDisp()
     switch ( saveData->camType )
     {
     case 0:
+        x = 165.0f;
+        y = 60.0f;
         menuWindow->ctrl |= 0x20;
-        menuWindow->SetPos( 165.0f, 60.0f );
+        menuWindow->SetPos( x, y );
         menuWindow->MakePacket( 14, 1 );
         menuWindow->SetPos( 165.0f, 76.0f );
         menuWindow->MakePacket( 32, 1 );
         menuWindow->ctrl &= ~0x20;
-        menuWindow->SetPos( 355.0f, 60.0f );
+        x = 355.0f;
+        y = 60.0f;
+        menuWindow->SetPos( x, y );
         menuWindow->MakePacket( 14, 1 );
         menuWindow->SetPos( 355.0f, 76.0f );
         menuWindow->MakePacket( 32, 1 );
         break;
     case 1:
+        x = 165.0f;
+        y = 56.0f;
         menuWindow->ctrl |= 0x40;
         menuWindow->ctrl |= 0x20;
-        menuWindow->SetPos( 165.0f, 56.0f );
+        menuWindow->SetPos( x, y );
         menuWindow->MakePacket( 32, 1 );
         menuWindow->SetPos( 165.0f, 72.0f );
         menuWindow->MakePacket( 14, 1 );
         menuWindow->ctrl &= ~0x20;
-        menuWindow->SetPos( 355.0f, 56.0f );
+        x = 355.0f;
+        y = 56.0f;
+        menuWindow->SetPos( x, y );
         menuWindow->MakePacket( 32, 1 );
         menuWindow->SetPos( 355.0f, 72.0f );
         menuWindow->MakePacket( 14, 1 );
         menuWindow->ctrl &= ~0x40;
         break;
     case 2:
+        x = 345.0f;
+        y = 290.0f;
         menuWindow->ctrl |= 0x20;
-        menuWindow->SetPos( 345.0f, 290.0f );
+        menuWindow->SetPos( x, y );
         menuWindow->MakePacket( 14, 1 );
         menuWindow->SetPos( 345.0f, 306.0f );
         menuWindow->MakePacket( 32, 1 );
         menuWindow->ctrl &= ~0x20;
-        menuWindow->SetPos( 375.0f, 290.0f );
+        x = 375.0f;
+        y = 290.0f;
+        menuWindow->SetPos( x, y );
         menuWindow->MakePacket( 14, 1 );
         menuWindow->SetPos( 375.0f, 306.0f );
         menuWindow->MakePacket( 32, 1 );
         break;
     case 3:
+        x = 345.0f;
+        y = 286.0f;
         menuWindow->ctrl |= 0x40;
         menuWindow->ctrl |= 0x20;
-        menuWindow->SetPos( 345.0f, 286.0f );
+        menuWindow->SetPos( x, y );
         menuWindow->MakePacket( 32, 1 );
         menuWindow->SetPos( 345.0f, 302.0f );
         menuWindow->MakePacket( 14, 1 );
         menuWindow->ctrl &= ~0x20;
-        menuWindow->SetPos( 375.0f, 286.0f );
+        x = 375.0f;
+        y = 286.0f;
+        menuWindow->SetPos( x, y );
         menuWindow->MakePacket( 32, 1 );
         menuWindow->SetPos( 375.0f, 302.0f );
         menuWindow->MakePacket( 14, 1 );
