@@ -1905,7 +1905,6 @@ _ccBossSkillDamage
 */
 static int _ccBossSkillDamage( ccBoss *attacker, ccChar *target, ccSkillParam *skillParam );
 
-#ifdef NON_MATCHING // 0045f0e0 _ccBossSkillDamage__FP6ccBossP6ccCharP12ccSkillParam MATCH-PENDING: R17, local census: retail records one cmnd, rType (rType = skillParam->type, then & 0x8000) and two loop-scoped int i, this body has a cmnd per loop; with retail's census 21 words differ (cmnd and i take s1/s3 the other way round)
 static int _ccBossSkillDamage( ccBoss *attacker, ccChar *target, ccSkillParam *skillParam )
 {
     struct S
@@ -1915,21 +1914,22 @@ static int _ccBossSkillDamage( ccBoss *attacker, ccChar *target, ccSkillParam *s
         sceVu0FVECTOR pos1;
     };
     int result;
-    int i;
     short damage;
     float range;
     int halfDmgFlag;
+    int rType;
+    ccChar *cmnd;
     S *s;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     result = 0;
     if ( !ccCheckTarget( attacker ) || attacker->condition.dead != 0 )
     {
         ccSys->spadAdrs = (unsigned int)s;
         return 0;
     }
-    halfDmgFlag = skillParam->type & 0x8000;
+    rType = skillParam->type;
+    halfDmgFlag = rType & 0x8000;
     range = skillParam->targetRange;
     if ( range >= 0.0f )
     {
@@ -1942,10 +1942,9 @@ static int _ccBossSkillDamage( ccBoss *attacker, ccChar *target, ccSkillParam *s
     if ( range > 0.0f )
     {
         sceVu0CopyVector( s->pos0, target->posP );
-        for ( i = 0; i < 3; i++ )
+        for ( int i = 0; i < 3; i++ )
         {
-            ccChar *cmnd = ccPartyManager.memberChar[i];
-
+            cmnd = ccGetPartyChar( i );
             if ( ccCheckTarget( cmnd ) && cmnd->condition.dead == 0 )
             {
                 sceVu0CopyVector( s->pos1, cmnd->posP );
@@ -1968,10 +1967,9 @@ static int _ccBossSkillDamage( ccBoss *attacker, ccChar *target, ccSkillParam *s
     }
     else if ( range < 0.0f )
     {
-        for ( i = 0; i < 3; i++ )
+        for ( int i = 0; i < 3; i++ )
         {
-            ccChar *cmnd = ccPartyManager.memberChar[i];
-
+            cmnd = ccGetPartyChar( i );
             if ( ccCheckTarget( cmnd ) && cmnd->condition.dead == 0 )
             {
                 damage = attacker->CalcBattleDamage( cmnd, skillParam, 1.0f, -1 );
@@ -1989,7 +1987,6 @@ static int _ccBossSkillDamage( ccBoss *attacker, ccChar *target, ccSkillParam *s
     ccSys->spadAdrs = (unsigned int)s;
     return result;
 }
-#endif
 
 /*
 ================
@@ -1998,7 +1995,7 @@ _ccBossSkillDamage
 */
 static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skillParam );
 
-#ifdef NON_MATCHING // 0045f470 _ccBossSkillDamage__FP6ccBossPfP12ccSkillParam OPEN: 22 of 194 words, register/schedule: cmnd and the loop i take s1/s3 the other way round (as in the ccChar version), and retail tests rType & 0x2000 before loading range
+#ifdef NON_MATCHING // 0045f470 _ccBossSkillDamage__FP6ccBossPfP12ccSkillParam OPEN: 2 of 194 words, register/schedule: retail masks rType with 0x2000 before loading range, ours loads range first
 static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skillParam )
 {
     struct S
@@ -2015,8 +2012,7 @@ static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skil
     ccChar *cmnd;
     S *s;
 
-    s = (S *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    s = (S *)ccSpadAlloc( sizeof( S ) );
     result = 0;
     if ( !ccCheckTarget( attacker ) )
     {
@@ -2025,8 +2021,9 @@ static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skil
     }
     rType = skillParam->type;
     halfDmgFlag = rType & 0x8000;
+    rType &= 0x2000;
     range = skillParam->targetRange;
-    if ( rType & 0x2000 )
+    if ( rType )
     {
         sceVu0CopyVector( s->pos0, attacker->posP );
     }
@@ -2038,7 +2035,7 @@ static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skil
     {
         for ( int i = 0; i < 3; i++ )
         {
-            cmnd = ccPartyManager.memberChar[i];
+            cmnd = ccGetPartyChar( i );
             if ( ccCheckTarget( cmnd ) && cmnd->condition.dead == 0 )
             {
                 sceVu0CopyVector( s->pos1, cmnd->posP );
@@ -2063,7 +2060,7 @@ static int _ccBossSkillDamage( ccBoss *attacker, float *tPos, ccSkillParam *skil
     {
         for ( int i = 0; i < 3; i++ )
         {
-            cmnd = ccPartyManager.memberChar[i];
+            cmnd = ccGetPartyChar( i );
             if ( ccCheckTarget( cmnd ) && cmnd->condition.dead == 0 )
             {
                 damage = attacker->CalcBattleDamage( cmnd, skillParam, 1.0f, -1 );
