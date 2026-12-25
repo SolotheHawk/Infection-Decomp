@@ -3775,7 +3775,7 @@ static inline void ccAddObjMaterials( ccAnm *anm, ccObj *obj )
 ccAnm::SetAnm
 ================
 */
-#ifdef NON_MATCHING // 00150f50 SetAnm__5ccAnmFP10ccAnmChunkUi OPEN: 86 of 836 words, register: assignment only, no call or branch differs; retail also keeps a record of j in s0
+#ifdef NON_MATCHING // 00150f50 SetAnm__5ccAnmFP10ccAnmChunkUi OPEN: 86 of 836 words, register/schedule: assignment only (frame and calls agree); retail records j in s0; lines: the S rows are inline expansions and the unrolled last loop
 void ccAnm::SetAnm( ccAnmChunk *l_anmChunk, unsigned int )
 {
     static ccModel *modelTbl[64];
