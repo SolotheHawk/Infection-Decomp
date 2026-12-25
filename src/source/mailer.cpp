@@ -1417,39 +1417,32 @@ void MailList_control::SetA( ccKanji *kanji, int alpha )
     }
 }
 
-// invented name: the place of a window's bottom row of 8-pixel tiles (the y is worked out before the x is
-// stored, as an inline function's result is)
-static inline float ccBottomRowY( float height, int top )
-{
-    return height - 8.0f + top;
-}
-
 /*
 ================
 MailList_control::ResWindow
 ================
 */
-#ifdef NON_MATCHING // 0040c250 ResWindow__16MailList_controlFP4RECTi MATCH-PENDING: R17, census: float locals wid and hi, which the debug info does not record
 void MailList_control::ResWindow( RECT *SetSize, int Sety )
 {
     int na = 0; // the debug info records it; nothing reads it
-    float hi;
-    float wid;
+    // the drawn size (invented name): a local rectangle the compiler splits into registers, so the debug info
+    // records none
+    RECT rc;
     int X;
     int Y;
 
     resmask->SetSize( 8, 8 );
     if ( SetSize == 0 )
     {
-        hi = ressize.hi;
-        wid = ressize.wid;
+        rc.hi = ressize.hi;
+        rc.wid = ressize.wid;
     }
     else
     {
-        hi = SetSize->hi;
-        wid = SetSize->wid;
+        rc.hi = SetSize->hi;
+        rc.wid = SetSize->wid;
     }
-    for ( X = 0; X <= wid; X += 8 )
+    for ( X = 0; X <= rc.wid; X += 8 )
     {
         if ( X > 7 )
         {
@@ -1459,16 +1452,16 @@ void MailList_control::ResWindow( RECT *SetSize, int Sety )
         {
             resmask->SetUV( 0, 31 );
         }
-        if ( !( X < wid - 8.0f ) )
+        if ( !( X < rc.wid - 8.0f ) )
         {
             resmask->SetUV( 256, 31 );
         }
         resmask->SetPos( X, Sety );
         resmask->MakePacket( 0, 1 );
     }
-    for ( Y = 8; Y < hi - 8.0f; Y += 8 )
+    for ( Y = 8; Y < rc.hi - 8.0f; Y += 8 )
     {
-        for ( X = 0; X <= wid; X += 8 )
+        for ( X = 0; X <= rc.wid; X += 8 )
         {
             if ( X == 0 )
             {
@@ -1478,7 +1471,7 @@ void MailList_control::ResWindow( RECT *SetSize, int Sety )
             {
                 resmask->SetUV( 128, 39 );
             }
-            if ( !( X < wid - 8.0f ) )
+            if ( !( X < rc.wid - 8.0f ) )
             {
                 resmask->SetUV( 256, 39 );
             }
@@ -1486,7 +1479,7 @@ void MailList_control::ResWindow( RECT *SetSize, int Sety )
             resmask->MakePacket( 0, 1 );
         }
     }
-    for ( X = 0; X <= wid; X += 8 )
+    for ( X = 0; X <= rc.wid; X += 8 )
     {
         if ( X > 7 )
         {
@@ -1496,15 +1489,14 @@ void MailList_control::ResWindow( RECT *SetSize, int Sety )
         {
             resmask->SetUV( 0, 47 );
         }
-        if ( !( X < wid - 8.0f ) )
+        if ( !( X < rc.wid - 8.0f ) )
         {
             resmask->SetUV( 256, 47 );
         }
-        resmask->SetPos( X, ccBottomRowY( hi, Sety ) );
+        resmask->SetPos( X, rc.hi - 8.0f + Sety );
         resmask->MakePacket( 0, 1 );
     }
 }
-#endif
 
 /*
 ================
