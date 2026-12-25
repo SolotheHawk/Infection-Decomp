@@ -5,7 +5,6 @@
 #include "system/syslayer.h"
 #include "system/sysdl.h"
 #include "system/sysframe.h"
-#include "system/sysmemi.h"
 #include "sdk/eekernel.h"
 
 // GS pixel storage formats (the SDK's SCE_GS_PSM names)

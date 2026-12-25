@@ -86,6 +86,7 @@ void EigenVec2Mat( float (*smat)[4], float *ev, float *t )
 m2a
 ================
 */
+#ifdef NON_MATCHING // 00105ec0 m2a__FPfPA4_f OPEN: 63 of 76 words, inline/call set: ours expands EigenVec2Mat, retail calls it; exact once that function counts one statement more (auto-inlining takes up to 15, and it has 15)
 void m2a( float *a, float (*m)[4] )
 {
     float r1[4][4];
@@ -108,6 +109,7 @@ void m2a( float *a, float (*m)[4] )
     sceVu0MulMatrix( xrot, eig, r1 );
     a[3] = atan2( xrot[1][2], xrot[1][1] );
 }
+#endif
 
 /*
 ================

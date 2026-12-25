@@ -35,5 +35,5 @@ while IFS= read -r l; do
   printf '%s\n' "$l"
 done < "$F"
 # locals against retail's census: an invented one means the function is not a match yet
-tools/scripts/census "$o" | grep -v '^census: .* 0 differ' | sed 's/^/census: /; s/^census: census:/census:/'
+tools/scripts/census "$o" | awk -v f="${u##*/}" '$1 == f || /^census:/' | grep -v '^census: .* 0 differ' | sed 's/^/census: /; s/^census: census:/census:/'
 exit $st

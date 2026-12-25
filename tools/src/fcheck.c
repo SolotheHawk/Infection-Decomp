@@ -203,6 +203,38 @@ static void LoadTable( const char *path )
     fclose( f );
 }
 
+/* config/groups.tsv: files compiled inside another one, whose object holds their functions */
+static char g_grp[64][2][128];
+static int  g_ngrp;
+
+static void LoadGroups( const char *path )
+{
+    FILE *f = fopen( path, "r" );
+    char line[512];
+    if ( !f ) die( "cannot open", path );
+    while ( fgets( line, sizeof line, f ) )
+        if ( line[0] != '#' && sscanf( line, "%127s %127s", g_grp[g_ngrp][0], g_grp[g_ngrp][1] ) == 2 &&
+             ++g_ngrp == (int)( sizeof g_grp / sizeof *g_grp ) ) die( "too many rows", path );
+    fclose( f );
+}
+
+/* the file UNIT is compiled in */
+static const char *HostOf( const char *unit )
+{
+    int i;
+    for ( i = 0; i < g_ngrp; i++ ) if ( !strcmp( g_grp[i][0], unit ) ) return g_grp[i][1];
+    return unit;
+}
+
+/* the file of UNIT's group that retail's table gives function SYM to, or NULL */
+static const char *GroupUnit( const char *sym, const char *unit )
+{
+    int i;
+    for ( i = 0; i < g_nfn; i++ )
+        if ( !strcmp( g_fn[i].sym, sym ) && !strcmp( HostOf( g_fn[i].unit ), HostOf( unit ) ) ) return g_fn[i].unit;
+    return NULL;
+}
+
 static const char *g_onlyUnit, *g_onlyOvl, *g_onlySym;
 static int g_curOvl = -1; /* the overlay of the object being checked, to tell one inline copy per overlay apart */
 
@@ -542,6 +574,8 @@ static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
     int nl = 0;
 
     if ( g_onlySym && strcmp( name, g_onlySym ) ) return;
+    /* another file's function in the object of a group */
+    if ( !fn && objUnit && GroupUnit( name, objUnit ) ) return;
     if ( !fn ) { if ( !g_quiet ) printf( "%s%sSKIP  %s (not in function table%s)\n", g_tag, g_tag[0] ? "\t" : "", name, objUnit ? " for this unit" : "" ); g_nskip++; return; }
     ret = RetailAt( fn->ovl, fn->addr, fn->size );
     if ( !ret ) die( "function outside retail image", name );
@@ -882,7 +916,11 @@ static void CheckObj( const char *path, const char *unit )
     {
         const uint8_t *s = Sym( &ob, i );
         if ( !g_data && ( s[12] & 0xf ) == 2 && rd16( s + 14 ) && rd16( s + 14 ) < 0xff00 ) /* defined STT_FUNC */
-            CheckFunc( &ob, i, unit );
+        {
+            const char *u = g_autoUnit && unit ? GroupUnit( SymName( &ob, i ), unit ) : NULL;
+            if ( g_autoUnit && unit ) snprintf( g_tag, sizeof g_tag, "%s", u ? u : unit );
+            CheckFunc( &ob, i, u ? u : unit );
+        }
         else if ( g_data && ( s[12] & 0xf ) == 1 && rd16( s + 14 ) && rd16( s + 14 ) < 0xff00 && rd32( s + 8 ) &&
                   !IsAnonName( SymName( &ob, i ) ) ) /* a named, defined STT_OBJECT */
         {
@@ -925,6 +963,8 @@ int main( int argc, char **argv )
     LoadRetail( path );
     snprintf( path, sizeof path, "%s/config/functions.tsv", root );
     LoadTable( path );
+    snprintf( path, sizeof path, "%s/config/groups.tsv", root );
+    LoadGroups( path );
     if ( g_patchDir[0] )
         for ( o = 0; o < NUM_OVL; o++ )
         {

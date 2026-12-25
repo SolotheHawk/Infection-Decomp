@@ -1868,3 +1868,5 @@ ccDamUprStr *ccEntryFlyFontNew( int col, int num, float *, ccChar *ch, float sx,
 
 // __sinit_gamectrl.cpp: the compiler's static initializer for this unit's globals
 
+// part of this unit, as in retail (the line tables of its debug info)
+#include "uprollstr.cpp"

@@ -4,14 +4,6 @@
 #include "system/system.h"
 #include "sdk/libvu0.h"
 
-// scratchpad work of SetLightColor
-struct S
-{   // size 0x30
-    sceVu0FVECTOR c1;                            // 0x00
-    sceVu0FVECTOR c2;                            // 0x10
-    sceVu0FVECTOR c3;                            // 0x20
-};
-
 /*
 ================
 ccDrawEnv::ccDrawEnv
@@ -84,6 +76,12 @@ ccDrawEnv::SetLightColor
 */
 void ccDrawEnv::SetLightColor( float *c1, float *c2, float *c3, float *ambient )
 {
+    struct S
+    {   // size 0x30
+        sceVu0FVECTOR c1;                            // 0x00
+        sceVu0FVECTOR c2;                            // 0x10
+        sceVu0FVECTOR c3;                            // 0x20
+    };
     S *s;
 
     s = (S *)ccSys->spadAdrs;

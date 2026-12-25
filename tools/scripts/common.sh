@@ -3,8 +3,14 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 OD=$ROOT/tools/binutils/mips-ps2-decompals-objdump
 FT=$ROOT/config/functions.tsv
 cd "$ROOT"
-# unit path (source/area01.cpp, source/sndSYS.CPP, source/mwUtils_PS2.c) -> object path
-obj_of() { local u=${1%.cpp}; u=${u%.CPP}; echo "build/obj/${u%.c}.o"; }
+# the file a unit is compiled in: itself, or the one that includes it (config/groups.tsv)
+host_of() { awk -F'\t' -v u="$1" '$1 == u { h = $2 } END { print h ? h : u }' "$ROOT/config/groups.tsv"; }
+# every file of a unit's group, the including one first; the unit alone if it has no group
+group_of() { awk -F'\t' -v h="$(host_of "$1")" 'BEGIN { print h } $2 == h && !/^#/ { print $1 }' "$ROOT/config/groups.tsv"; }
+# unit path (source/area01.cpp, source/sndSYS.CPP, source/mwUtils_PS2.c) -> path of the object that holds it
+obj_of() { local u; u=$(host_of "$1"); echo "build/obj/${u%.*}.o"; }
+# a unit's flags (config/flags.tsv; the including file's for a file compiled inside another)
+flags_of() { awk -F'\t' -v u="$(host_of "$1")" '$1 == u { print $2; exit }' "$ROOT/config/flags.tsv"; }
 # readelf's symbol table of an ELF or object, one field per column: a processor-specific binding prints as three
 # words ("<processor specific>: 13", weak inlines), which would shift every column after it
 sym_table() { "$ROOT/tools/binutils/mips-ps2-decompals-readelf" -s -W "$1" | sed 's/<[^>]*>: *[0-9]*/PROC/'; }

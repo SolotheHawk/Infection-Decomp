@@ -4,7 +4,6 @@
 #include "system/syslayer.h"
 #include "system/sysview.h"
 #include "system/sysdrawenv.h"
-#include "system/sysmemi.h"
 #include "system/syspcm.h"
 #include "system/font.h"
 #include "sdk/libvu0.h"
@@ -16,6 +15,20 @@
 #include "sdk/sifrpc.h"
 #include "sdk/libsd.h"
 #include "sdk/sce.h"
+
+// the engine's other files are part of this unit, in this order (the line tables of retail's debug info)
+#include "sysmem.cpp"
+#include "sysdebug.cpp"
+#include "syshelper.cpp"
+#include "syspad.cpp"
+#include "sysframe.cpp"
+#include "sysdl.cpp"
+#include "sysblt.cpp"
+#include "sysview.cpp"
+#include "sysdrawenv.cpp"
+#include "sysaxis.cpp"
+#include "syslayer.cpp"
+#include "syspcm.cpp"
 
 float ccDefAmbientColor[4] = { 0.35f, 0.35f, 0.35f, 0.0f };
 float ccDefLightColor[4] = { 0.65f, 0.65f, 0.65f, 0.0f };
@@ -33,12 +46,9 @@ ccDrawEnv *cc3d;
 ccSystem *ccSys;
 unsigned char dma1trans;
 unsigned int tick;
-static unsigned char padDeviceFlag;
 static short interMode;
-#ifdef NON_MATCHING // 00375100 __sinit_system.cpp OPEN: 58 of 59 words, inline/call set: matches when sysdl.cpp is compiled inside this unit, as in retail: the ccDrawPacketCtrl constructor is then expanded (AGENTS.md, compile units)
 ccLayer sysLayer;
 ccPcmSound sysPcmSound;
-#endif
 
 static void ccRefrashDL();
 
@@ -193,7 +203,7 @@ static void VSyncCallBack()
 InitCCSys
 ================
 */
-#ifdef NON_MATCHING // 00109a10 InitCCSys__Fv OPEN: 758 of 758 words, inline/call set: retail expands constructors and members of the files compiled inside this unit (ccLayer, ccDrawPacketCtrl, ccView, ccDrawEnv, the system menu; AGENTS.md, compile units)
+#ifdef NON_MATCHING // 00109a10 InitCCSys__Fv OPEN: 757 of 758 words, inline/call set: retail expands constructors and members of the files compiled inside this unit (ccLayer, ccDrawPacketCtrl, ccView, ccDrawEnv, the system menu; AGENTS.md, compile units)
 void InitCCSys()
 {
     sceDmaChan *dma0;
@@ -326,14 +336,12 @@ void ccSystem::Ctrl()
 ccRefrashDL
 ================
 */
-#ifdef NON_MATCHING // 0010a890 ccRefrashDL__Fv OPEN: 25 of 25 words, inline/call set: matches when the twelve engine files retail compiled inside system.cpp are included in it: ccLayer::Refresh is then expanded (AGENTS.md, compile units)
 static void ccRefrashDL()
 {
     ccSys->RefrashDMA();
     ccLayerRefreshAll();
     ccDrawPacket::UnifyFreeWorkAll();
 }
-#endif
 
 /*
 ================

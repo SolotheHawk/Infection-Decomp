@@ -4590,3 +4590,5 @@ void ccModel::DrawBoneType( ccDrawModelParam *param )
 
 // __sinit_libcc3d.cpp: the compiler's static initializer for this unit's globals
 
+// part of this unit, as in retail (the line tables of its debug info)
+#include "shadow.cpp"

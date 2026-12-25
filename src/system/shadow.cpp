@@ -55,29 +55,6 @@
     ( (unsigned long)( r ) | ( (unsigned long)( g ) << 8 ) | ( (unsigned long)( b ) << 16 ) \
         | ( (unsigned long)( a ) << 24 ) | ( (unsigned long)( q ) << 32 ) )
 
-// invented name: the DMA tag setter (libcc3d.cpp's helper)
-static inline void ccSetDmaTag( _sceDmaTag *tag, int id, int qwc )
-{
-    *(u_long128 *)tag = 0;
-    tag->id = id;
-    tag->qwc = qwc;
-}
-
-// invented name: links a tag list in behind tag (syslayer.cpp's helper)
-static inline void ccLinkPacketAfter( _sceDmaTag *tag, _sceDmaTag *headTag, _sceDmaTag *tailTag )
-{
-    if ( ( 1 << ( tag->id >> 4 ) ) & 0x39 )
-    {
-        tag += tag->qwc + 1;
-    }
-    if ( ( 1 << ( tailTag->id >> 4 ) ) & 0x39 )
-    {
-        tailTag += tailTag->qwc + 1;
-    }
-    tailTag->next = tag->next;
-    tag->next = headTag;
-}
-
 ccShadowPacket *ccShadowPacket::root;
 
 static void TransFrameBuffer( ccLayer *layer, short tbp0, short tpsm, unsigned char tw, unsigned char th,
@@ -1225,7 +1202,7 @@ void ccShadowPacket::AddPacket( int alpha, void *tag1, void *tag2 )
     plist = GetPacketList( alpha );
     if ( plist->tage )
     {
-        ccLinkPacketAfter( plist->tage, (_sceDmaTag *)tag1, (_sceDmaTag *)tag2 );
+        ccLinkPacketAfter( (_sceDmaTag *)tag1, (_sceDmaTag *)tag2, plist->tage );
         plist->tage = (_sceDmaTag *)tag2;
     }
     else

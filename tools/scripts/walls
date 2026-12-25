@@ -47,7 +47,7 @@ rows() {
     printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$u" "$sym" "${w:-$([ "${cls#unwritten}" = "$cls" ] && echo "not compiled" || echo -)}" "${cls:--}" "$key" "$why"
   done
 }
-export -f rows obj_of sym_table parked_of; export JOBDIR CACHE STAMP ROOT
+export -f rows obj_of host_of sym_table parked_of; export JOBDIR CACHE STAMP ROOT
 i=0; for u in "${units[@]}"; do printf '%06d %s\n' $((i++)) "$u"; done |
   xargs -P "$half" -L1 bash -c 'rows "$2" > "$JOBDIR/u$1"' _
 cat "$JOBDIR"/u[0-9]* > "$JOBDIR/jobs"

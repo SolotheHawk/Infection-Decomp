@@ -2,7 +2,6 @@
 
 #include "system/sysdl.h"
 #include "system/system.h"
-#include "system/sysmemi.h"
 
 /*
 ================

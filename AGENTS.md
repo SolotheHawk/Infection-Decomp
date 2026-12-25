@@ -138,9 +138,17 @@ every tracked function.
   - `system/libcc3d.cpp` includes `shadow.cpp` after its own functions; `system/libccs.cpp` includes `anmctrl.cpp`
     before `MakeAnimeIndex`; `source/gamectrl.cpp` includes `uprollstr.cpp` after its own functions.
 
-  Inside a group the compiler can expand any function defined earlier in it, and statics are shared (`_ccMalloc`,
-  `padDeviceFlag`). The build still compiles each file by itself, so in these files a call retail expands may only
-  need the group: don't write a stand-in helper or an inline copy for it (`sysmemi.h` is one).
+  The build does the same: the including file has the `#include "x.cpp"` lines, and `config/groups.tsv` lists each
+  included file with the file that includes it. An included file has no object and no `config/flags.tsv` row of its own;
+  every tool still takes its path (`match system/sysblt.cpp` builds `system.o` and lists that file's functions). Inside
+  a group the compiler can expand any function defined earlier in it, and types, statics and `static inline` helpers are
+  shared: one definition for the group. A lane that owns one file of a group owns the whole group.
+- **What `-inline auto` expands** (read from the compiler, `0x4660c0`): a function defined earlier in the unit, with at
+  most **15 statements** (an implicit return may count; labels and empty statements don't) and at most 1 KB of locals. So
+  when retail calls a small earlier function and ours expands it, the original spelling had more statements: two
+  assignments where ours has one with a comma (`ccHeapFree::SearchFree`), and the reverse when retail expands and ours
+  calls. A function defined after its caller is never expanded: check the order of the definitions against retail's
+  addresses first (`ccView::SetFrame`). Never use `#pragma auto_inline` or `dont_inline` to settle it: `MATCH-PENDING`.
 - **SCE SDK libraries** (ee-gcc 2.9x): prebuilt library code, linked from the original bytes, not decompiled,
   not counted. Metrowerks' own library (kind `msl`: `std::vector` and friends, and the double and 64-bit runtime helpers): the
   same.

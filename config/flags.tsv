@@ -3,6 +3,7 @@
 # Evidence: "probe" = a function compiled and matched with these flags; "delay N/M" = of M leaf returns whose
 # last instruction could fill the jr delay slot, N did (-O4,p fills them, -O2 leaves a nop). "default" = no
 # evidence yet: confirm on the first match and update this row. -O2 and -O1 have matched the same probes so far.
+# A file compiled inside another one (config/groups.tsv) has no row: the including file's flags are its flags.
 source/BreakMirror.cpp	-O2,p	delay 0/8
 source/DataControl.cpp	-O2,p	14 of 29 functions exact under -O2,p, 13 under -O2 (first bodies)
 source/MediaTbl.cpp	-O2	default (__sinit_MediaTbl.cpp matches, but tells no flags apart)
@@ -163,7 +164,6 @@ source/town02.cpp	-O2,p	probe: DrawFloor (loop-exit nop needs ,p)
 source/town03.cpp	-O2,p	probe: DrawBG and Draw match; the other towns need ,p for a loop-exit nop
 source/town04.cpp	-O2,p	probe: DrawFloor (loop-exit nop needs ,p)
 source/town05.cpp	-O2,p	probe: DrawFloor (loop-exit nop needs ,p)
-source/uprollstr.cpp	-O2,p	probe (ccUprollStr::Ctrl, AddStr, ccDamUprStr::ResetAll, DrawAll, AddStr match; without ,p 5 of 7 differ by the loop-exit nops; -inline auto not needed)
 source/uprollstr.h	-O2	default
 source/useitem.cpp	-O2,p	probe: ccEpitaphMsg (loop-exit nops need ,p)
 source/walltbl.cpp	-O2	default (__sinit_walltbl.cpp matches, but tells no flags apart)
@@ -172,7 +172,6 @@ source/wavetbl.cpp	-O2	default (__sinit_wavetbl.cpp matches, but tells no flags 
 source/webnews.cpp	-O2,p -inline level=3	-O2,p: the loop-exit nop of AddHtmlList; delay 0/21; level=3: retail expands the inline std::vector destructor chain (three dtors) into Web_control::~Web_control
 source/world.cpp	-O2,p	ShowMap, SetSmoke2d and the small ones match; -O4,p matches none
 source/world_man.cpp	-O2,p -inline auto	probe (Init: fieldrand out of line and inlined three times, which only -inline auto does; ccGetEventAreaInfo: -O2,p's nop at the loop-condition label)
-system/anmctrl.cpp	-O4,p	all 16 matched functions need -O4,p (delay slots filled as retail, loop test 'sltu at'): -O2/-O2,p leave delay slots as nop and differ in 15 of 17 GetSize words, -O3,p matches too; one flag set for the whole unit
 system/cdvd.cpp	-O2,p	probe (ccLoadModule, Read2: the loop-exit nops need ,p)
 system/fade.cpp	-O2,p	probe (ccScFade::Init, EntryFade: the loop-exit nops need ,p)
 system/font.cpp	-O2,p	loop-exit nops; no -inline auto: MakeNum and MakeSignedNum call the static formatters out of line
@@ -183,20 +182,7 @@ system/libhit.cpp	-O2,p -inline auto,level=3	15 functions match with ,p and -inl
 system/main.cpp	-O2	main byte-exact at -O2 with the pending shared declarations
 system/oakdebug.cpp	-O2	default: both functions are an empty jr ra, which every level emits; unconfirmed
 system/ringbuff.cpp	-O2,p	ResetBuffer: the loop-exit nop needs -O2,p
-system/shadow.cpp	-O4,p	delay 16/17; 15 functions match, and no -inline setting changes a matched one (-O2,p matches none)
 system/sprite.cpp	-O2,p -inline auto	-inline auto: ~ccMask expands ~ccSprite and MakePacketS expands CopyTex and MakePacket after their out-of-line copies
-system/sysaxis.cpp	-O4,p	delay 4/4; EigenVec2Mat, m2a, a2m byte-exact at -O4,p (probe SDK declarations)
-system/sysblt.cpp	-O4,p	delay 9/9
-system/sysdebug.cpp	-O4,p	delay 6/6
-system/sysdl.cpp	-O4,p	ccDrawPacketCtrl ctor matches only at -O3 and up (its stores scheduled into the jr slot); GetFreeWork closest at -O4,p
-system/sysdrawenv.cpp	-O4,p	delay 13/13
-system/sysframe.cpp	-O4,p	probe (all 6 match; -O2 matches none, -O3/-O4 lose the constructor)
-system/syshelper.cpp	-O4,p -inline auto	probe (ccCmpChunkName, ccGetExternalIndex: out of line and also inlined into ccCmpChunkPathName, ccMatchIndex, which only -inline auto does; 13 functions match)
-system/syslayer.cpp	-O4,p	probe: ccLayer::Del
-system/sysmem.cpp	-O4,p	probe (ccMalloc, ccFree, operator new; -O2 schedules none of them)
-system/syspad.cpp	-O4,p	all 6 match at -O4,p (delay 5/6)
-system/syspcm.cpp	-O4,p	delay 8/9; all ten functions match at -O4,p
 system/system.cpp	-O4,p -inline auto	delay 12/13; SetScreenModeMain expands SwapDoubleBuffer, which also has an out-of-line copy
-system/sysview.cpp	-O4,p	delay 8/8
 system/thread.cpp	-O2,p	probe (ccSleepThread, ccWakeAllThread: the loop-exit nops need ,p; -inline auto not needed)
 system/ungzip.cpp	-O2,p -inline auto	7 functions match only with ,p (-O2 matches 4); -inline auto: flush_window expands updcrc, inflate_fixed and inflate_dynamic expand huft_free, each after its out-of-line copy

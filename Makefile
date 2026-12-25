@@ -15,7 +15,8 @@ MWCC_EXE := build/mwcc/mwccps2.exe
 # the same compiler with a0 and a1 already recorded as its runtime helpers' argument registers, for the units
 # config/helper-regs.tsv lists (tools/src/mwpatch.c, -m)
 HELPER_EXE   := build/mwcc/mwccps2-a0a1.exe
-HELPER_UNITS := $(shell awk -F'\t' 'NF > 1 && $$1 ~ /\// { print $$1 }' config/helper-regs.tsv | sort -u)
+# (a file compiled inside another one counts for the file that includes it)
+HELPER_UNITS := $(shell awk -F'\t' 'FNR == NR { h[$$1] = $$2; next } NF > 1 && $$1 ~ /\// { print ($$1 in h) ? h[$$1] : $$1 }' config/groups.tsv config/helper-regs.tsv | sort -u)
 mwcc_for = $(WIBO) $(if $(filter $(1),$(HELPER_UNITS)),$(HELPER_EXE),$(MWCC_EXE))
 CC_DEPS  := $(MWCC_EXE) $(HELPER_EXE) config/helper-regs.tsv
 UNINIT   := $(shell find config/uninit -name '*.tsv' 2>/dev/null | sort)
@@ -31,7 +32,12 @@ export MWCIncludes := include
 HOSTCC   := gcc
 HOSTFLAGS:= -O2 -Wall -Wextra -Wno-format-truncation
 
-SRCS     := $(shell find src -name '*.cpp' 2>/dev/null)
+# files compiled inside another one (config/groups.tsv) have no object: one left by an earlier build is removed, as the
+# checks read every object under build/obj
+MEMBERS  := $(shell awk -F'\t' 'NF == 2 && $$1 ~ /\// { print $$1 }' config/groups.tsv)
+STALE    := $(wildcard $(foreach m,$(basename $(MEMBERS)),build/obj/$(m).o build/parked/$(m).o))
+$(if $(STALE),$(shell rm -f $(STALE)))
+SRCS     := $(filter-out $(addprefix src/,$(MEMBERS)),$(shell find src -name '*.cpp' 2>/dev/null))
 # a unit the original tree names with an upper-case extension (source/sndSYS.CPP) keeps it
 USRCS    := $(shell find src -name '*.CPP' 2>/dev/null)
 CSRCS    := $(shell find src -name '*.c' 2>/dev/null)
@@ -56,6 +62,13 @@ build/obj/%.o: src/%.cpp config/flags.tsv $(CC_DEPS) $(EXTRA_STAMP) $(shell find
 	@rm -f $@
 	$(call mwcc_for,$*.cpp) $(CFLAGS) $(call unitflags,$*.cpp) $(EXTRA) $< -o $@
 
+# a file that includes others is rebuilt when they change
+define group_dep
+build/obj/$(basename $(2)).o: src/$(1)
+build/parked/$(basename $(2)).o: build/parked/src/$(1)
+endef
+$(foreach m,$(MEMBERS),$(eval $(call group_dep,$(m),$(shell awk -F'\t' -v m=$(m) '$$1 == m { print $$2 }' config/groups.tsv))))
+
 # mwUtils_PS2.c, the one C unit: its symbols are unmangled
 build/obj/%.o: src/%.c config/flags.tsv $(CC_DEPS) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
 	@mkdir -p $(dir $@)
@@ -66,7 +79,7 @@ build/obj/%.o: src/%.c config/flags.tsv $(CC_DEPS) $(EXTRA_STAMP) $(shell find i
 build/parked/src/%: src/% tools/scripts/written
 	@mkdir -p $(dir $@)
 	@tools/scripts/written $< > $@
-.PRECIOUS: build/parked/src/%
+.PRECIOUS: build/parked/src/% $(addprefix build/parked/src/,$(MEMBERS))
 
 # the same units with their parked (NON_MATCHING) bodies compiled in, kept apart from build/obj so a check of
 # unfinished work never leaves a stale default object behind (`match -n`)

@@ -76,7 +76,10 @@ ccHeapFree *ccHeapFree::SearchFree( unsigned int l_size )
 
     if ( l_size < 4096 )
     {
-        for ( lnow = &freeTbl[l_size >> 4], lend = &freeTbl[256]; lnow < lend; lnow++ )
+        // two statements, not one with a comma: with 15 or fewer the compiler expands this function into _ccMalloc
+        lnow = &freeTbl[l_size >> 4];
+        lend = &freeTbl[256];
+        for ( ; lnow < lend; lnow++ )
         {
             if ( lnow != lnow->next )
             {

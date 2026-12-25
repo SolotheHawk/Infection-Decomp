@@ -73,6 +73,48 @@ void ccView::GetScreenClip( int *pos )
 
 /*
 ================
+ccView::ApplyLayerScreenMatrix
+================
+*/
+void ccView::ApplyLayerScreenMatrix( int *ivec, float *fvec )
+{
+    ccVu0ApplyMatrixFtoI0( ivec, layer_screen, fvec );
+}
+
+/*
+================
+ccView::SetFrame
+================
+*/
+void ccView::SetFrame( float x, float y, float w, float h, float cx, float cy, float ax, float ay )
+{
+    this->cx = cx;
+    this->cy = cy;
+    this->x = x;
+    this->y = y;
+    this->w = w;
+    this->h = h;
+    x *= (float)ccSys->screenW / 512.0f;
+    w *= (float)ccSys->screenW / 512.0f;
+    cx *= (float)ccSys->screenW / 512.0f;
+    y *= (float)ccSys->screenH / 384.0f;
+    h *= (float)ccSys->screenH / 384.0f;
+    cy *= (float)ccSys->screenH / 384.0f;
+    *(unsigned long *)&scissor = ccGsScissor( (unsigned long)( 0.5f + x ), (unsigned long)( 0.5f + x + w ) - 1,
+        (unsigned long)( 0.5f + y ), (unsigned long)( 0.5f + y + h ) - 1 );
+    x += 2048.0f - (float)( ccSys->screenW / 2 );
+    y += 2048.0f - (float)( ccSys->screenH / 2 );
+    scx = x + cx;
+    scy = y + cy;
+    bboxClipMin[0] = (float)(unsigned int)( 0.5f + x );
+    bboxClipMin[1] = (float)(unsigned int)( 0.5f + y );
+    bboxClipMax[0] = (float)(unsigned int)( 0.5f + ( x + w ) );
+    bboxClipMax[1] = (float)(unsigned int)( 0.5f + ( y + h ) );
+    SetAspect( ax, ay );
+}
+
+/*
+================
 ccView::SetAspect
 ================
 */
@@ -129,38 +171,6 @@ void ccView::SetLayerCenter( float _fcx, float _fcy )
 
 /*
 ================
-ccView::SetFrame
-================
-*/
-void ccView::SetFrame( float x, float y, float w, float h, float cx, float cy, float ax, float ay )
-{
-    this->cx = cx;
-    this->cy = cy;
-    this->x = x;
-    this->y = y;
-    this->w = w;
-    this->h = h;
-    x *= (float)ccSys->screenW / 512.0f;
-    w *= (float)ccSys->screenW / 512.0f;
-    cx *= (float)ccSys->screenW / 512.0f;
-    y *= (float)ccSys->screenH / 384.0f;
-    h *= (float)ccSys->screenH / 384.0f;
-    cy *= (float)ccSys->screenH / 384.0f;
-    *(unsigned long *)&scissor = ccGsScissor( (unsigned long)( 0.5f + x ), (unsigned long)( 0.5f + x + w ) - 1,
-        (unsigned long)( 0.5f + y ), (unsigned long)( 0.5f + y + h ) - 1 );
-    x += 2048.0f - (float)( ccSys->screenW / 2 );
-    y += 2048.0f - (float)( ccSys->screenH / 2 );
-    scx = x + cx;
-    scy = y + cy;
-    bboxClipMin[0] = (float)(unsigned int)( 0.5f + x );
-    bboxClipMin[1] = (float)(unsigned int)( 0.5f + y );
-    bboxClipMax[0] = (float)(unsigned int)( 0.5f + ( x + w ) );
-    bboxClipMax[1] = (float)(unsigned int)( 0.5f + ( y + h ) );
-    SetAspect( ax, ay );
-}
-
-/*
-================
 ccView::SetView
 ================
 */
@@ -207,12 +217,3 @@ void ccView::SetView( ccCam const &cam, float (*mat)[4] )
     ccSys->spadAdrs = (unsigned int)s;
 }
 
-/*
-================
-ccView::ApplyLayerScreenMatrix
-================
-*/
-void ccView::ApplyLayerScreenMatrix( int *ivec, float *fvec )
-{
-    ccVu0ApplyMatrixFtoI0( ivec, layer_screen, fvec );
-}

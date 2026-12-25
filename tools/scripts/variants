@@ -26,7 +26,7 @@ while :; do case $1 in -d) decls=1; shift ;; -w) write=${2:?-w NAME}; shift 2 ;;
 u=${1:?usage: variants [-w NAME] [-d] UNIT SYMBOL [SPEC]}; s=${2:?usage: variants [-w NAME] [-d] UNIT SYMBOL [SPEC]}
 [ -f "src/$u" ] || { echo "no src/$u"; exit 2; }
 grep -qE "^#ifdef NON_MATCHING // [0-9a-f]+ $s( |:|$)" "src/$u" && dir=parked || dir=obj
-o=build/$dir/${u%.*}.o
+host=$(host_of "$u"); o=build/$dir/${host%.*}.o
 make -s tools "$o" || exit 2
 if [ $dir = obj ]; then
   tools/build/fcheck -u "$u" -s "$s" "$o" | grep -q "^[A-Z]* *$s\b" || { echo "variants: $u has no function $s"; exit 2; }
@@ -73,19 +73,25 @@ if [ -n "$write" ]; then
   names=$write; cp "$W/$write.cpp" "$W/+write"
 fi
 cmd=$(make -n -W "src/$u" "$o" | grep -m1 '^tools/bin/wibo '); cmd=${cmd% -o *}
-src=src/$u; [ $dir = obj ] || src=build/parked/$src
+src=src/$host; [ $dir = obj ] || src=build/parked/$src
+group=$(group_of "$u"); [ "$group" = "$u" ] && group=
 tools/build/fcheck -u "$u" "$o" | awk '$1 == "MATCH" && $2 !~ /^__sinit_/ { print $2 }' | sort > "$W/+match"
-export W u s cmd OD src dir; export -f code_hash
+export W u s cmd OD src dir host group; export -f code_hash
 one() { # NAME: "words name note", and the code's hash
   local n=$1 k w x
   [ $dir = obj ] || { tools/scripts/written "$W/$n.cpp" > "$W/$n.w" && mv "$W/$n.w" "$W/$n.cpp"; }
-  k=${cmd/ $src/ $W/$n.cpp}; [ -d "$W/$n/include" ] && k=${k/ -Iinclude/ -I$W/$n/include -Iinclude}
+  if [ -z "$group" ]; then k=${cmd/ $src/ $W/$n.cpp}
+  else   # a file compiled inside another: the group's files side by side, this one replaced
+    mkdir -p "$W/$n.g"; for x in $group; do cp "${src%"$host"}$x" "$W/$n.g/"; done
+    cp "$W/$n.cpp" "$W/$n.g/${u##*/}"; k=${cmd/ $src/ $W/$n.g/${host##*/}}
+  fi
+  [ -d "$W/$n/include" ] && k=${k/ -Iinclude/ -I$W/$n/include -Iinclude}
   MWCIncludes=include eval "$k -o $W/$n.o" < /dev/null > "$W/$n.log" 2>&1 ||
     { printf '99999\t%s\tdoes not compile: %s\n' "$n" "$(grep -A3 -i 'error' "$W/$n.log" | tr -d '\r#' | tr '\n' ' ' | cut -c1-160)"; return; }
   w=$(tools/build/fcheck -u "$u" -s "$s" "$W/$n.o" | head -1)
   # the other functions, by matched or not only: a stalled one's count stays withheld
   # under obj/UNIT.o: fcheck reads the overlay off the path, which tells apart an inline kept once per overlay
-  v="$W/$n.d/obj/${u%.*}.o"; mkdir -p "${v%/*}"; cp "$W/$n.o" "$v"
+  v="$W/$n.d/obj/${host%.*}.o"; mkdir -p "${v%/*}"; cp "$W/$n.o" "$v"
   tools/build/fcheck -u "$u" "$v" | awk '$1 == "MATCH" && $2 !~ /^__sinit_/ { print $2 }' | sort > "$W/$n.match"
   x=$(comm -23 "$W/+match" "$W/$n.match" | grep -vxF "$s" | awk 'NR <= 3 { r = r " " $0 } END { if (NR) print "  breaks " NR ":" r (NR > 3 ? " ..." : "") }'
       comm -13 "$W/+match" "$W/$n.match" | grep -vxF "$s" | awk 'NR <= 3 { r = r " " $0 } END { if (NR) print "  also matches " NR ":" r (NR > 3 ? " ..." : "") }')

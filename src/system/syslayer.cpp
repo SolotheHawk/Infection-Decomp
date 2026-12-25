@@ -6,7 +6,6 @@
 #include "system/sysframe.h"
 #include "system/sysview.h"
 #include "system/libcc3d.h"
-#include "system/sysmemi.h"
 #include "sdk/libvu0.h"
 
 // the SDK's CLAMP register packer (written from the SDK's documented interface: no SDK headers are available)
@@ -146,21 +145,6 @@ inline void ccDrawPacketCtrl::SwapGrp()
     drawGrp->grpRoot = 0;
     useGrp = drawGrp;
     drawGrp = drawGrp == &grp[0] ? &grp[1] : &grp[0];
-}
-
-// invented name: links a tag list in behind tag
-static inline void ccLinkPacketAfter( _sceDmaTag *tag, _sceDmaTag *headTag, _sceDmaTag *tailTag )
-{
-    if ( ( 1 << ( tag->id >> 4 ) ) & 0x39 )
-    {
-        tag += tag->qwc + 1;
-    }
-    if ( ( 1 << ( tailTag->id >> 4 ) ) & 0x39 )
-    {
-        tailTag += tailTag->qwc + 1;
-    }
-    tailTag->next = tag->next;
-    tag->next = headTag;
 }
 
 // invented name: ccView::GetWindowPos as retail expands it here; the body belongs in sysview.h
@@ -549,19 +533,6 @@ static void iFuncBuffSampling1( bsPacket1 *pk1 )
 }
 #endif
 
-// the scratch-pad work of MakePacket
-struct S
-{   // size 0xb0
-    int wpos[4];                                 // 0x00
-    float spos[4];                               // 0x10
-    float m0[4][4];                              // 0x20
-    float v0[4];                                 // 0x60
-    float v1[4];                                 // 0x70
-    float v2[4];                                 // 0x80
-    float v3[4];                                 // 0x90
-    int i0[4];                                   // 0xa0
-};
-
 // invented name: ccView::GetScreenClip( float * ) as retail expands it here; the body belongs in sysview.h
 static inline void ccViewScreenClipF( ccView *view, float *pos )
 {
@@ -594,6 +565,17 @@ void ccBufferSampling::MakePacket( ccLayer *layer )
             ccBufferSamplingPacket2 *bs2;
             int ih;
             int iw;
+            struct S
+            {   // size 0xb0
+                int wpos[4];                                 // 0x00
+                float spos[4];                               // 0x10
+                float m0[4][4];                              // 0x20
+                float v0[4];                                 // 0x60
+                float v1[4];                                 // 0x70
+                float v2[4];                                 // 0x80
+                float v3[4];                                 // 0x90
+                int i0[4];                                   // 0xa0
+            };
             S *s;
             float w;
             float h;
@@ -753,6 +735,17 @@ void ccBufferSampling::MakePacket( ccLayer *layer )
         {
             float w;
             float h;
+            struct S
+            {   // size 0xb0
+                int wpos[4];                                 // 0x00
+                float spos[4];                               // 0x10
+                float m0[4][4];                              // 0x20
+                float v0[4];                                 // 0x60
+                float v1[4];                                 // 0x70
+                float v2[4];                                 // 0x80
+                float v3[4];                                 // 0x90
+                int i0[4];                                   // 0xa0
+            };
             S *s;
             ccBufferSamplingPacket0 *bs0;
 
@@ -854,6 +847,8 @@ void ccBufferSampling::MakePacket( ccLayer *layer )
 ccDLSortNode::StoreDLNode
 ================
 */
+#ifdef NON_MATCHING // 00108100 StoreDLNode__12ccDLSortNodeFP16ccDrawPacketCtrl MATCH-PENDING: R17, exact only with auto-inlining switched off around it: the compiler accepts its 5 statements (the limit is 15) and expands the recursion, while retail expands its neighbours (Init, Refresh, Add) and never this one
+#pragma auto_inline off
 void ccDLSortNode::StoreDLNode( ccDrawPacketCtrl *packetCtrl )
 {
     if ( front )
@@ -866,6 +861,8 @@ void ccDLSortNode::StoreDLNode( ccDrawPacketCtrl *packetCtrl )
         back->StoreDLNode( packetCtrl );
     }
 }
+#pragma auto_inline reset
+#endif
 
 // invented name: the next node of the sort buffer, filled
 static inline ccDLSortNode *ccNewSortNode( float z, _sceDmaTag *headTag, _sceDmaTag *tailTag )

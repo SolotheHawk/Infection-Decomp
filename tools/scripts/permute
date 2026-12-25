@@ -34,7 +34,8 @@ if [[ $sym =~ ^(.+)__([0-9]+)([A-Za-z_].*)$ ]]; then
 fi
 make -s build/mwcc/mwccps2.exe build/mwcc/mwccps2-a0a1.exe || exit 1
 exe=mwccps2.exe
-grep -q "^$u"$'\t' config/helper-regs.tsv && exe=mwccps2-a0a1.exe   # as the Makefile's mwcc_for
+host=$(host_of "$u")   # the file it is compiled in
+for g in $(group_of "$u"); do grep -q "^$g"$'\t' config/helper-regs.tsv && exe=mwccps2-a0a1.exe; done   # as the Makefile's mwcc_for
 CC="tools/bin/wibo build/mwcc/$exe"
 out=build/permute/$sym
 mkdir -p "$out"
@@ -44,11 +45,11 @@ mkdir -p "$tmp"
 
 # flags exactly as the Makefile's parked rule builds the unit
 cflags=$(make -s -f Makefile -f <(printf 'print-cflags:\n\t@echo $(CFLAGS)\n') print-cflags) || exit 2
-uflags=$(awk -F'\t' -v u="$u" '$1==u{print $2; exit}' config/flags.tsv)
+uflags=$(flags_of "$u")
 uflags=${uflags:--O2}
 
 # the unit, preprocessed with the parked bodies in: the function's definition is found at brace depth 0
-src=src/$u
+src=src/$host
 export MWCIncludes=include
 $CC $cflags $uflags -DNON_MATCHING -Isrc -E "$src" > "$tmp/unit.i" 2> "$tmp/unit.err" ||
   { echo "permute: preprocessing failed"; cat "$tmp/unit.err"; exit 2; }

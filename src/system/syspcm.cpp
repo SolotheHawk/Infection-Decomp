@@ -3,7 +3,6 @@
 #include "system/syspcm.h"
 #include "system/system.h"
 #include "system/thread.h"
-#include "system/sysmemi.h"
 #include "source/sndSYS.h"
 
 

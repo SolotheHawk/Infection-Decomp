@@ -1,0 +1,17 @@
+# files compiled inside another one, which includes them (AGENTS.md, compile units): they have no object of their own
+# file	the file that includes it
+system/sysmem.cpp	system/system.cpp
+system/sysdebug.cpp	system/system.cpp
+system/syshelper.cpp	system/system.cpp
+system/syspad.cpp	system/system.cpp
+system/sysframe.cpp	system/system.cpp
+system/sysdl.cpp	system/system.cpp
+system/sysblt.cpp	system/system.cpp
+system/sysview.cpp	system/system.cpp
+system/sysdrawenv.cpp	system/system.cpp
+system/sysaxis.cpp	system/system.cpp
+system/syslayer.cpp	system/system.cpp
+system/syspcm.cpp	system/system.cpp
+system/shadow.cpp	system/libcc3d.cpp
+system/anmctrl.cpp	system/libccs.cpp
+source/uprollstr.cpp	source/gamectrl.cpp

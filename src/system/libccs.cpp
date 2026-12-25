@@ -1252,6 +1252,9 @@ void ccAnmChunk::ConvLCNum2ALCNum( ccStreamReader *readPtr, unsigned char * &dat
 }
 #endif
 
+// part of this unit from here, as in retail (the line tables of its debug info)
+#include "anmctrl.cpp"
+
 /*
 ================
 ccStream::MakeAnimeIndex

@@ -18,6 +18,8 @@ case ${1:-} in
   -s) units=$(cd src && find source system -name '*.cpp' -o -name '*.CPP' | sort) ;;
   *) units=$* ;;
 esac
+# a file compiled inside another one is judged with the whole group it is compiled in
+units=$(for u in $units; do host_of "$u"; done | sort -u)
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT; export W
 one() { # UNIT: "unit symbol without with" for each function
   local u=$1 n=${1//\//_} o cmd m
@@ -27,10 +29,11 @@ one() { # UNIT: "unit symbol without with" for each function
   [ -n "$cmd" ] || { echo "helperregs: no compile command for $u" >&2; return 1; }
   cmd=${cmd% -o *}; cmd=${cmd#tools/bin/wibo * }
   for m in mwccps2 mwccps2-a0a1; do
-    MWCIncludes=include eval "tools/bin/wibo build/mwcc/$m.exe $cmd -o $W/$n.$m.o" </dev/null >/dev/null 2>&1 ||
+    mkdir -p "$W/$m/obj/${u%/*}"
+    MWCIncludes=include eval "tools/bin/wibo build/mwcc/$m.exe $cmd -o $W/$m/obj/${u%.*}.o" </dev/null >/dev/null 2>&1 ||
       { echo "helperregs: $u doesn't compile" >&2; return 1; }
-    tools/build/fcheck -u "$u" "$W/$n.$m.o" |
-      awk -v u="$u" '$1=="MATCH" { print u "|" $2 "\t0" } $1=="DIFF" { print u "|" $2 "\t" $3 }' | sort -u > "$W/$n.$m"
+    tools/build/fcheck -U "$W/$m/obj/${u%.*}.o" |
+      awk -F'\t' '{ split($2, w, " ") } w[1]=="MATCH" { print $1 "|" w[2] "\t0" } w[1]=="DIFF" { print $1 "|" w[2] "\t" w[3] }' | sort -u > "$W/$n.$m"
   done
   join -t $'\t' "$W/$n.mwccps2" "$W/$n.mwccps2-a0a1" | tr '|' '\t'
 }
