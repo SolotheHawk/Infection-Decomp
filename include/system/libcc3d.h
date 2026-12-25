@@ -1578,14 +1578,24 @@ void ccModelDmaTag_SetST( _sceDmaTag *dp, unsigned int vertexNum, unsigned short
 #define ccVu0ItoF0( f, i ) \
     asm __volatile__( "qmtc2 %1, $vf1 \n vitof0.x $vf1x, $vf1x \n qmfc2 %0, $vf1" : "=r"( f ) : "r"( i ) )
 
+// a morph target's weight as four packed 12-bit fixed point halves (invented name). Retail has the sequence once, in
+// ccMorpher::Modify: `qmtc2; vftoi12.x; qmfc2; dsll; or; dsll; or`. Its line table gives each of the seven instructions
+// a source line of its own, like ccBlendVertices' below, and the debug info records no local for the value held in t0:
+// the original wrote them all in assembly, where the C form ors the halves the other way round
+// RULE-EXCEPTION: R18, an original asm helper: VU0 moves, a VU0 conversion and the packing written with them
+// (AGENTS.md, R18 ruling)
+#define ccVu0PackWeight( d, f ) \
+    asm __volatile__( "qmtc2 %1, $vf1 \n vftoi12.x $vf1x, $vf1x \n qmfc2 %0, $vf1 \n dsll $t0, %0, 16 \n" \
+                      "or $t0, $t0, %0 \n dsll $t0, $t0, 16 \n or %0, $t0, %0" : "=r"( d ) : "r"( f ) )
+
 // blends num vertices toward targetNum other sets of them (invented name: ccMorpher::Modify's loop, the only
 // one). Retail walks the source vertices with unaligned quadword loads and, for every target, accumulates the
 // difference times the target's weight in HI/LO with `psubh`/`pmaddh`: MWCC has no C form for the EE's parallel
-// integer instructions. tbl holds each target's packed weight and vertex pointer
+// integer instructions, and the line table gives each instruction a source line. tbl holds each target's packed weight and vertex pointer
 // RULE-EXCEPTION: R18, an original asm helper: its instructions are the EE's MMI ones (AGENTS.md, R18 ruling)
-#define ccBlendVertices( dst, src, tbl, targetNum, num ) \
-    asm __volatile__( "addu $t1, $zero, %4 \n dsll $t1, $t1, 1 \n addu $t1, $t1, %4 \n dsll $t1, $t1, 1 \n" \
-                      "addu $t1, $t1, %0 \n addu $t6, $zero, %3 \n dsll $t6, $t6, 4 \n addu $t6, $t6, %2 \n" \
+#define ccBlendVertices( dst, src, tbl, num, targetNum ) \
+    asm __volatile__( "addu $t1, $zero, %3 \n dsll $t1, $t1, 1 \n addu $t1, $t1, %3 \n dsll $t1, $t1, 1 \n" \
+                      "addu $t1, $t1, %0 \n addu $t6, $zero, %4 \n dsll $t6, $t6, 4 \n addu $t6, $t6, %2 \n" \
                       "morphvtx: ldl $t0, 7(%1) \n ldr $t0, 0(%1) \n addiu %1, %1, 6 \n addu $t4, $zero, %2 \n" \
                       "pmthi $zero \n pmtlo $zero \n pextlh $t0, $zero, $t0 \n" \
                       "morphtgt: lw $t2, 8($t4) \n ld $t3, 0($t4) \n addiu $t2, $t2, 6 \n ldl $t5, 1($t2) \n" \
@@ -1594,7 +1604,7 @@ void ccModelDmaTag_SetST( _sceDmaTag *dp, unsigned int vertexNum, unsigned short
                       "addiu %0, %0, 6 \n psraw $t5, $t5, 12 \n paddsh $t5, $t5, $t0 \n" \
                       "ppach $t5, $zero, $t5 \n sh $t5, -6(%0) \n dsrl $t5, $t5, 16 \n sh $t5, -4(%0) \n" \
                       "dsrl $t5, $t5, 16 \n sh $t5, -2(%0) \n bne %0, $t1, morphvtx" \
-                      : : "r"( dst ), "r"( src ), "r"( tbl ), "r"( targetNum ), "r"( num ) )
+                      : : "r"( dst ), "r"( src ), "r"( tbl ), "r"( num ), "r"( targetNum ) )
 
 // sets VU0's microprogram address register vi27 for the next vcallmsr (invented name). Retail has
 // `ctc2 reg,$vi27` once, in _ccCheckBoundingBoxEx; MWCC emits COP2 moves only from assembly
