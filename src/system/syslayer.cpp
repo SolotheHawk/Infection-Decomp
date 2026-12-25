@@ -535,7 +535,6 @@ static inline void ccViewScreenClipF( ccView *view, float *pos )
 ccBufferSampling::MakePacket
 ================
 */
-#ifdef NON_MATCHING // 00106dd0 MakePacket__16ccBufferSamplingFP7ccLayer OPEN: 212 of 1228 words, register: schedule and allocation of the scratch-pad pointer, the mask constants and the tag values
 void ccBufferSampling::MakePacket( ccLayer *layer )
 {
     ccView *view;
@@ -574,10 +573,9 @@ void ccBufferSampling::MakePacket( ccLayer *layer )
             _sceDmaTag *tag1 = ccSetCntTag( &pk1->bs1.nextTag, 22 );
             layer->packetCtrl.AddPacketFront( &pk1->bs1.nextTag, tag1 );
 
-            s = (S *)ccSys->spadAdrs;
-            ccSys->spadAdrs += sizeof( S );
             bs1 = &pk1->bs1;
             bs2 = &pk1->bs2;
+            s = (S *)ccSpadAlloc( sizeof( S ) );
             ccViewWindowPos( view, s->wpos );
             ccViewScreenClipF( view, s->spos );
 
@@ -740,9 +738,8 @@ void ccBufferSampling::MakePacket( ccLayer *layer )
             _sceDmaTag *tag0 = ccSetCntTag( &pk0->bs0.nextTag, 20 );
             layer->packetCtrl.AddPacketFront( &pk0->bs0.nextTag, tag0 );
 
-            s = (S *)ccSys->spadAdrs;
-            ccSys->spadAdrs += sizeof( S );
             bs0 = &pk0->bs0;
+            s = (S *)ccSpadAlloc( sizeof( S ) );
             ccViewWindowPos( view, s->wpos );
             ccViewScreenClipF( view, s->spos );
 
@@ -796,29 +793,29 @@ void ccBufferSampling::MakePacket( ccLayer *layer )
             ( (unsigned long *)&bs0->giftag )[0] = SCE_GIF_SET_TAG( bs0->nextTag.qwc - 1, 1, 1,
                                                                    SCE_GS_SET_PRIM( 4, 0, 1, 0, 1, 0, 1, 0, 0 ), 0, 1 );
             ( (unsigned long *)&bs0->giftag )[1] = 14;
-            *(unsigned long *)&bs0->texflush = page;
             bs0->texflushaddr = 0x3f;
+            bs0->tex0addr = 6;
+            bs0->tex1addr = 0x14;
+            bs0->clamp1addr = 8;
+            *(unsigned long *)&bs0->texflush = page;
             *(unsigned long *)&bs0->tex0 = SCE_GS_SET_TEX0( ccGetFrameBuffAdrs( page ), 8, 0, 9, 9, 0, 0, 0, 0, 0, 0,
                                                             0 );
-            bs0->tex0addr = 6;
             *(unsigned long *)&bs0->tex1 = 0x60;
-            bs0->tex1addr = 0x14;
             *(unsigned long *)&bs0->clamp1 = *(unsigned long *)&clamp;
-            bs0->clamp1addr = 8;
-            *(unsigned long *)&bs0->alpha1 = alphaBlendTbl[blend];
             bs0->alpha1addr = 0x42;
-            *(unsigned long *)&bs0->pabe = 0;
             bs0->pabeaddr = 0x49;
-            *(unsigned long *)&bs0->texa = 0x7f | 1 << 15 | (unsigned long)0x81 << 32;
             bs0->texaaddr = 0x3b;
-            *(unsigned long *)&bs0->rgbaq = color | (unsigned long)0x3f800000 << 32;
-            bs0->rgbaqaddr = 1;
-            *(unsigned long *)&bs0->fba1 = 1;
             bs0->fba1addr = 0x4a;
-            *(unsigned long *)&bs0->zbuf = ccSys->zbuf_1 | (unsigned long)1 << 32;
-            bs0->zbufaddr = 0x4e;
-            *(unsigned long *)&bs0->test = 0x51001;
+            *(unsigned long *)&bs0->alpha1 = alphaBlendTbl[blend];
+            *(unsigned long *)&bs0->pabe = 0;
+            *(unsigned long *)&bs0->texa = 0x7f | 1 << 15 | (unsigned long)0x81 << 32;
+            *(unsigned long *)&bs0->fba1 = 1;
+            bs0->rgbaqaddr = 1;
+            *(unsigned long *)&bs0->rgbaq = color | (unsigned long)0x3f800000 << 32;
             bs0->testaddr = 0x47;
+            *(unsigned long *)&bs0->test = 0x51001;
+            bs0->zbufaddr = 0x4e;
+            *(unsigned long *)&bs0->zbuf = ccSys->zbuf_1 | (unsigned long)1 << 32;
             bs0->box[0].uvaddr = bs0->box[1].uvaddr = bs0->box[2].uvaddr = bs0->box[3].uvaddr = 3;
             bs0->box[0].xyzaddr = bs0->box[1].xyzaddr = 0xd;
             bs0->box[2].xyzaddr = bs0->box[3].xyzaddr = 5;
@@ -828,7 +825,6 @@ void ccBufferSampling::MakePacket( ccLayer *layer )
         }
     }
 }
-#endif
 
 /*
 ================
