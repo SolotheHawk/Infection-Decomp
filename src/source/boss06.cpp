@@ -168,7 +168,7 @@ void ccThBoss06( ccTscb *tscb )
 ccBoss06::ccBoss06
 ================
 */
-#ifdef NON_MATCHING // 0049e770 __ct__8ccBoss06Fv MATCH-PENDING: R17, ccActAnmTbl is a stand-in that only orders two loads; a plain assignment to actAnmTbl leaves 4 words
+#ifdef NON_MATCHING // 0049e770 __ct__8ccBoss06Fv MATCH-PENDING: R17, ccActAnmTbl is a stand-in that only orders two loads (this before the table's address); a plain assignment, casts and qualified spellings, and inline members with or without the table as parameter leave 4 words
 ccBoss06::ccBoss06()
 {
     SetBaseParam( ccGetBossParam( 5 ), &param );
