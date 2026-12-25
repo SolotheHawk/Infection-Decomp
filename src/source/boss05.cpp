@@ -1793,14 +1793,14 @@ void ccBoss05::SendMessage( ccBoss05Brother *br, int msg )
     float vp[4];
     float cp[4];
     short hp = br->HP;
-    short mhp = br->maxHP;
-    short p0 = br->affectParam[0];
+    short mhp = br->GetMaxHP();
+    short p0 = br->GetAffectParam( 0 );
     short atype = br->GetAffectType();
 
     switch ( msg )
     {
     case 0:
-        switch ( br->GetAffectType() )
+        switch ( atype )
         {
         case 1:
         case 3:

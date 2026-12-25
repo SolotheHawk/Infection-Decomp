@@ -78,8 +78,9 @@ public:
     short GetMaxSP() { return maxSP; }
     // invented name: a parameter of the blow or spell it takes (ccEnemy::affectEnemy)
     short GetAffectParam( int n ) { return affectParam[n]; }
-    // invented name: the affect type as an int (ccBoss05::SendMessage switches on it without re-extending)
-    int GetAffectType() { return affectType; }
+    // invented name: the kind of the blow or spell it takes (the debug info records ccBoss05::SendMessage's atype in v0,
+    // as a value set from an inline's result)
+    short GetAffectType() { return affectType; }
     char *GetName() { return base->name; }
     short GetID() { return base->id; }
     short GetLevel() { return base->level; }
