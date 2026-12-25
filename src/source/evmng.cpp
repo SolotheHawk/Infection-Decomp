@@ -478,7 +478,7 @@ int ccEvent::CheckCurrentOpen( int grp )
 ccEvent::CheckOpen
 ================
 */
-#ifdef NON_MATCHING // 001a7400 CheckOpen__7ccEventFRPsiii OPEN: 288 of 1606 words, register/schedule: eos pointers, loop counters and item locals take other registers; retail masks ccCheckActiveObject to 8 bits, ours does not; 234 words with ccSaveData event flag, member, news and friendship accessors and ccGame::GetFloor
+#ifdef NON_MATCHING // 001a7400 CheckOpen__7ccEventFRPsiii OPEN: 230 of 1606 words, register/schedule: eos pointers, loop counters and item locals take other registers; retail masks ccCheckActiveObject to 8 bits, ours does not
 int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
 {
     int ret = 0;
@@ -530,7 +530,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    if ( saveData->GetEventFlag( grp ) & ( (long)1 << eos->num ) )
+                    if ( saveData->CheckEventFlag( grp, eos->num ) )
                     {
                         onum1++;
                     }
@@ -1271,7 +1271,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 {
                     onum0++;
                     int ret = 0;
-                    if ( !ccCheckActiveObject() )
+                    if ( ccCheckActiveObject() == 0 )
                     {
                         ret++;
                     }
