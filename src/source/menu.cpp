@@ -2919,7 +2919,7 @@ void ccMenuCtrl::ConditionIconDisp( ccChar *cmnd, float x, float y, int a )
 ccMenuCtrl::FacePanelDisp
 ================
 */
-#ifdef NON_MATCHING // 00522eb0 FacePanelDisp__10ccMenuCtrlFffiiiiiiiii OPEN: 56 of 736 words, register/schedule: the alpha word and the width registers, and two loads in another order
+#ifdef NON_MATCHING // 00522eb0 FacePanelDisp__10ccMenuCtrlFffiiiiiiiii OPEN: 47 of 736 words, register/schedule: the alpha word and the width registers, and two loads in another order
 void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int hp, int mhp, int sp, int msp, int fcol, int fcol2 )
 {
     float hsx;                               // $f20
@@ -4698,7 +4698,7 @@ int ccMenuCtrl::AddSpcItem( ccChar *spc, int ca, int id, int num, int tf )
 ccMenuCtrl::AddSpcItemSub
 ================
 */
-#ifdef NON_MATCHING // 00527d80 AddSpcItemSub__10ccMenuCtrlFP6ccChariii OPEN: 143 of 210 words, size/frame: retail keeps the two gold clamps apart (likely nested inline setters; ours merges the constants)
+#ifdef NON_MATCHING // 00527d80 AddSpcItemSub__10ccMenuCtrlFP6ccChariii OPEN: 109 of 210 words, size/frame: retail keeps the two gold clamps apart (likely nested inline setters; ours merges the constants)
 void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
 {
     int i;
@@ -4723,11 +4723,7 @@ void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
             {
                 pr = 9999999;
             }
-            if ( pr >= 10000000 )
-            {
-                pr = 9999999;
-            }
-            spc->base->gold = pr;
+            ccSetGold( spc, pr );
         }
     }
     else if ( saveData->GetItemSlot( sid ) < 0
@@ -4776,11 +4772,7 @@ void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
             {
                 pr = 9999999;
             }
-            if ( pr >= 10000000 )
-            {
-                pr = 9999999;
-            }
-            spc->base->gold = pr;
+            ccSetGold( spc, pr );
         }
     }
     saveData->AddItem( sid, ca, id, num );
@@ -13142,7 +13134,7 @@ static void ccThControllerMenu( ccTscb *tscb )
 ccMenuCtrl::ControllerMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 0053d550 ControllerMenuDisp__10ccMenuCtrlFv OPEN: 130 of 1356 words, register/schedule: retail loads the float constants of several SetPos pairs before the window pointer; no uninit set makes it exact
+#ifdef NON_MATCHING // 0053d550 ControllerMenuDisp__10ccMenuCtrlFv OPEN: 45 of 1356 words, register/schedule: retail loads the float constants of several SetPos pairs before the window pointer; no uninit set makes it exact
 void ccMenuCtrl::ControllerMenuDisp()
 {
     ccMenuList *ml;
@@ -17667,7 +17659,7 @@ void ccMenuCtrl::InuMenuDisp()
 ccMenuCtrl::BreedingMenu
 ================
 */
-#ifdef NON_MATCHING // 0054bdd0 BreedingMenu__10ccMenuCtrlFv OPEN: 37 of 999 words, register/schedule: the loop counter and button registers
+#ifdef NON_MATCHING // 0054bdd0 BreedingMenu__10ccMenuCtrlFv OPEN: 54 of 999 words, register/schedule: the loop counter and button registers
 void ccMenuCtrl::BreedingMenu()
 {
     ccMenuList *ml;                          // s1
@@ -18761,7 +18753,7 @@ static inline int ccCheckPrice( int ca, int id, int price )
 ccMenuCtrl::TradeSubMenu
 ================
 */
-#ifdef NON_MATCHING // 0054f4b0 TradeSubMenu__10ccMenuCtrlFv OPEN: 140 of 2096 words, register/schedule: the list pointers, the trade flag and the loop counter sit in other registers (a1/a2, s1/s3)
+#ifdef NON_MATCHING // 0054f4b0 TradeSubMenu__10ccMenuCtrlFv OPEN: 136 of 2096 words, register/schedule: the list pointers, the trade flag and the loop counter sit in other registers (a1/a2, s1/s3)
 void ccMenuCtrl::TradeSubMenu()
 {
     ccItemList *tsil;
@@ -19649,7 +19641,8 @@ void ccMenuCtrl::TradeMenuDisp()
         is[i] = -1;
         if ( il->category >= 0 && il->category != 15 && il->id >= 0 )
         {
-            is[isn++] = i;
+            is[isn] = i;
+            isn++;
         }
         il++;
     }
@@ -19693,7 +19686,8 @@ void ccMenuCtrl::TradeMenuDisp()
                 ts[i] = -1;
                 if ( il->category >= 0 && il->category != 15 && il->id >= 0 )
                 {
-                    ts[tsn++] = i;
+                    ts[tsn] = i;
+                    tsn++;
                 }
                 il++;
             }
@@ -19710,7 +19704,8 @@ void ccMenuCtrl::TradeMenuDisp()
                          && il->id >= 0
                          && ccGetTradeSW( saveData, base->id - 66, i ) )
                     {
-                        ts[tsn++] = i;
+                        ts[tsn] = i;
+                        tsn++;
                     }
                 }
             }
@@ -19933,7 +19928,10 @@ void ccMenuCtrl::TradeMenuDisp()
         }
         else
         {
-            rate3 = rate2 = rate1 = rate0 = 10;
+            rate0 = 10;
+            rate1 = 10;
+            rate2 = 10;
+            rate3 = 10;
             pr0 = temp[0]
                   * ccGetItemPrice( drainItem[0] >> 16, drainItem[0] & 0xffff );
             pr1 = 0;
