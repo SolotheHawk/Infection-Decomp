@@ -243,12 +243,26 @@ static inline int ccEnterLight( SetLightMatrixWork *s, signed char pri )
     }
 }
 
+// invented name: enters light in the work's matrices if it is in range and of a priority among the first three
+// (retail files all of this under the calling line of each loop)
+static inline void ccSetLight( SetLightMatrixWork *s, ccLight *light, float *checkPos )
+{
+    if ( light->priority > s->ptbl[2].item.pri && light->CheckRange( &s->lightInfo, checkPos ) )
+    {
+        int num = ccEnterLight( s, light->priority );
+
+        s->lightInfo.normal[3] = 1.0f;
+        s->lightInfo.color[3] = 0.0f;
+        sceVu0CopyVector( ( *s->lightNormalPtr )[num], s->lightInfo.normal );
+        sceVu0CopyVector( ( *s->lightColorPtr )[num], s->lightInfo.color );
+    }
+}
+
 /*
 ================
 ccDrawEnv::SetLightMatrix
 ================
 */
-#ifdef NON_MATCHING // 00105900 SetLightMatrix__9ccDrawEnvFPA4_fPA4_fPf OPEN: 179 of 183 words, control flow: retail rounds the scratch-pad size at run time (li 80, addiu 15, and -16) where the call of ccSpadAlloc folds here, and enters each light loop at its test where ours copies the test in front; the parameters take other saved registers
 void ccDrawEnv::SetLightMatrix( float (*lightNormal)[4], float (*lightColor)[4], float *checkPos )
 {
     SetLightMatrixWork *s;
@@ -258,43 +272,27 @@ void ccDrawEnv::SetLightMatrix( float (*lightNormal)[4], float (*lightColor)[4],
     s->lightNormalPtr = (float (*)[4][4])lightNormal;
     s->lightColorPtr = (float (*)[4][4])lightColor;
     sceVu0UnitMatrix( lightNormal );
-    ( (u_long128 *)lightColor )[0] = 0;
-    ( (u_long128 *)lightColor )[1] = 0;
-    ( (u_long128 *)lightColor )[2] = 0;
-    ( (u_long128 *)lightColor )[3] = 0;
+    ccVu0ZeroMatrix( lightColor );
     sceVu0CopyVector( lightColor[3], this->lightColor[3] );
     s->ptbl[0].value = 0x0080;
     s->ptbl[1].value = 0x0180;
     s->ptbl[2].value = 0x0280;
     if ( localLightGrp )
     {
-        for ( light = localLightGrp->begin; light; light = light->next )
+        light = localLightGrp->begin;
+        while ( light )
         {
-            if ( light->priority > s->ptbl[2].item.pri && light->CheckRange( &s->lightInfo, checkPos ) )
-            {
-                signed char num = ccEnterLight( s, light->priority );
-
-                s->lightInfo.normal[3] = 1.0f;
-                s->lightInfo.color[3] = 0.0f;
-                sceVu0CopyVector( ( *s->lightNormalPtr )[num], s->lightInfo.normal );
-                sceVu0CopyVector( ( *s->lightColorPtr )[num], s->lightInfo.color );
-            }
+            ccSetLight( s, light, checkPos );
+            light = light->GetNext();
         }
     }
-    for ( light = lightGrp.begin; light; light = light->next )
+    light = lightGrp.begin;
+    while ( light )
     {
-        if ( light->priority > s->ptbl[2].item.pri && light->CheckRange( &s->lightInfo, checkPos ) )
-        {
-            signed char num = ccEnterLight( s, light->priority );
-
-            s->lightInfo.normal[3] = 1.0f;
-            s->lightInfo.color[3] = 0.0f;
-            sceVu0CopyVector( ( *s->lightNormalPtr )[num], s->lightInfo.normal );
-            sceVu0CopyVector( ( *s->lightColorPtr )[num], s->lightInfo.color );
-        }
+        ccSetLight( s, light, checkPos );
+        light = light->GetNext();
     }
     sceVu0NormalLightMatrix( lightNormal, lightNormal[0], lightNormal[1], lightNormal[2] );
     ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 

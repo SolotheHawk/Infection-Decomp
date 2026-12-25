@@ -370,6 +370,9 @@ class ccLight : public ccCoord
 public:
     ccLight( short typ, signed char pri );
     ccLight( ccLightChunk *chunk, signed char pri );
+    // invented name: ccDrawEnv::SetLightMatrix records its light in v0 while the code keeps it in s1, a local set
+    // from an inline's result
+    ccLight *GetNext() { return next; }
 
     ccLightChunk *chunk;                         // 0x90
     short type;                                  // 0x94

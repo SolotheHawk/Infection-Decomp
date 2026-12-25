@@ -925,6 +925,13 @@ extern void *_end[];
 // RULE-EXCEPTION: R18, an original asm helper (AGENTS.md, R18 ruling)
 #define ccVu0ZeroVector( v ) asm __volatile__( "sq $0, 0(%0)" : : "r"( v ) )
 
+// invented name: ccVu0ZeroVector for the four rows of a matrix. Retail has it in ccDrawEnv::SetLightMatrix: four
+// `sq $zero` under one source line. The asm is volatile there too: with four C stores the compiler carries constants
+// across them (the scratchpad size's rounding folds, each light's column is shifted once), and retail does neither
+// RULE-EXCEPTION: R18, an original asm helper (AGENTS.md, R18 ruling)
+#define ccVu0ZeroMatrix( m ) \
+    asm __volatile__( "sq $0, 0(%0) \n sq $0, 16(%0) \n sq $0, 32(%0) \n sq $0, 48(%0)" : : "r"( m ) )
+
 // reads the gp register into v (invented name). Retail has `addiu v0,gp,0` with no relocation in
 // ccTscb::GoThread (main) and twice in the demo overlay's initAll; _SDA_BASE_ and _gp both compile to a
 // lui/addiu pair with relocations, so no C spelling reaches it. Not volatile: a
