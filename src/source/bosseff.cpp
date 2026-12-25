@@ -8781,7 +8781,6 @@ int ccBossEffThunder3Create( float (*sp)[4], float (*ep)[4], float scale, int li
 ccBossEffPollenCreate
 ================
 */
-#ifdef NON_MATCHING // 0047a260 ccBossEffPollenCreate__FPf OPEN: 3 of 45 words, register/schedule: retail sets up a3 (the second force field) before a0 and a1 for the generator constructor call
 int ccBossEffPollenCreate( float *pos )
 {
     ccParticleForceFieldParam *ff;
@@ -8790,13 +8789,12 @@ int ccBossEffPollenCreate( float *pos )
 
     ff = g_pollenFF;
     pp = g_pollenGenerator;
-    gp = new ccParticleGenerator( pp, ff++, ff, 0, 0 );
+    gp = new ccParticleGenerator( pp, ff++, ff++, 0, 0 );
     sceVu0CopyVector( gp->pos, pos );
     gp->pTexMod = 110;
     startParticleGenerator( gp );
     return -1;
 }
-#endif
 
 /*
 ================
