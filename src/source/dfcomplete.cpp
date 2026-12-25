@@ -54,56 +54,6 @@ void ccThDfComp( ccTscb *tscb )
 ccDfComp::Main
 ================
 */
-#ifdef NON_MATCHING // 00400980 Main__8ccDfCompFv MATCH-PENDING: byte-exact with stand-in helpers (invented names) for ccSprite inlines that belong in sprite.h
-// Retail expands ccSprite inline helpers. The colour one takes a ccSpriteColorTable index and passes the
-// entry on to a helper taking the colour value (one helper reading the entry itself loads the sprite
-// and the colour into each other's registers).
-
-inline void SetRGBX( ccSprite *sp, unsigned long col )
-{
-    sp->color[0][0] = ( col & 0xff ) | ( ( col & 0xff00 ) << 24 );
-    sp->color[0][1] = ( sp->color[0][1] & 0xffffffff00000000 ) | ( ( col & 0xff0000 ) >> 16 );
-}
-
-inline void SetColorX( ccSprite *sp, int idx )
-{
-    SetRGBX( sp, ccSpriteColorTable[idx] );
-}
-
-inline void SetAlphaX( ccSprite *sp, int a )
-{
-    sp->color[0][1] = ( sp->color[0][1] & 0xff ) | ( (unsigned long)a << 32 );
-}
-
-inline void SetSizeX( ccSprite *sp, int w, int h )
-{
-    sp->sx = w;
-    sp->su = w;
-    sp->sy = h;
-    sp->sv = h;
-}
-
-inline void SetUVX( ccSprite *sp, int u, int v )
-{
-    sp->wu = u;
-    sp->wv = v * 16;
-    sp->wi = 1;
-}
-
-inline void ScaleX( ccSprite *sp, float s )
-{
-    sp->sx *= s;
-    sp->sy *= s;
-    sp->cx *= s;
-    sp->cy *= s;
-}
-
-inline void SetPosX( ccSprite *sp, float x, float y )
-{
-    sp->dx = x;
-    sp->dy = y;
-}
-
 int ccDfComp::Main()
 {
     int i;
@@ -140,24 +90,24 @@ int ccDfComp::Main()
                 xo += xs;
             }
         }
-        SetColorX( m_dfInfo, 6 );
-        SetAlphaX( m_dfInfo, m_n1 );
+        SetSpriteColor( m_dfInfo, 6 );
+        m_dfInfo->SetAlpha( m_n1 );
         if ( m_n0 < 15 )
         {
             m_scale += 0.06f;
             m_Y += 0.5f;
         }
-        SetSizeX( m_dfInfo, 128, 16 );
-        SetUVX( m_dfInfo, 0, m_Sy );
+        m_dfInfo->SetSize( 128, 16 );
+        m_dfInfo->SetUV( 0, m_Sy );
         m_dfInfo->SetCenter( -64.0f, -9.0f );
-        ScaleX( m_dfInfo, m_scale );
-        SetPosX( m_dfInfo, 252.0f - xo + m_Sx, 110.0f - m_Y );
+        m_dfInfo->Scale( m_scale, m_scale );
+        m_dfInfo->SetPos( 252.0f - xo + m_Sx, 110.0f - m_Y );
         m_dfInfo->MakePacket( 0, 1 );
-        SetUVX( m_dfInfo, 0, m_Sy + 16 );
-        SetSizeX( m_dfInfo, 128, 15 );
+        m_dfInfo->SetUV( 0, m_Sy + 16 );
+        m_dfInfo->SetSize( 128, 15 );
         m_dfInfo->SetCenter( -64.0f, -9.0f );
-        ScaleX( m_dfInfo, m_scale );
-        SetPosX( m_dfInfo, 260.0f + xo, 147.0f + m_Y );
+        m_dfInfo->Scale( m_scale, m_scale );
+        m_dfInfo->SetPos( 260.0f + xo, 147.0f + m_Y );
         m_dfInfo->MakePacket( 0, 1 );
     }
     else if ( m_n0 == 0 )
@@ -171,7 +121,6 @@ int ccDfComp::Main()
     m_dfInfo->SendPacket();
     return 1;
 }
-#endif
 
 /*
 ================
