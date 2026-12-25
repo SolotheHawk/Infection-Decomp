@@ -37,7 +37,7 @@ static void ccTransCode2Name( unsigned char *outBuffer, unsigned char *inBuffer,
 ccTransCode2Name
 ================
 */
-#ifdef NON_MATCHING // 00412410 ccTransCode2Name__FPUcPUci OPEN: 76 of 86 words, register/schedule and size: retail recomputes bufferSize & -2 in each copy loop's test, ours carries the outer test's value into the loops; lines: retail writes the declarations of each copy and each post-increment copy on one line
+#ifdef NON_MATCHING // 00412410 ccTransCode2Name__FPUcPUci OPEN: 76 of 86 words, register/schedule and size: retail recomputes bufferSize & -2 in each copy loop's test, ours carries the outer test's value into the loops; lines: retail writes the declarations of each copy and each post-increment copy on one line. Even-size, is-full and copy-name helpers, loop forms and declaration orders do not end the carried value
 static void ccTransCode2Name( unsigned char *outBuffer, unsigned char *inBuffer, int bufferSize )
 {
     int writeIndex;
