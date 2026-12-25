@@ -195,17 +195,23 @@ ccStream *ccStream::GetCCSAdrs( ccStream *check )
 }
 
 // invented name: whether a chunk index entry belongs to the stream's own table
-static inline bool IsInChunkIndex( ccStream *stream, ccChunkIndex *p )
+static inline int IsInChunkIndex( ccStream *stream, ccChunkIndex *p )
 {
-    if ( p < stream->chunkIndex )
+    if ( p >= stream->chunkIndex )
     {
-        return false;
+        if ( p >= stream->chunkIndex + stream->chunkIndexNum )
+        {
+            return 0;
+        }
+        else
+        {
+            return 1;
+        }
     }
-    if ( p < stream->chunkIndex + stream->chunkIndexNum )
+    else
     {
-        return true;
+        return 0;
     }
-    return false;
 }
 
 /*
@@ -213,7 +219,7 @@ static inline bool IsInChunkIndex( ccStream *stream, ccChunkIndex *p )
 ccStream::~ccStream
 ================
 */
-#ifdef NON_MATCHING // 00143b60 __dt__8ccStreamFv OPEN: 235 of 434 words (size differs), control flow: the cross-stream range test (IsInChunkIndex) compiles to sltu at/beqz branches where retail keeps both compares in t1 and builds the bool with li/move (16 words short); the same shift moves every later word; also the camera case (0x500) tests subst twice in retail
+#ifdef NON_MATCHING // 00143b60 __dt__8ccStreamFv OPEN: 8 of 434 words, control flow: the range test's true path (IsInChunkIndex) fills the bnez delay slot with li where ours leaves a nop; the camera case's doubled subst test stands for delete (ccCam *)subst with an inline empty ~ccCam in libcc3d.h
 ccStream::~ccStream()
 {
     ccStream *now;                           // v0
@@ -298,7 +304,10 @@ ccStream::~ccStream()
                 case 0x0500:
                     if ( subst != 0 )
                     {
-                        ::operator delete( subst );
+                        if ( subst != 0 )
+                        {
+                            ::operator delete( subst );
+                        }
                     }
                     if ( chunk != 0 )
                     {
