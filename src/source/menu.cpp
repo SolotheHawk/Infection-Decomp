@@ -2929,7 +2929,7 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
     menuWindow->SetAlpha( a );
     SetSpriteRGB( menuWindowPr, fcol2 + 0x80808080 );
     menuWindowPr->SetAlpha( a );
-    n0 = ccKanjiStrlen( saveData->spcParam[id].base.name );
+    n0 = ccKanjiStrlen( ccGetSpcData( saveData, id )->base.name );
     SetSpriteColor( nameKanjiPr, 7 );
     nameKanjiPr->SetAlpha( a );
     nameKanjiPr->SetPos( x + 50.0f, y + 6.0f );
@@ -2960,16 +2960,15 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
     menuWindowPr->SetSource( 0, 128, 1 );
     menuWindowPr->SetDrawSize( 84.0f, 16.0f );
     menuWindowPr->SetSrcSize( 84, 16 );
-    hsx = 6.0f + hsx;
-    menuWindowPr->SetPos( hsx, y + 24.0f );
+    menuWindowPr->SetPos( hsx + 6.0f, y + 24.0f );
     menuWindowPr->MakePacket( 0, 1 );
-    menuWindowPr->SetPos( hsx, y + 52.0f );
+    menuWindowPr->SetPos( hsx + 6.0f, y + 52.0f );
     menuWindowPr->MakePacket( 1, 1 );
     menuWindowPr->SetSource( 84, 128, 1 );
     menuWindowPr->SetSrcSize( 8, 8 );
     n0 = hp * 56 / mhp;
     menuWindowPr->SetDrawSize( n0, 8.0f );
-    menuWindowPr->SetPos( hsx + 84.0f - 56.0f - 2.0f, y + 24.0f + 4.0f );
+    menuWindowPr->SetPos( hsx + 6.0f + 84.0f - 56.0f - 2.0f, y + 24.0f + 4.0f );
     SetSpriteRGB( menuWindowPr, fcol2 + 0x80508030 );
     menuWindowPr->SetAlpha( a );
     menuWindowPr->MakePacket( 0, 1 );
@@ -2982,7 +2981,7 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
     }
     n0 = sp * 56 / msp;
     menuWindowPr->SetDrawSize( n0, 8.0f );
-    menuWindowPr->SetPos( hsx + 84.0f - 56.0f - 2.0f, y + 52.0f + 4.0f );
+    menuWindowPr->SetPos( hsx + 6.0f + 84.0f - 56.0f - 2.0f, y + 52.0f + 4.0f );
     SetSpriteRGB( menuWindowPr, fcol2 + 0x80805030 );
     menuWindowPr->SetAlpha( a );
     menuWindowPr->MakePacket( 0, 1 );
@@ -2995,7 +2994,8 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
     }
     SetSpriteColor( menuWindowPr, 7 );
     font->SetType( 2 );
-    SetSpriteColor( font, ccGetNowMaxColor( hp, mhp ) );
+    n0 = ccGetNowMaxColor( hp, mhp );
+    SetSpriteColor( font, n0 );
     font->SetAlpha( a );
     if ( mhp > 999 )
     {
@@ -3009,12 +3009,12 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
     {
         n0 = 2;
     }
-    hsx = 16.0f + hsx;
-    font->SetPos( hsx - 10.0f * ( n0 - 2 ), y + 38.0f );
+    font->SetPos( hsx + 16.0f - 10.0f * ( n0 - 2 ), y + 38.0f );
     font->MakeNum( 0, n0, hp );
     font->MakePacketStr( (char *)"/", 0 );
     font->MakeNum( 0, n0, mhp );
-    SetSpriteColor( font, ccGetNowMaxColor( sp, msp ) );
+    n0 = ccGetNowMaxColor( sp, msp );
+    SetSpriteColor( font, n0 );
     font->SetAlpha( a );
     if ( msp > 999 )
     {
@@ -3028,7 +3028,7 @@ void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int h
     {
         n0 = 2;
     }
-    font->SetPos( hsx - 10.0f * ( n0 - 2 ), y + 66.0f );
+    font->SetPos( hsx + 16.0f - 10.0f * ( n0 - 2 ), y + 66.0f );
     font->MakeNum( 0, n0, sp );
     font->MakePacketStr( (char *)"/", 0 );
     font->MakeNum( 0, n0, msp );
@@ -17672,7 +17672,7 @@ void ccMenuCtrl::BreedingMenu()
         ml->dy = 0;
         ml->my = 0;
         imp = saveData->impItemList;
-        for ( int i = 26; i < 42; i++ )
+        for ( i = 26; i < 42; i++ )
         {
             if ( imp[i] > 0 )
             {
@@ -17718,7 +17718,7 @@ void ccMenuCtrl::BreedingMenu()
         imp = saveData->impItemList;
         my = 0;
         mn = 0;
-        for ( int i = 26; i < 42; i++ )
+        for ( i = 26; i < 42; i++ )
         {
             if ( imp[i] > 0 )
             {
@@ -17806,7 +17806,7 @@ void ccMenuCtrl::BreedingMenu()
     case 3:
         if ( menuStatus == 0 )
         {
-            strcpy( str, ccKanjiStrSeparate( breedingMenuHelp[0], 0 ) );
+            strcpy( str, ccKanjiStrSeparate( breedingMenuHelp[1], 0 ) );
             dec2sjis( waitCount, strn, 16, 0 );
             strcat( str, strn );
             strcat( str, " #G" );
