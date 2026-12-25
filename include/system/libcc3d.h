@@ -1569,6 +1569,31 @@ void ccModelDmaTag_SetST( _sceDmaTag *dp, unsigned int vertexNum, unsigned short
 #define ccVu0WaitDone() \
     asm __volatile__( "vu0done: nop \n nop \n nop \n nop \n nop \n nop \n bc2t vu0done \n nop" )
 
+// converts a fixed-point integer with no fraction bits to a float with VU0's vitof0 (invented name: the engine's
+// own macro isn't recorded). Retail has `qmtc2; vitof0.x $vf1x,$vf1x; qmfc2` in ccMorpher::Modify; a C cast of
+// an integer emits cvt.s.w, never a VU0 move
+// RULE-EXCEPTION: R18, an original asm helper: VU0 moves and a VU0 conversion (AGENTS.md, R18 ruling)
+#define ccVu0ItoF0( f, i ) \
+    asm __volatile__( "qmtc2 %1, $vf1 \n vitof0.x $vf1x, $vf1x \n qmfc2 %0, $vf1" : "=r"( f ) : "r"( i ) )
+
+// blends num vertices toward targetNum other sets of them (invented name: ccMorpher::Modify's loop, the only
+// one). Retail walks the source vertices with unaligned quadword loads and, for every target, accumulates the
+// difference times the target's weight in HI/LO with `psubh`/`pmaddh`: MWCC has no C form for the EE's parallel
+// integer instructions. tbl holds each target's packed weight and vertex pointer
+// RULE-EXCEPTION: R18, an original asm helper: its instructions are the EE's MMI ones (AGENTS.md, R18 ruling)
+#define ccBlendVertices( dst, src, tbl, targetNum, num ) \
+    asm __volatile__( "addu $t1, $zero, %4 \n dsll $t1, $t1, 1 \n addu $t1, $t1, %4 \n dsll $t1, $t1, 1 \n" \
+                      "addu $t1, $t1, %0 \n addu $t6, $zero, %3 \n dsll $t6, $t6, 4 \n addu $t6, $t6, %2 \n" \
+                      "morphvtx: ldl $t0, 7(%1) \n ldr $t0, 0(%1) \n addiu %1, %1, 6 \n addu $t4, $zero, %2 \n" \
+                      "pmthi $zero \n pmtlo $zero \n pextlh $t0, $zero, $t0 \n" \
+                      "morphtgt: lw $t2, 8($t4) \n ld $t3, 0($t4) \n addiu $t2, $t2, 6 \n ldl $t5, 1($t2) \n" \
+                      "ldr $t5, -6($t2) \n sw $t2, 8($t4) \n addiu $t4, $t4, 16 \n pextlh $t3, $zero, $t3 \n" \
+                      "pextlh $t5, $zero, $t5 \n psubh $t5, $t5, $t0 \n pmaddh $t5, $t5, $t3 \n bne $t4, $t6, morphtgt \n" \
+                      "addiu %0, %0, 6 \n psraw $t5, $t5, 12 \n paddsh $t5, $t5, $t0 \n" \
+                      "ppach $t5, $zero, $t5 \n sh $t5, -6(%0) \n dsrl $t5, $t5, 16 \n sh $t5, -4(%0) \n" \
+                      "dsrl $t5, $t5, 16 \n sh $t5, -2(%0) \n bne %0, $t1, morphvtx" \
+                      : : "r"( dst ), "r"( src ), "r"( tbl ), "r"( targetNum ), "r"( num ) )
+
 // sets VU0's microprogram address register vi27 for the next vcallmsr (invented name). Retail has
 // `ctc2 reg,$vi27` once, in _ccCheckBoundingBoxEx; MWCC emits COP2 moves only from assembly
 // RULE-EXCEPTION: R18, an original asm helper: its one instruction is a VU0 control move (AGENTS.md, R18 ruling)

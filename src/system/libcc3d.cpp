@@ -2562,28 +2562,119 @@ void ccMorpher::SetTargetNum( int num )
 ccMorpher::Modify
 ================
 */
-#ifdef NON_MATCHING // 0013af10 Modify__9ccMorpherFP16ccDrawModelParam
+// invented name: a short coordinate as a float, converted by VU0
+static inline float ccItoF0( int i )
+{
+    float f;
+
+    ccVu0ItoF0( f, i );
+    return f;
+}
+
+// invented name: the model's vertices to write to, a copy in the layer's packet work unless the draw already
+// has one, and the ones to read; 0 when there is no packet work
+static inline int ccGetRWVertex( ccDrawModelParam *param, ccModelDmaVertex *&v0, ccModelDmaVertex *&v1 )
+{
+    unsigned int size;
+
+    if ( !( param->rwflag & 1 ) )
+    {
+        size = ( param->vertexNum * sizeof( ccModelDmaVertex ) + 15 ) & ~15;
+        v1 = (ccModelDmaVertex *)param->layer->packetCtrl.GetWork( size );
+        if ( v1 )
+        {
+            ( (u_long128 *)v1 )[( size >> 4 ) - 1] = 0;
+            param->rwflag |= 1;
+            v0 = param->vertexData;
+            param->vertexData = v1;
+            param->dmaTagData = 0;
+            return 1;
+        }
+        return 0;
+    }
+    v1 = param->vertexData;
+    v0 = v1;
+    return 1;
+}
+
+/*
+================
+ccMorpher::Modify
+================
+*/
+#ifdef NON_MATCHING // 0013af10 Modify__9ccMorpherFP16ccDrawModelParam OPEN: 167 of 222 words, register/schedule: the same instructions but for the registers; retail keeps the rescaling loop to t9 and s3 and saves one register fewer, and ors the weight halves in the other order
 void ccMorpher::Modify( ccDrawModelParam *param )
 {
-    // unsigned long lrate;                     // t1
-    // float frate;                             // sp+80
-    // unsigned int j;                          // t7
-    // unsigned int vnum;                       // t6
-    // ccModelDmaVertex *vdata;                 // t4
-    // unsigned int k;                          // t3
-    // ccMmat *l_mmat;                          // t2
-    // unsigned int l_mmatNum;                  // t1
-    // float l_scale;                           // sp+80
-    // ccModelChunk *modelChunk;                // t0
-    // ccModel *targetModel;                    // a3
-    // int i;                                   // a2
-    // int vnum;                                // v0
-    // int num;                                 // v0
-    // ccMorphTarget *tbl;                      // a1
-    // S *s;                                    // v0
-    // ccModelDmaVertex *v1;                    // v0
-    // ccModelDmaVertex *v0;                    // v0
-    // TODO
+    struct S
+    {
+        ttbl tbl[16];
+    };
+
+    int i;
+    int num;
+    int vnum;
+    ccMorphTarget *tbl;
+    ccModel *targetModel;
+    ccModelChunk *modelChunk;
+    float l_scale;
+    float frate;
+    unsigned int l_mmatNum;
+    ccMmat *l_mmat;
+    unsigned int k;
+    unsigned int j;
+    unsigned long lrate;
+    ccModelDmaVertex *vdata;
+    S *s;
+    ccModelDmaVertex *v0;
+    ccModelDmaVertex *v1;
+
+    if ( targetNum == 0 )
+    {
+        return;
+    }
+    if ( !ccGetRWVertex( param, v0, v1 ) )
+    {
+        return;
+    }
+    tbl = targetTbl;
+    s = (S *)ccSpadAlloc( sizeof( S ) );
+    num = targetNum;
+    vnum = param->vertexNum;
+    for ( i = 0; i < num; i++ )
+    {
+        targetModel = tbl[i].targetModel;
+        s->tbl[i].vertex = targetModel->mmat[param->mmatNum].vertexData;
+        if ( targetModel->index )
+        {
+            modelChunk = (ccModelChunk *)targetModel->index->chunk;
+            if ( modelChunk->vertexScale != param->vertexScale )
+            {
+                l_scale = targetModel->vertexScale;
+                frate = l_scale / param->vertexScale;
+                l_mmatNum = targetModel->mmatNum;
+                l_mmat = targetModel->mmat;
+                for ( k = 0; k < l_mmatNum; k++, l_mmat++ )
+                {
+                    vdata = l_mmat->vertexData;
+                    unsigned int vnum = l_mmat->vertexNum;
+
+                    for ( j = 0; j < vnum; j++ )
+                    {
+                        vdata[j].x = ccFtoI0( frate * ccItoF0( vdata[j].x ) );
+                        vdata[j].y = ccFtoI0( frate * ccItoF0( vdata[j].y ) );
+                        vdata[j].z = ccFtoI0( frate * ccItoF0( vdata[j].z ) );
+                    }
+                }
+                modelChunk->vertexScale = param->vertexScale;
+                targetModel->vertexScale = param->vertexScale;
+            }
+        }
+        ccVu0FtoI12( lrate, tbl[i].rate );
+        lrate = ( ( lrate << 16 | lrate ) << 16 ) | lrate;
+        s->tbl[i].rate = lrate;
+    }
+    ccBlendVertices( v1, v0, s->tbl, num, vnum );
+    ccSpadFree( s );
 }
 #endif
 
