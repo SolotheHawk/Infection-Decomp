@@ -11,6 +11,8 @@
 #include "system/libccs.h"
 #include "source/mother.h"
 #include "system/ungzip.h"
+#include "system/sysmem.h"
+#include "system/thread.h"
 
 class ccTscb;
 class ccStream;
@@ -33,6 +35,23 @@ public:
     void GzipDecodeThread( ccTscb *tsm );
     void WaitEnd();
     ccStreamLoadPlay();
+    // inline: retail has no copy of it
+    ~ccStreamLoadPlay()
+    {
+        if ( tsm0 )
+        {
+            ccDeleteThread( tsm0 );
+        }
+        if ( tsm1 )
+        {
+            ccDeleteThread( tsm1 );
+        }
+        if ( flag )
+        {
+            ccFree( adrs );
+            ccFree( adrs2 );
+        }
+    }
     void searchPreLoad();
 
     ccStreamReader reader;                       // 0x00
