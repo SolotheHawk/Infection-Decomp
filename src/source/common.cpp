@@ -3473,11 +3473,6 @@ ccBossParamData *ccGetBossParam( int i )
     return &bossTbl[i];
 }
 
-/*
-================
-ccExpDistributor
-================
-*/
 // invented name: takes n off the erosion rate, down to 0 (retail loads saveData
 // once and files both statements under the caller's line)
 static inline void ccSubErosion( ccSaveData *s, int n )
@@ -3489,6 +3484,11 @@ static inline void ccSubErosion( ccSaveData *s, int n )
     }
 }
 
+/*
+================
+ccExpDistributor
+================
+*/
 #ifdef NON_MATCHING // 00571290 ccExpDistributor__Fs OPEN: 13 of 147 words, register/schedule: retail keeps the spc branch's exp in s3 and pc in v0 (the recorded v0 of a value set from an inline; ccGetPartyChar gives 18); the erosion clamp as a helper closed the rest
 void ccExpDistributor( short lv )
 {
