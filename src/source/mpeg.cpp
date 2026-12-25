@@ -49,7 +49,7 @@ static int readMpeg( VideoDec *vd, ReadBuf *rb, StrFile *file );
 ccDecodeMpeg
 ================
 */
-#ifdef NON_MATCHING // 00409df0 ccDecodeMpeg__FPcUi OPEN: 2 of 107 words, register/schedule: retail forms the address of argp before the byte store
+#ifdef NON_MATCHING // 00409df0 ccDecodeMpeg__FPcUi OPEN: 2 of 107 words, register/schedule: retail forms the address of argp before storing its first byte; lines: our argp store and sceDevctl share retail's lines
 int ccDecodeMpeg( char *name, unsigned int flag )
 {
     unsigned char argp[16];                  // sp+64
@@ -365,12 +365,12 @@ int voBufIsFull( VoBuf *f )
 setImageTag
 ================
 */
-#ifdef NON_MATCHING // 0040a940 setImageTag__FPUiPviii OPEN: 101 of 253 words, register/schedule: saved registers allocate differently (mbx/dbp/image_w/image_h)
+#ifdef NON_MATCHING // 0040a940 setImageTag__FPUiPviii OPEN: 102 of 253 words, register/schedule: saved registers allocate differently (index, image_w, image_h, mbx, dbp), retail scales image_w and image_h before sceGifPkEnd where ours does it at their use, and loads the 16 of TRXREG after the register number; lines: retail's two one-word lines before sceGifPkEnd are the two scalings
 void setImageTag( unsigned int *tags, void *image, int index, int image_w, int image_h )
 {
     sceGifPacket packet;                     // sp+144
-    int mby = image_h >> 4;                  // s0
     int mbx = image_w >> 4;                  // s6
+    int mby = image_h >> 4;                  // s0
     unsigned long giftag[2] = { 0x1000000000000000, 0xe };      // sp+160
     unsigned long giftag_eop[2] = { 0x1000000000008000, 0xe };  // sp+176
     int spos[4];                             // sp+192
@@ -422,6 +422,8 @@ void setImageTag( unsigned int *tags, void *image, int index, int image_w, int i
             }
         }
     }
+    image_w *= 16;
+    image_h *= 16;
     sceGifPkEnd( &packet, 0, 0, 0 );
     ccLayer::active->view->GetScreenClip( spos );
     sceGifPkOpenGifTag( &packet, *(u_long128 *)giftag_eop );
@@ -434,7 +436,7 @@ void setImageTag( unsigned int *tags, void *image, int index, int image_w, int i
     sceGifPkAddGsAD( &packet, 0, 0x116 );
     sceGifPkAddGsAD( &packet, 3, 0x80008 );
     sceGifPkAddGsAD( &packet, 5, (long)spos[0] | (long)spos[1] << 16 );
-    sceGifPkAddGsAD( &packet, 3, (long)( image_w * 16 + 8 ) | (long)( image_h * 16 + 8 ) << 16 );
+    sceGifPkAddGsAD( &packet, 3, (long)( image_w + 8 ) | (long)( image_h + 8 ) << 16 );
     sceGifPkAddGsAD( &packet, 5, (long)spos[2] | (long)spos[3] << 16 );
     sceGifPkCloseGifTag( &packet );
     sceGifPkTerminate( &packet );
@@ -549,7 +551,7 @@ void endDisplay()
 videoCallback
 ================
 */
-#ifdef NON_MATCHING // 0040b010 videoCallback__FP7sceMpegP16sceMpegCbDataStrPv OPEN: 7 of 75 words, register/schedule: retail keeps ps1 in s0 and s0 in v0, ours the reverse
+#ifdef NON_MATCHING // 0040b010 videoCallback__FP7sceMpegP16sceMpegCbDataStrPv OPEN: 7 of 75 words, register/schedule: retail keeps data (ps1) in s0 and the recorded local s0 in s3 (ours swapped); lines: same statements
 int videoCallback( sceMpeg *, sceMpegCbDataStr *str, void *data )
 {
     int s0;                                  // v0
