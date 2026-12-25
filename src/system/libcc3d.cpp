@@ -1056,7 +1056,7 @@ void ccCoord::SetMatrix_PosRotZYX( float *pos, float *rot )
 ccCoord::_SetLWMatrix
 ================
 */
-#ifdef NON_MATCHING // 00138380 _SetLWMatrix__7ccCoordFv OPEN: 20 of 66 words, register/schedule: structure and every VU0 word match (words 66/65); retail keeps the flag, parent pointer and loop test in t0 where the compiler picks v1, tests the flag with lb (signed) where matCalcSW (unsigned char) gives lbu, and has a `move t0,zero` before the stores that no source here explains: the hand-written look (t0, lb, unscheduled nops) suggests the original was an asm routine
+#ifdef NON_MATCHING // 00138380 _SetLWMatrix__7ccCoordFv OPEN: 20 of 66 words, register/schedule: every VU0 word matches, but retail keeps the flag, parent pointer and loop test in t0, reads the unsigned flag with lb, has a `move t0,zero` nothing here explains and records no local where a C body needs three: the evidence is that the original was written in assembly
 void ccCoord::_SetLWMatrix()
 {
     ccCoord *c;
