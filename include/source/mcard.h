@@ -10,6 +10,26 @@
 
 #include "sdk/sce.h"
 
+// libmc, as far as this module calls it (no SDK headers survive)
+extern "C"
+{
+int sceMcInit( void );
+int sceMcGetInfo( int port, int slot, int *type, int *free, int *format );
+int sceMcOpen( int port, int slot, const char *name, int mode );
+int sceMcClose( int fd );
+int sceMcRead( int fd, void *buf, int size );
+int sceMcWrite( int fd, const void *buf, int size );
+int sceMcFlush( int fd );
+int sceMcMkdir( int port, int slot, const char *name );
+int sceMcChdir( int port, int slot, const char *name, char *pwd );
+int sceMcGetDir( int port, int slot, const char *name, unsigned int mode, int maxent, sceMcTblGetDir *table );
+int sceMcSync( int mode, int *cmd, int *result );
+int sceMcFormat( int port, int slot );
+}
+
+// the result of a card operation that did not fail (invented name)
+#define MCERR_OK ( -777 )
+
 
 struct MC_INFO
 {   // size 0x14
