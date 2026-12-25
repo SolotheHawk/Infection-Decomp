@@ -2142,7 +2142,8 @@ void ccStream::InitScene( ccLayer *layer, ccDrawEnv *drawEnv )
     }
     for ( j = 0; j < l_chunkIndexNum; j++ )
     {
-        switch ( l_chunkIndexTbl[ j ].ccstag )
+        index = &l_chunkIndexTbl[ j ];
+        switch ( index->ccstag )
         {
         case 0x0900:
             clump = (ccClump *)l_anmIndex[ j ].subst;
