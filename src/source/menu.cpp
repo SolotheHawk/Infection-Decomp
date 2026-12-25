@@ -934,7 +934,7 @@ static inline void ccSetSpriteAlpha4( ccSprite *s, int a )
 ccMenuCtrl::Disp
 ================
 */
-#ifdef NON_MATCHING // 0051cfb0 Disp__10ccMenuCtrlFv OPEN: 3469 of 5408 words, register/schedule: the saved registers are permuted (this in s4, retail s0) and a flag retail spills stays in a register
+#ifdef NON_MATCHING // 0051cfb0 Disp__10ccMenuCtrlFv OPEN: 3393 of 5408 words, register/schedule: the saved registers are permuted (this in s4, retail s0) and a flag retail spills stays in a register
 void ccMenuCtrl::Disp()
 {
     int bc;
@@ -972,7 +972,6 @@ void ccMenuCtrl::Disp()
     int ela;
     int tpc;
     int pcnt;
-    ccBossParam *ep;
     float rot;
     float d;
     float xs;
@@ -1310,6 +1309,10 @@ void ccMenuCtrl::Disp()
         menuDrain->MakePacket( 0, 1 );
         if ( saveData->erosion >= 60 )
         {
+            int cnt;
+            float spd;
+            int a;
+
             cnt = ccSys->count % 25;
             if ( cnt > 12 )
             {
@@ -1339,6 +1342,8 @@ void ccMenuCtrl::Disp()
         menuDrain->SetSource( 0, 0, 2 );
         menuDrain->SetDrawSize( 40.0f, 72.0f );
         menuDrain->SetSrcSize( 40, 72 );
+        int cnt;
+
         cnt = ccSys->count % 49;
         if ( cnt > 24 )
         {
@@ -2176,13 +2181,15 @@ void ccMenuCtrl::Disp()
                         }
                         if ( cmnd->base->type & 0x60 )
                         {
-                            pcnt = ( (ccEnemyParam *)cmnd->personality )
-                                       ->PPcount;
+                            ccEnemyParam *ep = (ccEnemyParam *)cmnd->personality;
+
+                            pcnt = ep->PPcount;
                         }
                         else if ( cmnd->base->type & 0x80 )
                         {
-                            pcnt = ( (ccEnemyParam *)cmnd->personality )
-                                       ->PPcount;
+                            ccBossParam *ep = (ccBossParam *)cmnd->personality;
+
+                            pcnt = ep->PPcount;
                         }
                         if ( pcnt && pcnt < 240 )
                         {
