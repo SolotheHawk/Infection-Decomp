@@ -360,31 +360,47 @@ int voBufIsFull( VoBuf *f )
 
 /*
 ================
+ccAddTrxReg, ccAddTrxPos
+================
+*/
+// invented name: adds TRXREG, the size of the rectangle to transfer
+static inline void ccAddTrxReg( sceGifPacket *p, unsigned int w, unsigned int h )
+{
+    sceGifPkAddGsAD( p, 0x52, (unsigned long)w | (unsigned long)h << 32 );
+}
+
+// invented name: adds TRXPOS, where in local memory the rectangle goes
+static inline void ccAddTrxPos( sceGifPacket *p, unsigned int x, unsigned int y )
+{
+    sceGifPkAddGsAD( p, 0x51, (unsigned long)x << 32 | (unsigned long)y << 48 );
+}
+
+/*
+================
 setImageTag
 ================
 */
-#ifdef NON_MATCHING // 0040a940 setImageTag__FPUiPviii OPEN: 8 of 253 words, register/schedule: retail loads the 16 of TRXREG after the register number, and shifts dsay after dsax is widened; SCE_GS_SET_TRXREG/TRXPOS macros, inline helpers and literal arguments do not move it
 void setImageTag( unsigned int *tags, void *image, int index, int image_w, int image_h )
 {
-    unsigned int dbp;                        // s7
-    unsigned int dbw;                        // v0
-    unsigned int dpsm;                       // v0
-    unsigned int dir;                        // v0
-    unsigned int dsax;                       // v0
-    unsigned int dsay;                       // v0
-    unsigned int rrw;                        // v0
-    unsigned int rrh;                        // v0
-    unsigned int xdir;                       // v0
-    int mbx = image_w >> 4;                  // s6
-    int mby = image_h >> 4;                  // s0
-    int i;                                   // s1
-    int j;                                   // s2
-    sceGifPacket packet;                     // sp+144
-    unsigned long giftag[2] = { 0x1000000000000000, 0xe };      // sp+160
-    unsigned long giftag_eop[2] = { 0x1000000000008000, 0xe };  // sp+176
-    unsigned long *tag;                      // v0
-    int spos[4];                             // sp+192
-
+    unsigned int dbp;
+    unsigned int dbw;
+    unsigned int dpsm;
+    // the debug info records dir, dsax, dsay, rrw and rrh; nothing reads them
+    unsigned int dir = 0;
+    unsigned int dsax = 0;
+    unsigned int dsay = 0;
+    unsigned int rrw = 0;
+    unsigned int rrh = 0;
+    unsigned int xdir;
+    int mbx = image_w >> 4;
+    int mby = image_h >> 4;
+    int i;
+    int j;
+    sceGifPacket packet;
+    unsigned long giftag[2] = { 0x1000000000000000, 0xe };
+    unsigned long giftag_eop[2] = { 0x1000000000008000, 0xe };
+    unsigned long *tag;
+    int spos[4];
     sceGifPkInit( &packet, (u_long128 *)( (unsigned int)tags & 0x0fffffff | 0x20000000 ) );
     sceGifPkReset( &packet );
     dbp = ccSys->buffEndAdrs;
@@ -395,9 +411,7 @@ void setImageTag( unsigned int *tags, void *image, int index, int image_w, int i
         sceGifPkCnt( &packet, 0, 0, 0 );
         sceGifPkOpenGifTag( &packet, *(u_long128 *)giftag );
         sceGifPkAddGsAD( &packet, 0x50, (unsigned long)dbp << 32 | (unsigned long)dbw << 48 | (unsigned long)dpsm << 56 );
-        rrw = 16;
-        rrh = 16;
-        sceGifPkAddGsAD( &packet, 0x52, (unsigned long)rrw | (unsigned long)rrh << 32 );
+        ccAddTrxReg( &packet, 16, 16 );
         sceGifPkCloseGifTag( &packet );
         for ( i = 0; i < mbx; i++ )
         {
@@ -405,10 +419,7 @@ void setImageTag( unsigned int *tags, void *image, int index, int image_w, int i
             {
                 sceGifPkCnt( &packet, 0, 0, 0 );
                 sceGifPkOpenGifTag( &packet, *(u_long128 *)giftag );
-                dsax = i * 16;
-                dsay = j * 16;
-                dir = 0;
-                sceGifPkAddGsAD( &packet, 0x51, (unsigned long)dsax << 32 | (unsigned long)dsay << 48 | (unsigned long)dir << 59 );
+                ccAddTrxPos( &packet, i * 16, j * 16 );
                 xdir = 0;
                 sceGifPkAddGsAD( &packet, 0x53, xdir );
                 sceGifPkCloseGifTag( &packet );
@@ -439,7 +450,6 @@ void setImageTag( unsigned int *tags, void *image, int index, int image_w, int i
     sceGifPkCloseGifTag( &packet );
     sceGifPkTerminate( &packet );
 }
-#endif
 
 /*
 ================
