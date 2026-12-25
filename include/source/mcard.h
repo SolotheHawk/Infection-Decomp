@@ -27,8 +27,17 @@ int sceMcSync( int mode, int *cmd, int *result );
 int sceMcFormat( int port, int slot );
 }
 
+// sceMcOpen's modes (the SDK's names; no header survives)
+#define SCE_RDWR 0x0003
+#define SCE_CREAT 0x0200
+
 // the result of a card operation that did not fail (invented name)
 #define MCERR_OK ( -777 )
+// CheckPort's result for a card that can be saved to (invented name); the
+// other results are the MCPORT_ values of sdmng.h
+#define MCPORT_READY ( -1 )
+// the free clusters a card needs for the game's save (invented name)
+#define MC_SAVE_CLUSTERS 685
 
 
 struct MC_INFO

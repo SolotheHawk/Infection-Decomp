@@ -73,6 +73,7 @@ ccStreamLoadPlay::ccStreamLoadPlay()
     {
         ccsTbl[i].adrs = 0;
     }
+    // the first four were cleared by the loop above
     for ( int i = 0; i < 4; i++ )
     {
         ccsTbl[i].adrs = 0;
@@ -185,6 +186,7 @@ ccStreamLoadPlay::ExitScene
 */
 void ccStreamLoadPlay::ExitScene()
 {
+    // the test decides nothing: exitScene is set either way
     if ( ccsTbl[sceneNum].type == -2 )
     {
         exitScene = 1;
@@ -215,6 +217,10 @@ void ccStreamLoadPlay::ReadThread( ccTscb *tsm )
     unsigned int lsn;
     unsigned int sect;
     int rest;
+    // the debug info records these three; nothing reads them
+    int filesize = 0;
+    int loopNum = 0;
+    char *readBuff = 0;
 
     while ( readNum < ccsNum )
     {

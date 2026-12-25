@@ -4,6 +4,7 @@
 #include "source/sdmng.h"
 #include "source/opening.h"
 #include "sdk/libcdvd.h"
+#include "sdk/sifdev.h"
 #include "system/cdvd.h"
 #include "system/sysmem.h"
 #include "system/thread.h"
@@ -14,40 +15,61 @@ static char *mcDirName[4] = {
     "/BASLUS-20267DOTHACK", "/BASLUS-00001DOTHACK",
     "/BASLUS-00002DOTHACK", "/BASLUS-00003DOTHACK"
 };
-static char * mcTitleName[4] = { "\x81" "D\x82\x88\x82\x81\x82\x83\x82\x8b\x81@\x82h\x82m\x82" "e\x82" "d\x82" "b\x82s\x82h\x82n\x82m", "\x81" "D\x82\x88\x82\x81\x82\x83\x82\x8b\x81@\x82l\x82t\x82s\x82`\x82s\x82h\x82n\x82m", "\x81" "D\x82\x88\x82\x81\x82\x83\x82\x8b\x81@\x82n\x82t\x82s\x82" "a\x82q\x82" "d\x82`\x82j", "\x81" "D\x82\x88\x82\x81\x82\x83\x82\x8b\x81@\x82p\x82t\x82`\x82q\x82`\x82m\x82s\x82h\x82m\x82" "d" };
-static int iconBinTbl[12][2] = {
-    /* 0 */ { 0, 89102 },
-    /* 1 */ { 90112, 89166 },
-    /* 2 */ { 180224, 89102 },
-    /* 3 */ { 270336, 88138 },
-    /* 4 */ { 360448, 88202 },
-    /* 5 */ { 450560, 88138 },
-    /* 6 */ { 540672, 80794 },
-    /* 7 */ { 622592, 80858 },
-    /* 8 */ { 704512, 80794 },
-    /* 9 */ { 786432, 80890 },
-    /* 10 */ { 868352, 80954 },
-    /* 11 */ { 950272, 80890 }
+// the icon's title of each volume, in Shift-JIS: .hack//INFECTION, MUTATION,
+// OUTBREAK and QUARANTINE
+static char *mcTitleName[4] = {
+    "\x81" "D\x82\x88\x82\x81\x82\x83\x82\x8b\x81@\x82h\x82m\x82" "e\x82" "d\x82" "b\x82s\x82h\x82n\x82m",
+    "\x81" "D\x82\x88\x82\x81\x82\x83\x82\x8b\x81@\x82l\x82t\x82s\x82`\x82s\x82h\x82n\x82m",
+    "\x81" "D\x82\x88\x82\x81\x82\x83\x82\x8b\x81@\x82n\x82t\x82s\x82" "a\x82q\x82" "d\x82`\x82j",
+    "\x81" "D\x82\x88\x82\x81\x82\x83\x82\x8b\x81@\x82p\x82t\x82`\x82q\x82`\x82m\x82s\x82h\x82m\x82" "d"
 };
-static char * iconName[12] = { "icon10.ico", "icon11.ico", "icon12.ico", "icon20.ico", "icon21.ico", "icon22.ico", "icon30.ico", "icon31.ico", "icon32.ico", "icon40.ico", "icon41.ico", "icon42.ico" };
+// where each volume's three icons are in ICON.BIN: offset and size
+static int iconBinTbl[12][2] = {
+    { 0, 89102 },
+    { 90112, 89166 },
+    { 180224, 89102 },
+    { 270336, 88138 },
+    { 360448, 88202 },
+    { 450560, 88138 },
+    { 540672, 80794 },
+    { 622592, 80858 },
+    { 704512, 80794 },
+    { 786432, 80890 },
+    { 868352, 80954 },
+    { 950272, 80890 }
+};
+// the names the icons take on the card: list, copy and delete views
+static char *iconName[12] = {
+    "icon10.ico", "icon11.ico", "icon12.ico",
+    "icon20.ico", "icon21.ico", "icon22.ico",
+    "icon30.ico", "icon31.ico", "icon32.ico",
+    "icon40.ico", "icon41.ico", "icon42.ico"
+};
+// the icon's background and lights, as icon.sys holds them
 static int bgcolor[4][4] = {
-    /* 0 */ { 128, 0, 0, 0 },
-    /* 1 */ { 0, 128, 0, 0 },
-    /* 2 */ { 0, 0, 128, 0 },
-    /* 3 */ { 128, 128, 128, 0 }
+    { 128, 0, 0, 0 },
+    { 0, 128, 0, 0 },
+    { 0, 0, 128, 0 },
+    { 128, 128, 128, 0 }
 };
 static float lightdir[3][4] = {
-    /* 0 */ { 0.5f, 0.5f, 0.5f, 0.0f },
-    /* 1 */ { 0.0f, -0.4f, -0.1f, 0.0f },
-    /* 2 */ { -0.5f, -0.5f, 0.5f, 0.0f }
+    { 0.5f, 0.5f, 0.5f, 0.0f },
+    { 0.0f, -0.4f, -0.1f, 0.0f },
+    { -0.5f, -0.5f, 0.5f, 0.0f }
 };
 static float lightcol[3][4] = {
-    /* 0 */ { 0.48f, 0.48f, 0.03f, 0.0f },
-    /* 1 */ { 0.5f, 0.33f, 0.2f, 0.0f },
-    /* 2 */ { 0.14f, 0.14f, 0.38f, 0.0f }
+    { 0.48f, 0.48f, 0.03f, 0.0f },
+    { 0.5f, 0.33f, 0.2f, 0.0f },
+    { 0.14f, 0.14f, 0.38f, 0.0f }
 };
 static float ambient[4] = { 0.5f, 0.5f, 0.5f, 0.0f };
-static char * mcFname[14] = { "BISLPS-00000HUCKER", "dhdata01", "dhdata02", "dhdata03", "dhdata04", "dhdata05", "dhdata06", "dhdata07", "dhdata08", "dhdata09", "dhdata10", "dhdata11", "dhdata12", "dhdata13" };
+// the save files' names; DataWrite and DataRead number them from 1
+static char *mcFname[14] = {
+    "BISLPS-00000HUCKER",
+    "dhdata01", "dhdata02", "dhdata03", "dhdata04", "dhdata05",
+    "dhdata06", "dhdata07", "dhdata08", "dhdata09", "dhdata10",
+    "dhdata11", "dhdata12", "dhdata13"
+};
 static sceMcTblGetDir dirTbl[24];
 
 ccMcard *ccMc;
@@ -67,6 +89,7 @@ void ccMcardInit()
     case 0:
         ccMc = new ccMcard;
         break;
+    // libmc did not start: ccMc stays unset
     case -101:
     case -120:
     case -121:
@@ -98,6 +121,7 @@ int ccMcard::getInfo( int portNum, int slot )
     MC_INFO *info;
     int ret;
 
+    // ask twice, until two answers in a row agree
     info = &port[portNum];
     while ( 1 )
     {
@@ -194,6 +218,7 @@ int ccMcard::MakeDir( int portNum, int slot )
     int dataSiz;
     ccSaveData *dummyData;
 
+    // the directory and the icons go to slot 0, whatever slot is
     strcpy( dirName, mcDirName[volumeNum - 1] );
     strcpy( fname, dirName );
     ret = sceMcMkdir( portNum, 0, fname );
@@ -207,7 +232,7 @@ int ccMcard::MakeDir( int portNum, int slot )
     }
     strcpy( iconsysname, fname );
     strcat( iconsysname, "/icon.sys" );
-    fd = sceMcOpen( portNum, 0, iconsysname, 0x203 );
+    fd = sceMcOpen( portNum, 0, iconsysname, SCE_CREAT | SCE_RDWR );
     while ( !sceMcSync( 1, 0, &fd ) )
     {
         ccBreathThread( 1 );
@@ -264,7 +289,7 @@ int ccMcard::MakeDir( int portNum, int slot )
         strcpy( writeFile, dirName );
         strcat( writeFile, "/" );
         strcat( writeFile, iconName[( volumeNum - 1 ) * 3 + i] );
-        ret = sceMcOpen( portNum, 0, writeFile, 0x203 );
+        ret = sceMcOpen( portNum, 0, writeFile, SCE_CREAT | SCE_RDWR );
         if ( !ret )
         {
             while ( !sceMcSync( 1, 0, &fd ) )
@@ -356,6 +381,8 @@ int ccMcard::DataWrite( int portNum, int slot, int fileNum, void *buf, int size 
     int result;
     int ret;
 
+    // errorCheck is told the step that failed: 0 read, 1 write, 2 open,
+    // 3 the open's result when reading, 4 close, 5 the close's result
     errCode = 0;
     if ( fileNum > 12 )
     {
@@ -365,7 +392,7 @@ int ccMcard::DataWrite( int portNum, int slot, int fileNum, void *buf, int size 
     strcpy( openFile, dirName );
     strcat( openFile, "/" );
     strcat( openFile, mcFname[fileNum + 1] );
-    ret = sceMcOpen( portNum, slot, openFile, 0x203 );
+    ret = sceMcOpen( portNum, slot, openFile, SCE_CREAT | SCE_RDWR );
     if ( !ret )
     {
         while ( !sceMcSync( 1, 0, &fd ) )
@@ -443,10 +470,11 @@ int ccMcard::SaveSys( int portNum, int slot, void *buf, int size )
     int result;
     int ret;
 
+    // the system file is named after its directory
     errCode = 0;
     strcpy( openFile, mcDirName[volumeNum - 1] );
     strcat( openFile, mcDirName[volumeNum - 1] );
-    ret = sceMcOpen( portNum, slot, openFile, 0x203 );
+    ret = sceMcOpen( portNum, slot, openFile, SCE_CREAT | SCE_RDWR );
     if ( !ret )
     {
         while ( !sceMcSync( 1, 0, &fd ) )
@@ -525,6 +553,7 @@ int ccMcard::DataRead( int portNum, int slot, int fileNum, void *buf, int size, 
     int result;
     int ret;
 
+    // vol: the volume whose save is read, not always the one running
     errCode = 0;
     if ( fileNum > 12 )
     {
@@ -533,7 +562,7 @@ int ccMcard::DataRead( int portNum, int slot, int fileNum, void *buf, int size, 
     strcpy( openFile, mcDirName[vol - 1] );
     strcat( openFile, "/" );
     strcat( openFile, mcFname[fileNum + 1] );
-    ret = sceMcOpen( portNum, slot, openFile, 3 );
+    ret = sceMcOpen( portNum, slot, openFile, SCE_RDWR );
     if ( !ret )
     {
         while ( !sceMcSync( 1, 0, &fd ) )
@@ -614,7 +643,7 @@ int ccMcard::ReadSys( int portNum, int slot, void *buf, int size, int vol )
     errCode = 0;
     strcpy( openFile, mcDirName[vol - 1] );
     strcat( openFile, mcDirName[vol - 1] );
-    ret = sceMcOpen( portNum, slot, openFile, 1 );
+    ret = sceMcOpen( portNum, slot, openFile, SCE_RDONLY );
     if ( !ret )
     {
         while ( !sceMcSync( 1, 0, &fd ) )
@@ -663,6 +692,7 @@ int ccMcard::ReadSys( int portNum, int slot, void *buf, int size, int vol )
     }
     else
     {
+        // unlike the other three, no wait for the failed open
         errorCheck( 2, ret );
         errCode = -1;
     }
@@ -694,6 +724,7 @@ int ccMcard::CheckPort( int portNum, int slot )
     int totalB;
     int totalC;
 
+    // -10 and below: the card is gone
     result = getInfo( portNum, slot );
     if ( result < -10 )
     {
@@ -791,16 +822,18 @@ int ccMcard::CheckPort( int portNum, int slot )
                                 }
                                 totalB = ( result - 1 ) / 2;
                                 totalC = 2;
+                                // the files, two directory entries to a
+                                // cluster, and the directory itself
                                 total = totalA + totalB + totalC;
-                                if ( total == 685 )
+                                if ( total == MC_SAVE_CLUSTERS )
                                 {
-                                    return -1;
+                                    return MCPORT_READY;
                                 }
-                                if ( info->free < 685 - total )
+                                if ( info->free < MC_SAVE_CLUSTERS - total )
                                 {
                                     return MCPORT_FULL;
                                 }
-                                return -1;
+                                return MCPORT_READY;
                             }
                             while ( !sceMcSync( 1, 0, &result ) )
                             {
@@ -815,7 +848,7 @@ int ccMcard::CheckPort( int portNum, int slot )
                 }
             }
         }
-        if ( info->free < 685 )
+        if ( info->free < MC_SAVE_CLUSTERS )
         {
             return MCPORT_FULL;
         }
@@ -829,7 +862,7 @@ int ccMcard::CheckPort( int portNum, int slot )
     {
         return MCPORT_NOFORMAT;
     }
-    if ( info->free < 685 )
+    if ( info->free < MC_SAVE_CLUSTERS )
     {
         return MCPORT_FULL;
     }
