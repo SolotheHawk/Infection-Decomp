@@ -829,8 +829,8 @@ void ccBufferSampling::MakePacket( ccLayer *layer )
 ccDLSortNode::StoreDLNode
 ================
 */
-#ifdef NON_MATCHING // 00108100 StoreDLNode__12ccDLSortNodeFP16ccDrawPacketCtrl MATCH-PENDING: R17, exact only with auto-inlining switched off around it: the compiler accepts its 5 statements (the limit is 15) and expands the recursion, while retail expands its neighbours (Init, Refresh, Add) and never this one
-#pragma auto_inline off
+#ifdef NON_MATCHING // 00108100 StoreDLNode__12ccDLSortNodeFP16ccDrawPacketCtrl MATCH-PENDING: R17, exact only with inlining switched off for it (dont_inline). Two facts agree with such a pragma: retail never expands its recursion (the compiler accepts its 5 statements; the limit is 15), and it calls the inline AddPacketBack, whose out-of-line copy exists for this one call
+#pragma dont_inline on
 void ccDLSortNode::StoreDLNode( ccDrawPacketCtrl *packetCtrl )
 {
     if ( front )
@@ -843,7 +843,7 @@ void ccDLSortNode::StoreDLNode( ccDrawPacketCtrl *packetCtrl )
         back->StoreDLNode( packetCtrl );
     }
 }
-#pragma auto_inline reset
+#pragma dont_inline reset
 #endif
 
 // invented name: the next node of the sort buffer, filled
