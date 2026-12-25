@@ -3702,7 +3702,7 @@ void ccAnm::SetAnmCtrlWork( ccAnmCtrlWork *wp, int time )
 }
 
 // invented name: a table of the materials the animation modifies, one set of up to 16 for each, in one block
-static inline ccAnmModifyMatAll *ccNewModifyMatAll( short num )
+static inline ccAnmModifyMatAll *ccNewModifyMatAll( int num )
 {
     ccAnmModifyMatAll *mma;
     unsigned int i;
@@ -3717,6 +3717,12 @@ static inline ccAnmModifyMatAll *ccNewModifyMatAll( short num )
         mma->modifyMatTbl[i].substNum = 0;
     }
     return mma;
+}
+
+// invented name: gives the next modified material its name
+static inline void ccAddModifyName( ccAnmModifyMatAll *mma, char (*name)[30] )
+{
+    mma->modifyMatTbl[mma->matNum++].name = name;
 }
 
 // invented name: adds a material, once, to the set of the modified material that names it
@@ -3739,31 +3745,9 @@ static inline void ccAddModifyMaterial( ccAnmModifyMatAll *mma, ccMaterial *mate
                     return;
                 }
             }
-            tbl[mma->modifyMatTbl[i].substNum++] = material;
+            mma->modifyMatTbl[i].substTbl[mma->modifyMatTbl[i].substNum++] = material;
             return;
         }
-    }
-}
-
-// invented name: adds each of a model's materials to the modified materials of the animation
-static inline void ccAddModelMaterials( ccAnm *anm, ccModel *model )
-{
-    unsigned int i;
-
-    for ( i = 0; i < model->useMatNum; i++ )
-    {
-        ccAddModifyMaterial( anm->modifyMat, model->useMatTbl[i] );
-    }
-}
-
-// invented name: as ccAddModelMaterials, for the model an object has now
-static inline void ccAddObjMaterials( ccAnm *anm, ccObj *obj )
-{
-    unsigned int i;
-
-    for ( i = 0; i < obj->model->useMatNum; i++ )
-    {
-        ccAddModifyMaterial( anm->modifyMat, obj->model->useMatTbl[i] );
     }
 }
 
@@ -3772,12 +3756,12 @@ static inline void ccAddObjMaterials( ccAnm *anm, ccObj *obj )
 ccAnm::SetAnm
 ================
 */
-#ifdef NON_MATCHING // 00150f50 SetAnm__5ccAnmFP10ccAnmChunkUi OPEN: 86 of 836 words, register/schedule: assignment only (frame and calls agree); retail records j in s0; lines: the S rows are inline expansions and the unrolled last loop
 void ccAnm::SetAnm( ccAnmChunk *l_anmChunk, unsigned int )
 {
     static ccModel *modelTbl[64];
     unsigned int i;
     unsigned int j;
+    unsigned int matCnt;    // the debug info has no entry for it: the compiler replaced it with the table's offset
     ccAnmClumpList *cl;
     ccObj *obj;
     ccModel *model;
@@ -3837,10 +3821,9 @@ void ccAnm::SetAnm( ccAnmChunk *l_anmChunk, unsigned int )
         modifyMat = ccNewModifyMatAll( l_anmChunk->matNum );
         for ( i = 0; i < l_indexNum; i++ )
         {
-            index = l_anmIndexTbl[i].index;
-            if ( index->ccstag == 0x200 )
+            if ( l_anmIndexTbl[i].index->ccstag == 0x200 )
             {
-                modifyMat->modifyMatTbl[modifyMat->matNum++].name = &index->name;
+                ccAddModifyName( modifyMat, &l_anmIndexTbl[i].index->name );
             }
         }
     }
@@ -3870,7 +3853,10 @@ void ccAnm::SetAnm( ccAnmChunk *l_anmChunk, unsigned int )
                     }
                     if ( modifyMat )
                     {
-                        ccAddModelMaterials( this, model );
+                        for ( j = 0; j < model->useMatNum; j++ )
+                        {
+                            ccAddModifyMaterial( modifyMat, model->useMatTbl[j] );
+                        }
                     }
                 }
                 break;
@@ -3882,7 +3868,7 @@ void ccAnm::SetAnm( ccAnmChunk *l_anmChunk, unsigned int )
         }
     }
     modelTblP0 = modelTbl;
-    j = 0;
+    matCnt = 0;
     for ( i = 0; i < l_indexNum; i++ )
     {
         if ( l_anmIndex[i].flag & 1 )
@@ -3903,16 +3889,21 @@ void ccAnm::SetAnm( ccAnmChunk *l_anmChunk, unsigned int )
                     }
                     if ( modifyMat )
                     {
-                        ccAddObjMaterials( this, obj );
+                        for ( j = 0; j < obj->model->useMatNum; j++ )
+                        {
+                            ccAddModifyMaterial( modifyMat, obj->model->useMatTbl[j] );
+                        }
                     }
                 }
                 break;
             case 0xe00:
-                l_anmIndex[i].subst = new ccEffObj( (ccEffChunk *)index->chunk );
+                coord = new ccEffObj( (ccEffChunk *)index->chunk );
+                l_anmIndex[i].subst = coord;
                 l_anmIndex[i].flag |= 6;
                 break;
             case 0xd00:
-                l_anmIndex[i].subst = new ccPart( (ccPartChunk *)index->chunk );
+                coord = new ccPart( (ccPartChunk *)index->chunk );
+                l_anmIndex[i].subst = coord;
                 l_anmIndex[i].flag |= 2;
                 break;
             case 0x800:
@@ -3941,8 +3932,8 @@ void ccAnm::SetAnm( ccAnmChunk *l_anmChunk, unsigned int )
                 }
                 break;
             case 0x200:
-                l_anmIndex[i].subst = &modifyMat->modifyMatTbl[j];
-                j++;
+                l_anmIndex[i].subst = &modifyMat->modifyMatTbl[matCnt];
+                matCnt++;
                 break;
             }
         }
@@ -4009,11 +4000,11 @@ void ccAnm::SetAnm( ccAnmChunk *l_anmChunk, unsigned int )
     }
     for ( i = 0; i < l_indexNum; i++ )
     {
-        l_indexTbl[i]->anmIndex = 0;
+        index = l_indexTbl[i];
+        index->anmIndex = 0;
     }
     ccFree( l_indexTbl );
 }
-#endif
 
 /*
 ================
