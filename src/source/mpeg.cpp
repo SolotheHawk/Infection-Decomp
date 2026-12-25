@@ -224,11 +224,9 @@ static void WakeThread( ccTscb * )
 initAll
 ================
 */
-#ifdef NON_MATCHING // 0040a340 initAll__FPc OPEN: 189 of 205 words, size/frame: exact once ccGetGP (system.h) is a plain asm instead of asm __volatile__, which ends common subexpressions here; lines: same statements
 static void initAll( char *bsfilename )
 {
-    ThreadParam th_param;                    // sp+128
-
+    ThreadParam th_param;
     *D_CTRL |= 3;
     *D_STAT = 4;
     readBuf = (ReadBuf *)ccMemalign( 128, 0x5000c );
@@ -251,7 +249,8 @@ static void initAll( char *bsfilename )
     }
     voBuf = (VoBuf *)ccMemalign( 128, sizeof( VoBuf ) );
     voBufCreate( voBuf, 2 );
-    ( wakeTesb = ccStartThread( (void (*)( void * ))WakeThread, 3, 2048 ) )->SetName( "MPEG WAKE" );
+    ( wakeTesb = ccStartThread( (void (*)( void * ))WakeThread, 3, 2048 ) )
+        ->SetName( "MPEG WAKE" );
     defMainStack = (char *)ccMalloc( 0x4000 );
     th_param.entry = (void *)defMain;
     th_param.stack = defMainStack;
@@ -276,7 +275,6 @@ static void initAll( char *bsfilename )
     StartThread( defMainTh, 0 );
     StartThread( videoDecTh, videoDec );
 }
-#endif
 
 /*
 ================
@@ -1133,17 +1131,17 @@ static inline int isInRange( int pos, int start, int len, int size )
     return ( pos + size - start ) % size < len;
 }
 
-/*
-================
-viBufModifyPts
-================
-*/
 // invented name: the smaller of two counts
 static inline int ccMinInt( int a, int b )
 {
     return a < b ? a : b;
 }
 
+/*
+================
+viBufModifyPts
+================
+*/
 int viBufModifyPts( ViBuf *f, TimeStamp *new_ts )
 {
     int rd;

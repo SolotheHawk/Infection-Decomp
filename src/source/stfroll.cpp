@@ -28,7 +28,7 @@ static int SR_BG_FADEOUT_TIME = 30;
 static int SR_ONLYBG_FADEIN_TIME = 60;
 static int SR_ONLYBG_FADEOUT_TIME = 96;
 static int SR_ONLYBG_FIX_TIME = 90;
-static char *SR_CCS_NAME;
+static const char *SR_CCS_NAME;
 
 static void ccTransCode2Name( unsigned char *outBuffer, unsigned char *inBuffer, int bufferSize );
 
@@ -282,12 +282,6 @@ static inline void setLayerFrame( ccLayer *layer, float x, float y, float w, flo
     layer->view->SetFrame( x, y, w, h, cx, cy, ax, ay );
 }
 
-// invented name: gives a full-screen mask its texture
-static inline void setMaskTex( ccMask *mask, char *ccs, char *chunk )
-{
-    mask->SetTex( ccs, chunk, 1 );
-}
-
 /*
 ================
 ccThStaffRollCtrl::ChangePage
@@ -327,7 +321,7 @@ void ccThStaffRollCtrl::ChangePage( int n )
     else
     {
         bgName = g_srDataGrp[n].bgName;
-        setMaskTex( m_maskBG, SR_CCS_NAME, bgName );
+        m_maskBG->SetTex( (char *)SR_CCS_NAME, bgName, 1 );
         m_bgTransparency = 0;
         m_pageIndex = n;
         grp = &g_srDataGrp[n];

@@ -927,12 +927,13 @@ extern void *_end[];
 
 // reads the gp register into v (invented name). Retail has `addiu v0,gp,0` with no relocation in
 // ccTscb::GoThread (main) and twice in the demo overlay's initAll; _SDA_BASE_ and _gp both compile to a
-// lui/addiu pair with relocations, so no C spelling reaches it. Volatile: the read must stay where it is
+// lui/addiu pair with relocations, so no C spelling reaches it. Not volatile: a
+// volatile asm would end the common subexpressions initAll keeps across it
 // RULE-EXCEPTION: R18, an original asm helper (AGENTS.md, R18 ruling)
 inline void *ccGetGP()
 {
     void *g;
-    asm __volatile__( "addiu %0, $gp, 0" : "=r"( g ) );
+    asm( "addiu %0, $gp, 0" : "=r"( g ) );
     return g;
 }
 

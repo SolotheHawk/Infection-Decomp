@@ -298,7 +298,14 @@ public:
     // invented names: step the animation at its own speed, if it has one (retail inlines these at many sites);
     // AnimateForward returns _AnimateForward's result, 0 without an animation
     void Animate() { if ( anmIndex ) _AnimateForward( frameSpd ); }
-    int AnimateForward() { return anmIndex == 0 ? 0 : _AnimateForward( frameSpd ); }
+    int AnimateForward()
+    {
+        if ( anmIndex == 0 )
+        {
+            return 0;
+        }
+        return _AnimateForward( frameSpd );
+    }
     // invented name: sets the function that processes the animation's notes (retail inlines it)
     // invented name: the transparency alone, without the dirty marks SetTransparency leaves (retail loads the
     // object before the value in FOBJECT::Draw, 4TOBJ::Draw and ccBoss03Leaf::PreDrawAnm)

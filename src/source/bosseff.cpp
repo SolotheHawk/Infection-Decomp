@@ -4189,17 +4189,17 @@ void ccBossEffIceBreak::Draw()
     case 1:
     case 2:
     {
-            float pos[4];
-            float scale[4];
-            float dirc[4];
+        float pos[4];
+        float scale[4];
+        float dirc[4];
 
-            ccVu0ZeroVector( dirc );
-            scale[0] = scale[1] = scale[2] = m_scale;
-            scale[3] = 1.0f;
-            sceVu0CopyVector( pos, m_tPos );
-            m_cmpIce->SetMatrix_PosRotZYXScale( pos, dirc, scale );
-            m_cmpIce->SetTransparency( m_transparency );
-            m_cmpIce->Draw();
+        ccVu0ZeroVector( dirc );
+        scale[0] = scale[1] = scale[2] = m_scale;
+        scale[3] = 1.0f;
+        sceVu0CopyVector( pos, m_tPos );
+        m_cmpIce->SetMatrix_PosRotZYXScale( pos, dirc, scale );
+        m_cmpIce->SetTransparency( m_transparency );
+        m_cmpIce->Draw();
         break;
     }
     }
@@ -6703,7 +6703,6 @@ ccBossEffWave::~ccBossEffWave()
 ccBossEffWave::Draw
 ================
 */
-#ifdef NON_MATCHING // 00473a30 Draw__13ccBossEffWaveFv OPEN: 6 of 46 words, register/schedule: anmEnd and the SetTransMatrix target swapped between s0 and s1; exact if ccAnm::AnimateForward (libccs2.h) is written with an if and two returns
 void ccBossEffWave::Draw()
 {
     int anmEnd;
@@ -6718,7 +6717,6 @@ void ccBossEffWave::Draw()
     }
     m_func( m_anmWave, m_pos );
 }
-#endif
 
 /*
 ================
@@ -7540,7 +7538,7 @@ void ccBossEffLaserRain::Draw()
     anmHead = m_anmHead;
     cmpHead = m_cmpHead;
     coAllHit = 1;
-    laserAllHit = coAllHit;
+    laserAllHit = 1;
     count = m_actCount++;
     laserWhite = m_laserWhite;
     laserBlue = m_laserBlue;
