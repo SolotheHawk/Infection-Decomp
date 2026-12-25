@@ -2483,7 +2483,7 @@ static inline unsigned short ccFixUV( float value )
 ccStream::DecodeF_Material
 ================
 */
-#ifdef NON_MATCHING // 0014e5b0 DecodeF_Material__8ccStreamFv OPEN: 8 of 76 words, register: retail keeps myID in s1 and flag & 2 in s0, ours the reverse
+#ifdef NON_MATCHING // 0014e5b0 DecodeF_Material__8ccStreamFv OPEN: 8 of 76 words, register/schedule: retail keeps myID in s1 and flag & 2 in s0, ours the reverse; lines: same statements
 void ccStream::DecodeF_Material()
 {
     ccAnmModifyMat *mma;
