@@ -3478,29 +3478,34 @@ ccBossParamData *ccGetBossParam( int i )
 ccExpDistributor
 ================
 */
-#ifdef NON_MATCHING // 00571290 ccExpDistributor__Fs OPEN: 135 of 151 words, size/frame: the erosion decrement compiles with a short truncation of the unsigned remainder and a second saveData load that retail lacks, which shifts the rest of the body
+// invented name: takes n off the erosion rate, down to 0 (retail loads saveData
+// once and files both statements under the caller's line)
+static inline void ccSubErosion( ccSaveData *s, int n )
+{
+    s->erosion -= n;
+    if ( s->erosion < 0 )
+    {
+        s->erosion = 0;
+    }
+}
+
+#ifdef NON_MATCHING // 00571290 ccExpDistributor__Fs OPEN: 13 of 147 words, register/schedule: retail keeps the spc branch's exp in s3 and pc in v0 (the recorded v0 of a value set from an inline; ccGetPartyChar gives 18); the erosion clamp as a helper closed the rest
 void ccExpDistributor( short lv )
 {
-    int exp;
-    int dlv;
-    float pos[4];
     int n;
     int i;
     ccSpcParam *sp;
     ccChar *pc;
 
-    saveData->erosion -= ccSys->count % 3 + 2;
-    if ( saveData->erosion < 0 )
-    {
-        saveData->erosion = 0;
-    }
+    ccSubErosion( saveData, ccSys->count % 3 + 2 );
     for ( i = 0; i < 18; i++ )
     {
         n = checkPartyMenberNum( i );
         if ( n != -1 )
         {
-            int exp;
             int dlv;
+            int exp;
+            float pos[4];
 
             pc = ccPartyManager.memberChar[n];
             if ( pc->condition.dead == 0 && pc->base->level < 99 )
@@ -3522,6 +3527,9 @@ void ccExpDistributor( short lv )
         }
         else if ( ( saveData->partyMemberFlag & ( 1 << i ) ) && ( saveData->partyMemberExp & ( 1 << i ) ) )
         {
+            int dlv;
+            int exp;
+
             sp = &saveData->spcParam[i];
             if ( sp->base.level < 99 )
             {
