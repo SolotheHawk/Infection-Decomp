@@ -124,30 +124,24 @@ BreakMirror::~BreakMirror()
 BreakMirror::SetData
 ================
 */
-#ifdef NON_MATCHING // 00516080 SetData__11BreakMirrorFv OPEN: not yet retail's shape: frame 112 against retail's 64 (three more saved registers), 198 of 210 words
-// Open: retail clears m_pos[i] and m_rot[i] with one inline "sqc2 $vf0" store each (a vector
-// initialiser with no C spelling; it would need inline assembly), and its V0 and spin loops
-// schedule differently (V0's sum stays in $f12; spin[i] is re-addressed per store).
-
+#ifdef NON_MATCHING // 00516080 SetData__11BreakMirrorFv OPEN: 2 of 210 words, register/schedule: a2 where this build takes a0 before the float-to-int call; exact with the helpers register record (helperregs: needs a row in config/helper-regs.tsv)
 void BreakMirror::SetData()
 {
+    float SubV0;
     int i;
+    float subT;
 
     SetPointFlg = 1;
     for ( i = 0; i < 60; i++ )
     {
-        m_pos[i][0] = 0.0f;
-        m_pos[i][1] = 0.0f;
-        m_pos[i][2] = 0.0f;
-        m_pos[i][3] = 1.0f;
-        m_rot[i][0] = 0.0f;
-        m_rot[i][1] = 0.0f;
-        m_rot[i][2] = 0.0f;
-        m_rot[i][3] = 1.0f;
+        ccVu0ClearVector( m_pos[i] );
+        ccVu0ClearVector( m_rot[i] );
     }
     for ( i = 0; i < 60; i++ )
     {
-        V0[i] = 80.0f + abs( (int)(float)( ccRand() % 6 * 10 ) );
+        SubV0 = ccRand() % 6 * 10;
+        SubV0 = abs( (int)SubV0 );
+        V0[i] = 80.0f + SubV0;
     }
     for ( i = 0; i < 60; i++ )
     {
@@ -157,7 +151,9 @@ void BreakMirror::SetData()
     }
     for ( i = 0; i < 60; i++ )
     {
-        theta[i] = ( (float)( rand() % 1 * 10 ) + 55.0f ) * PI / 180.0f;
+        subT = rand() % 1 * 10;
+        subT += 55.0f;
+        theta[i] = subT * PI / 180.0f;
     }
     for ( i = 0; i < 60; i++ )
     {
