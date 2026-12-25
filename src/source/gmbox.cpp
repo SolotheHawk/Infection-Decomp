@@ -576,7 +576,6 @@ unsigned char ccGimBox::virusMain()
 ccGimBox::main
 ================
 */
-#ifdef NON_MATCHING // 004545d0 main__8ccGimBoxFv OPEN: not yet retail's shape: retail saves s3 and keeps limit at sp+96, which this body never uses (155 of 154 words, frame 96 against 80)
 
 unsigned char ccGimBox::main()
 {
@@ -629,16 +628,16 @@ unsigned char ccGimBox::main()
         {
             rate = ccGetCameraTransparency( pos, 0.0f, 0.0f, 7000.0f, 600.0f );
             rate *= setTransparency;
-            ccDrawEnv::active->shadowAlpha = ( (int)( 256.0f * rate ) + 1 ) >> 1;
-            ccDrawEnv::active->shadowLength = base->height + 2.0f * base->height;
+            ccDrawEnv::active->SetShadowAlpha( rate );
+            limit = base->height;
+            ccDrawEnv::active->shadowLength = limit + 2.0f * limit;
             anm->SetLocalTp( rate );
             worldman->SetActiveLayer( layer );
             anm->SetMatrix_PosRotZYX( pos, dirc );
             anm->Draw();
             worldman->SetActiveLayer( 0 );
-            ccDrawEnv::active->shadowAlpha = 128;
+            ccDrawEnv::active->SetShadowAlpha( 1.0f );
         }
     }
     return ret;
 }
-#endif
