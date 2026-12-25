@@ -913,6 +913,36 @@ void ccDLSort::Add( float z, _sceDmaTag *headTag, _sceDmaTag *tailTag )
 
 /*
 ================
+ccDrawPacketCtrl::AddPacketBack
+================
+*/
+// the merged copy retail keeps here, unscheduled; StoreDLNode, defined above it, calls it. AddPacketFront's mirror
+// RULE-EXCEPTION: R17, PROVISIONAL-PRAGMA: ccDrawPacketCtrl::AddPacketBack (AGENTS.md; may be revoked)
+#pragma schedule off
+inline void ccDrawPacketCtrl::AddPacketBack( _sceDmaTag *headTag, _sceDmaTag *tailTag )
+{
+    _sceDmaTag *tag;
+
+    tag = useGrp->dtag1;
+    if ( tag )
+    {
+        if ( ( 1 << ( tag->id >> 4 ) ) & 0x39 )
+        {
+            tag += tag->qwc + 1;
+        }
+        tag->next = headTag;
+        useGrp->dtag1 = tailTag;
+    }
+    else
+    {
+        useGrp->dtag0 = headTag;
+        useGrp->dtag1 = tailTag;
+    }
+}
+#pragma schedule reset
+
+/*
+================
 ccDrawPacketCtrl::~ccDrawPacketCtrl
 ================
 */

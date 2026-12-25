@@ -16,6 +16,7 @@
 #include "source/stream.h"
 #include "source/sdmng.h"
 #include "system/cdvd.h"
+#include "source/namemsg.h"
 
 static sceCslBuffGrp msinBfGrp[2];
 static sceCslBuffCtx msinBfCtx[1];

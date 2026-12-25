@@ -1629,6 +1629,76 @@ ccLight::~ccLight()
 
 /*
 ================
+ccLight::CheckRange
+================
+*/
+// The empty inline members whose merged copies retail keeps in this group, unscheduled (ccMorpher's destructor,
+// below, is the one it schedules)
+// RULE-EXCEPTION: R17, PROVISIONAL-PRAGMA: ccLight::CheckRange, ccModifier::~ccModifier, ccOmniLight::~ccOmniLight,
+// ccSpotLight::~ccSpotLight, ccDirectLight::~ccDirectLight, ccDistantLight::~ccDistantLight (AGENTS.md; may be revoked)
+#pragma schedule off
+inline int ccLight::CheckRange( ccLightSetInfo *, float * )
+{
+    return 0;
+}
+
+/*
+================
+ccModifier::~ccModifier
+================
+*/
+inline ccModifier::~ccModifier()
+{
+}
+
+/*
+================
+ccOmniLight::~ccOmniLight
+================
+*/
+inline ccOmniLight::~ccOmniLight()
+{
+}
+
+/*
+================
+ccSpotLight::~ccSpotLight
+================
+*/
+inline ccSpotLight::~ccSpotLight()
+{
+}
+
+/*
+================
+ccDirectLight::~ccDirectLight
+================
+*/
+inline ccDirectLight::~ccDirectLight()
+{
+}
+
+/*
+================
+ccDistantLight::~ccDistantLight
+================
+*/
+inline ccDistantLight::~ccDistantLight()
+{
+}
+#pragma schedule reset
+
+/*
+================
+ccMorpher::~ccMorpher
+================
+*/
+inline ccMorpher::~ccMorpher()
+{
+}
+
+/*
+================
 ccLightGrp::AddNext
 ================
 */

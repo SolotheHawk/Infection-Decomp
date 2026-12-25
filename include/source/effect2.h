@@ -178,7 +178,7 @@ public:
         sceVu0FVECTOR spot;                          // 0x00
         int breakPoint;                              // 0x10
     };
-    virtual void Main();
+    virtual void Main() { Draw(); }
     virtual ~ccThunderBoltElement();
     void SetBreakPoint();
     ccThunderBoltElement( float *vec, int SetTime, float Ran, int num, ccEffThunderData *dat );
@@ -287,6 +287,8 @@ public:
 class ccLightBallElement : public ccDrawElement
 {   // size 0x1a0
 public:
+    // inline constructor: retail expands it in BALL_T's
+    ccLightBallElement() { m_gpBall = 0; }
     virtual ~ccLightBallElement();
     virtual void Draw();
     void Init( float *pos, short attr );
@@ -459,7 +461,6 @@ class ccTornadeElement : public ccEffectElement
 {   // size 0x210
 public:
     virtual void Main();
-    virtual ~ccTornadeElement();
     ccTornadeElement( ccSkill *skillPtr, int level );
     void _Level4();
     void _Level3();
@@ -549,8 +550,6 @@ public:
 
     struct THUNDER_T
     {   // size 0x440
-        ~THUNDER_T();
-        THUNDER_T();
 
         ccThunderElement elm;                        // 0x00
         int status;                                  // 0x430
@@ -634,8 +633,6 @@ public:
 
     struct BALL_T
     {   // size 0x1e0
-        ~BALL_T();
-        BALL_T();
 
         ccLightBallElement elm;                      // 0x00
         float spP[4];                                // 0x1a0
@@ -649,8 +646,6 @@ public:
 
     struct ELEMENT_T
     {   // size 0x200
-        ELEMENT_T();
-        ~ELEMENT_T();
 
         ccDarkBatElement elm;                        // 0x00
         int status;                                  // 0x1a0
@@ -729,8 +724,6 @@ public:
 
     struct ELEMENT_T
     {   // size 0x1b0
-        ELEMENT_T();
-        ~ELEMENT_T();
 
         ccBubbleElement elm;                         // 0x00
         int interval;                                // 0x1a0
@@ -770,8 +763,6 @@ public:
 
     struct ELEMENT_T
     {   // size 0x1b0
-        ~ELEMENT_T();
-        ELEMENT_T();
 
         ccRockElement elm;                           // 0x00
         int status;                                  // 0x1a0
@@ -830,8 +821,6 @@ public:
 
     struct ELEMENT_T
     {   // size 0x2b0
-        ELEMENT_T();
-        ~ELEMENT_T();
 
         ccParticleGenerator *gp;                     // 0x00
         ccStarElement star __attribute__( ( aligned( 16 ) ) ); // 0x10
@@ -847,8 +836,6 @@ public:
 
     struct STAR_T
     {   // size 0x220
-        STAR_T();
-        ~STAR_T();
 
         ccStarElement elm;                           // 0x00
         int interval;                                // 0x210
@@ -887,8 +874,6 @@ public:
 
     struct NEEDLE_T
     {   // size 0x1e0
-        NEEDLE_T();
-        ~NEEDLE_T();
 
         ccNeedleElement elm;                         // 0x00
         int interval;                                // 0x1a0
@@ -1005,7 +990,6 @@ public:
 class ccSoilUpheavalElement : public ccDrawElement
 {   // size 0x230
 public:
-    virtual ~ccSoilUpheavalElement();
     virtual void Draw();
     ccSoilUpheavalElement( int type );
     // invented name: the fragments, light and flash of the rock bursting from the ground

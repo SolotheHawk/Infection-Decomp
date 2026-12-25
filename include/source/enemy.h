@@ -26,7 +26,7 @@ class ccEnemy : public ccEntryObj
 {   // size 0x340
 public:
     virtual unsigned char main();
-    virtual unsigned char freeze();
+    virtual unsigned char freeze() { return freezeFlag != 0; }
     virtual void think() {}
     virtual void action() {}
     virtual void exclusive() {}

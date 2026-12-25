@@ -44,6 +44,8 @@ extern void *__static_init[];
 extern void *__static_init_end[];
 extern struct ExceptionTableIndex __exception_table_start__[];
 extern struct ExceptionTableIndex __exception_table_end__[];
+// where each overlay group loads: entry 0 is main
+extern void *_overlay_group_addresses[];
 
 // the Metrowerks C++ runtime (MSL): run static initialisers, register exception tables
 void __initialize_cpp_rts( void **si, void **sic, struct ExceptionTableIndex *eti,

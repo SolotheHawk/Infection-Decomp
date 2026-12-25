@@ -2,6 +2,7 @@
 
 #include "source/camera.h"
 #include "source/mother.h"
+#include "source/namemsg.h"
 #include "source/sdmng.h"
 #include "system/system.h"
 #include "system/thread.h"
@@ -29,14 +30,11 @@
 #include "source/calc.h"
 #include "source/world_man.h"
 
-/*
-================
-SetFontAlpha
+// the overlays' load addresses, as the linker placed them
+void *overlay_loadaddr_1 = _overlay_group_addresses[1];
+void *overlay_loadaddr_2 = _overlay_group_addresses[2];
+void *overlay_tbl[2] = { _overlay_group_addresses[1], _overlay_group_addresses[2] };
 
-invented name: sets the font's first vertex alpha
-(retail inlines it; it belongs to ccSprite)
-================
-*/
 // invented name: retail sets the sound system's start flag through an inline helper (it belongs to ccSound)
 static inline void SetGameStart( ccSound *snd, int f )
 {

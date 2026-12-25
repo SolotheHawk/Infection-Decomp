@@ -59,8 +59,6 @@ public:
 
     struct BODYELEMENT_T
     {   // size 0x180
-        ~BODYELEMENT_T();
-        BODYELEMENT_T();
 
         float pos[4];                                // 0x00
         float sp[4];                                 // 0x10

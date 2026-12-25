@@ -38,6 +38,20 @@ class ccScFade;
 class ccTscb;
 struct ccSkillParam;
 
+struct ccBossParamData
+{   // size 0x68
+    ccCharBaseParam base;                        // 0x00
+    short maxHP;                                 // 0x24
+    short maxSP;                                 // 0x26
+    ccCharParamElement elm;                      // 0x28
+    ccBattleEffect beff;                         // 0x48
+    short maxPP;                                 // 0x52
+    short pDefPP;                                // 0x54
+    short mDefPP;                                // 0x56
+    int item[3];                                 // 0x58
+    short Exdefense;                             // 0x64
+};
+
 struct ccBossParam
 {   // size 0x66
     ccCharParamElement real;                     // 0x00
@@ -285,7 +299,7 @@ public:
     virtual void OffCheatHP() { cheatHP = 0; }
     virtual void OnCheatHP() { cheatHP = 1; }
     virtual short GetPP() { return ( (ccBossParam *)personality )->PP; }
-    virtual short GetMaxPP();
+    virtual short GetMaxPP() { return ccGetBossParam( base->id )->maxPP; }
     virtual void SpdUp( float ms, float rate );
     virtual void SpdDown( float ms, float rate );
     virtual void SetMaster( ccBoss *m, int n ) { master = m; slaveID = n; }

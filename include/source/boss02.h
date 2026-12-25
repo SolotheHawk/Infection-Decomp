@@ -19,7 +19,6 @@ class ccAnm;
 class ccEffSamonRing;
 struct ccSkillParam;
 struct ccBossParam;
-struct ccBossParamData;
 class ccIBossEff;
 class ccStream;
 class ccClump;
@@ -191,19 +190,6 @@ public:
     int QuakeTime;                               // 0x29400
 };
 
-struct ccBossParamData
-{   // size 0x68
-    ccCharBaseParam base;                        // 0x00
-    short maxHP;                                 // 0x24
-    short maxSP;                                 // 0x26
-    ccCharParamElement elm;                      // 0x28
-    ccBattleEffect beff;                         // 0x48
-    short maxPP;                                 // 0x52
-    short pDefPP;                                // 0x54
-    short mDefPP;                                // 0x56
-    int item[3];                                 // 0x58
-    short Exdefense;                             // 0x64
-};
 void ccThBoss02( ccTscb *tscb );
 
 // globals this module defines, in address order (placed by tools/scripts/declare-globals)

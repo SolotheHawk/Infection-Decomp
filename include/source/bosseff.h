@@ -585,8 +585,6 @@ public:
 
     struct TOWER_T
     {   // size 0xe0
-        TOWER_T();
-        ~TOWER_T();
 
         ccClump tower;                               // 0x00
         float pos[4];                                // 0xa0
@@ -1180,7 +1178,6 @@ class ccBossEffDrain : public ccIBossEff
 {   // size 0x50
 public:
     virtual void Draw();
-    virtual ~ccBossEffDrain();
     ccBossEffDrain( float *pos );             // inline in retail (defined in bosseff.cpp)
 
     ccParticleGenerator *m_gp;                   // 0x10
@@ -1204,7 +1201,6 @@ class ccBossEffEruption : public ccIBossEff
 public:
     ccBossEffEruption( float *pos, short tex );
     virtual void Draw() {}
-    virtual ~ccBossEffEruption();
 
 };
 
@@ -1398,8 +1394,6 @@ public:
 
     struct SPIKE_T
     {   // size 0xe0
-        ~SPIKE_T();
-        SPIKE_T();
 
         ccClump spike;                               // 0x00
         float transparency;                          // 0xa0
@@ -1410,7 +1404,6 @@ public:
         float rot;                                   // 0xd8
     };
     virtual void Draw();
-    virtual ~ccBossEffSpikeRain();
     ccBossEffSpikeRain( ccChar *ch, ccChar *master, void (*funcCB)(ccChar *, float *, int) );
 
     SPIKE_T m_spikeTbl[32];                      // 0x10

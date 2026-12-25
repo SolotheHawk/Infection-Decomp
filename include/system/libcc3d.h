@@ -354,7 +354,7 @@ public:
     unsigned short type;                         // 0x08
 
     virtual ~ccModifier();
-    virtual void Modify(ccDrawModelParam *);
+    virtual void Modify( ccDrawModelParam * ) {}
 };
 
 // invented names: ccLight::type, as the constructors give it and ccCreateLight switches on it
