@@ -955,18 +955,17 @@ void viBufBeginPut( ViBuf *f, unsigned char * *ptr0, int *len0, unsigned char * 
 viBufAddDMA
 ================
 */
-#ifdef NON_MATCHING // 0040bb00 viBufAddDMA__FP5ViBuf OPEN: 3 of 200 words, register/schedule: the result of the inlined dmaIndex is in v0, retail has v1
 int viBufAddDMA( ViBuf *f )
 {
-    int read_n;                              // v0
-    int read_start;                          // v0
-    int consume;                             // v1
-    unsigned int d4chcr;                     // s0
-    int isNewData;                           // s1
-    int last;                                // a2
-    int id;                                  // v0
-    int index;                               // v0
-    int i;                                   // a2
+    int read_n;
+    int read_start;
+    int consume;
+    unsigned int d4chcr;
+    int isNewData;
+    int last;
+    int id;
+    int index;
+    int i;
     isNewData = 0;
     WaitSema( f->sema );
     if ( f->isActive == 0 )
@@ -975,8 +974,8 @@ int viBufAddDMA( ViBuf *f )
     }
     setD4Chcr( 5 );
     d4chcr = *D4_CHCR;
-    read_start = dmaIndex( f, *D4_MADR );
-    consume = ( read_start + f->n - f->dmaStart ) % f->n;
+    consume = read_start = dmaIndex( f, *D4_MADR );
+    consume = ( consume + f->n - f->dmaStart ) % f->n;
     f->dmaStart = ( f->dmaStart + consume ) % f->n;
     f->dmaN -= consume;
     index = ( f->dmaStart + f->dmaN ) % f->n;
@@ -1006,7 +1005,6 @@ int viBufAddDMA( ViBuf *f )
     SignalSema( f->sema );
     return 1;
 }
-#endif
 
 /*
 ================
