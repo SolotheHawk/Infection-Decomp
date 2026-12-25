@@ -27325,7 +27325,6 @@ static inline int ccLayerShown( ccLayer *l )
 ccThStrParty
 ================
 */
-#ifdef NON_MATCHING // 0056ab00 ccThStrParty__FP6ccTscb OPEN: 17 of 250 words, register/schedule: strmccs and the party loop's index times 4 swap saved registers (s3, s4); lines: same statements
 static void ccThStrParty( ccTscb *tscb )
 {
     int pn;
@@ -27348,8 +27347,8 @@ static void ccThStrParty( ccTscb *tscb )
     tscb->SetName( "STR PARTY" );
     tscb->func = ccThStrPartyDelete;
     tscb->tmng = wk;
-    strFlag = tscb->param[1];
-    strmccs = (ccStream *)tscb->param[2];
+    strFlag = tscb->GetParam( 1 );
+    strmccs = (ccStream *)tscb->GetParam( 2 );
     while ( !( strmccs->state & 0x8 ) )
     {
         tscb->Breath( 1 );
@@ -27379,7 +27378,11 @@ static void ccThStrParty( ccTscb *tscb )
     while ( 1 )
     {
         tscb->Breath( 1 );
-        if ( !strmccs->GetCCSAdrs( strmccs ) || !( strmccs->state & 0x40 ) )
+        if ( !strmccs->GetCCSAdrs( strmccs ) )
+        {
+            break;
+        }
+        if ( !( strmccs->state & 0x40 ) )
         {
             break;
         }
@@ -27391,7 +27394,7 @@ static void ccThStrParty( ccTscb *tscb )
             }
             ccLayer::active = strmccs->defaultLayer;
         }
-        switch ( tscb->param[0] )
+        switch ( tscb->GetParam( 0 ) )
         {
         case 0:
             break;
@@ -27421,7 +27424,6 @@ static void ccThStrParty( ccTscb *tscb )
         tscb->Breath( 1 );
     }
 }
-#endif
 
 // __sinit_menu.cpp: the compiler's static initializer for this unit's globals
 
