@@ -54,8 +54,8 @@ static void ccTransCode2Name( unsigned char *outBuffer, unsigned char *inBuffer,
         {
             if ( inBuffer[i + 1] == '0' )
             {
-                int readIndex = 0;
                 char *playerName = saveData->plName;
+                int readIndex = 0;
 
                 for ( ;; )
                 {
@@ -69,8 +69,8 @@ static void ccTransCode2Name( unsigned char *outBuffer, unsigned char *inBuffer,
             }
             else if ( inBuffer[i + 1] == '1' )
             {
-                int readIndex = 0;
                 char *playerRealName = saveData->plRealName;
+                int readIndex = 0;
 
                 for ( ;; )
                 {

@@ -363,12 +363,12 @@ int voBufIsFull( VoBuf *f )
 setImageTag
 ================
 */
-#ifdef NON_MATCHING // 0040a940 setImageTag__FPUiPviii OPEN: 102 of 253 words, register/schedule: saved registers allocate differently (index, image_w, image_h, mbx, dbp), retail scales image_w and image_h before sceGifPkEnd where ours does it at their use, and loads the 16 of TRXREG after the register number; lines: retail's two one-word lines before sceGifPkEnd are the two scalings
+#ifdef NON_MATCHING // 0040a940 setImageTag__FPUiPviii OPEN: 101 of 253 words, register/schedule: saved registers allocate differently (index, image_w, image_h, mbx, dbp), retail scales image_w and image_h before sceGifPkEnd where ours does it at their use, and loads the 16 of TRXREG after the register number; lines: retail's two one-word lines before sceGifPkEnd are the two scalings
 void setImageTag( unsigned int *tags, void *image, int index, int image_w, int image_h )
 {
+    int mby = image_h >> 4;                  // s0
     sceGifPacket packet;                     // sp+144
     int mbx = image_w >> 4;                  // s6
-    int mby = image_h >> 4;                  // s0
     unsigned long giftag[2] = { 0x1000000000000000, 0xe };      // sp+160
     unsigned long giftag_eop[2] = { 0x1000000000008000, 0xe };  // sp+176
     int spos[4];                             // sp+192

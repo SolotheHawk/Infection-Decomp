@@ -940,7 +940,7 @@ static inline void ccSetSpriteAlpha4( ccSprite *s, int a )
 ccMenuCtrl::Disp
 ================
 */
-#ifdef NON_MATCHING // 0051cfb0 Disp__10ccMenuCtrlFv OPEN: 3382 of 5408 words, register/schedule: the saved registers are permuted (this in s4, retail s0) and a flag retail spills stays in a register; lines: statements split as retail's lines; the S rows left are conditions over two lines
+#ifdef NON_MATCHING // 0051cfb0 Disp__10ccMenuCtrlFv OPEN: 3381 of 5408 words, register/schedule: the saved registers are permuted (this in s4, retail s0) and a flag retail spills stays in a register; lines: statements split as retail's lines; the S rows left are conditions over two lines
 void ccMenuCtrl::Disp()
 {
     int bc;
@@ -1606,8 +1606,8 @@ void ccMenuCtrl::Disp()
                     spd += 8.0f;
                 }
                 spd /= 16.0f;
-                float pos[4];
                 int hv[4];
+                float pos[4];
                 sceVu0CopyVector( pos, FZeroVector );
                 pos[2] = 0.45f * cmndt->base->height;
                 if ( ccCalcTagPosChar( cmndt, hv, pos, 0 ) )
@@ -2138,8 +2138,8 @@ void ccMenuCtrl::Disp()
                 cmnd = cslist[i];
                 if ( cmnd )
                 {
-                    int hvE[4];
                     float posE[4];
+                    int hvE[4];
                     sceVu0CopyVector( posE, FZeroVector );
                     posE[2] = 160.0f;
                     r = ccCalcTagPosChar( cmnd, hvE, posE, 1 );
@@ -2285,9 +2285,9 @@ void ccMenuCtrl::Disp()
                 if ( ccCheckTarget( protectChar[i] )
                      && !protectChar[i]->condition.dead )
                 {
+                    float pos2[4];
                     int hv[4];
                     float pos[4];
-                    float pos2[4];
                     sceVu0CopyVector( pos, FZeroVector );
                     pos[2] = 160.0f;
                     if ( ccCalcTagPosChar( protectChar[i], hv, pos, 1 ) == 1 )
@@ -8821,7 +8821,7 @@ static inline void ccCountDrain( ccSaveData *save )
 ccMenuCtrl::DataDrainMenu
 ================
 */
-#ifdef NON_MATCHING // 00532ae0 DataDrainMenu__10ccMenuCtrlFv OPEN: 646 of 2507 words, register/schedule: the fade id, stream number and thread pointers sit in other saved registers; two float loads order differently; lines: same statements; the S row is a two-line condition, the only-ours rows are `else if` lines retail files under the brace
+#ifdef NON_MATCHING // 00532ae0 DataDrainMenu__10ccMenuCtrlFv OPEN: 645 of 2507 words, register/schedule: the fade id, stream number and thread pointers sit in other saved registers; two float loads order differently; lines: same statements; the S row is a two-line condition, the only-ours rows are `else if` lines retail files under the brace
 void ccMenuCtrl::DataDrainMenu()
 {
     ccTscb *tsmEne;
@@ -9094,9 +9094,9 @@ void ccMenuCtrl::DataDrainMenu()
                     {
                         if ( cmnd->GetBaseParam()->type & 0x60 )
                         {
+                            int r = saveData->erosion;
                             ccEnemyParamData *ed =
                                 ccGetEnemyParam( cmnd->GetBaseParam()->id );
-                            int r = saveData->erosion;
 
                             r = rand() % 100 + r / 2;
 

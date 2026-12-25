@@ -574,7 +574,6 @@ ccBoss05::Affect
 */
 void ccBoss05::Affect()
 {
-    // TODO
 }
 
 /*

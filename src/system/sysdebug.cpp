@@ -11,7 +11,6 @@ ccPrtChunkName
 */
 void ccPrtChunkName( ccChunkIndex * )
 {
-    // TODO
 }
 
 /*

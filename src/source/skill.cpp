@@ -3106,17 +3106,17 @@ void ccSkill::ConvergenceSystem()
 ccSkill::UpheavalSystem
 ================
 */
-#ifdef NON_MATCHING // 005787c0 UpheavalSystem__7ccSkillFv OPEN: 497 of 528 words (the diff is the same operations shifted), register/schedule: retail builds TE as daddiu 4, addu TS, addiu 30 and compares count against TC1 + 14 and TC2 + 14 with a li 14 + addu where the compiler emits addiu; same unfolded-constant shape as TornadoSystem
+#ifdef NON_MATCHING // 005787c0 UpheavalSystem__7ccSkillFv OPEN: 498 of 528 words (the diff is the same operations shifted), register/schedule: retail builds TE as daddiu 4, addu TS, addiu 30 and compares count against TC1 + 14 and TC2 + 14 with a li 14 + addu where the compiler emits addiu; same unfolded-constant shape as TornadoSystem
 void ccSkill::UpheavalSystem()
 {
-    int TC1;
-    int s;
-    int TE;
-    int TS;
-    int TC4;
     int TC3;
-    int TC2;
     int START;
+    int TC2;
+    int TC4;
+    int TS;
+    int TE;
+    int s;
+    int TC1;
 
     START = 20;
     TC1 = START + 15;
@@ -3159,9 +3159,9 @@ void ccSkill::UpheavalSystem()
     }
     else if ( count == START )
     {
-        int s1;
-        ccParticleGenerator *gp;
         float pp[4];
+        ccParticleGenerator *gp;
+        int s1;
 
         switch ( param->type & 0xfc )
         {
@@ -3219,14 +3219,14 @@ void ccSkill::UpheavalSystem()
     }
     if ( level < 3 && s )
     {
-        short pillarDegTbl[16] = { 0, -32768, 16384, -16384, 24576, -8192, 8192, -24576, -16384, 16384, 0, -32768, 8192, -24576, 24576, -8192 };
-        float rr[4];
-        float pp[4];
-        float r;
-        float d;
-        int p;
-        ccEffect *eff;
         int sc;
+        ccEffect *eff;
+        int p;
+        float d;
+        float r;
+        float pp[4];
+        float rr[4];
+        short pillarDegTbl[16] = { 0, -32768, 16384, -16384, 24576, -8192, 8192, -24576, -16384, 16384, 0, -32768, 8192, -24576, 24576, -8192 };
 
         switch ( param->type & 0xfc )
         {

@@ -6683,10 +6683,10 @@ ccEvent::CamCtrl
 #ifdef NON_MATCHING // 001b3680 CamCtrl__7ccEventFv OPEN: 982 of 1086 words, register/schedule: retail reloads the enemy parameter in the inlined enemy search (charType 0x60 branch)
 void ccEvent::CamCtrl()
 {
-    short dv;
-    short r1;
-    short r0;
     short tr1;
+    short r0;
+    short r1;
+    short dv;
 
     if ( cam.vpCtrl == 8 )
     {

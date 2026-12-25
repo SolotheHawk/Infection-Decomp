@@ -252,12 +252,11 @@ void ccDamUprStr::ResetAll()
 ccDamUprStr::CtrlAll
 ================
 */
-#ifdef NON_MATCHING // 0051b780 CtrlAll__11ccDamUprStrFv OPEN: 38 of 231 words, register/schedule: retail keeps nowl/damupr in s3 (this build s1, n and meterOfsY rotate with it; every order of the locals tried), and after the delete retail branches to a padded label then to the loop test
+#ifdef NON_MATCHING // 0051b780 CtrlAll__11ccDamUprStrFv OPEN: 4 of 231 words, control flow: every register agrees; the null check of `delete damupr` lands on a padded label of its own before the branch to the loop's end, ours goes straight to the loop's end (a helper around the delete, a guard and a cast of nowl leave it)
 void ccDamUprStr::CtrlAll()
 {
     ccList2 *nowl;
     ccList2 *nextl;
-    ccDamUprStr *damupr;
     float vec[4];
     float vec2[4];
     int ivec[4];
@@ -267,6 +266,7 @@ void ccDamUprStr::CtrlAll()
     int meterOfsY;
     int n;
     int n1;
+    ccDamUprStr *damupr;
 
     for ( nowl = root.next; nowl != &root; nowl = nextl )
     {

@@ -559,7 +559,6 @@ cameraPosCalc
 #ifdef NON_MATCHING // 00161870 cameraPosCalc__FPfP6CAMERA OPEN: 469 of 489 words, size/frame: ccSys held in a saved register (frame 192 vs 176)
 void cameraPosCalc( float *target, CAMERA *cam )
 {
-    float dist[4];
     float cp[4];
     float ap[4];
     float bp[4];
@@ -571,6 +570,7 @@ void cameraPosCalc( float *target, CAMERA *cam )
     float deg1;
     float mp[4];
     float pp[4];
+    float dist[4];
 
     if ( !checkPartyAnnihilation() && camResetFlag != 1 )
     {

@@ -2885,7 +2885,6 @@ ccTreeUpheavalMngrElement::_SetupLevel3
 */
 void ccTreeUpheavalMngrElement::_SetupLevel3()
 {
-    // TODO
 }
 
 /*
