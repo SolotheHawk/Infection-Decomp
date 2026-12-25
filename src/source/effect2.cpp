@@ -570,7 +570,7 @@ int ccAnimateObject::AnimatePos()
 ccFallElement::ccFallElement
 ================
 */
-#ifdef NON_MATCHING // 004e9610 __ct__13ccFallElementFP7ccSkillii OPEN: 4 of 707 words, schedule: at the start of case 3 retail loads this before zeroing rad
+#ifdef NON_MATCHING // 004e9610 __ct__13ccFallElementFP7ccSkillii OPEN: 4 of 707 words, schedule: at the start of case 3 retail loads this before zeroing rad. `lines`: retail has a one-word line (that load) ahead of the line that zeroes, then m_hitCheck = 1; the orders and for-initializer spellings of rad = 0 do not give it
 ccFallElement::ccFallElement( ccSkill *skillPtr, int atr, int level )
 {
     float tpos[4];

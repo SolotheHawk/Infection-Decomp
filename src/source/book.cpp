@@ -3879,7 +3879,7 @@ void BOOK::Disp07()
 BOOK::Disp08
 ================
 */
-#ifdef NON_MATCHING // 00419740 Disp08__4BOOKFv OPEN: 5 of 1108 words, register/schedule: the title's x sits in the page's own x (s1) in retail, in the helper's (s0) here; passing x by reference gives the registers but moves every x + N
+#ifdef NON_MATCHING // 00419740 Disp08__4BOOKFv OPEN: 5 of 1108 words, register/schedule: the title's x sits in the page's own x (s1) in retail, in the helper's (s0) here; passing x by reference gives the registers but moves every x + N. `lines`: retail has three statements where SetTitlePos is called, so the page wrote them out, but written out ours loads type again after strlen where retail keeps type * 12 (4 words longer)
 void BOOK::Disp08()
 {
     char s0[128];

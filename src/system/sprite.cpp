@@ -221,7 +221,7 @@ void ccSprite::SetPrim( int m, int t )
 ccSprite::SendPacket
 ================
 */
-#ifdef NON_MATCHING // 0015abb0 SendPacket__8ccSpriteFv OPEN: 12 of 179 words, register: after SetTag retail holds the reloaded packet in a0 and &useGrp->dtag0 in v1, ours in v1 and a0
+#ifdef NON_MATCHING // 0015abb0 SendPacket__8ccSpriteFv OPEN: 12 of 179 words, register: after SetTag retail holds the reloaded packet in a0 and &useGrp->dtag0 in v1, ours in v1 and a0 (ccLayer::AddPacketFront, a helper with the layer, or no p: 41 words or more). `lines`: retail has each tag store and its add on one line
 void ccSprite::SendPacket()
 {
     ccDma *p;
