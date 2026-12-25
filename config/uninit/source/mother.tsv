@@ -1,0 +1,3 @@
+# source/mother.cpp: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)
+# symbol	constants, numbered as `uninit` numbers them
+ccThMother__FPv	1,2,3,4

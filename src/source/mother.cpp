@@ -434,11 +434,7 @@ static void ccThMotherDelete( void * )
 // invented name: the pad status as a 0 or 1 value (it belongs to ccPad)
 static inline int PadOn( ccPad *p )
 {
-    if ( p->status )
-    {
-        return 1;
-    }
-    return 0;
+    return p->status == 0 ? 0 : 1;
 }
 
 static void ccSetupDemo();
@@ -452,7 +448,6 @@ static void ccSetupGameCtrl();
 ccThMother
 ================
 */
-#ifdef NON_MATCHING // 00167940 ccThMother__FPv OPEN: 74 of 444 words, register/schedule: the pad status tests retail materializes with movn (ours movz), the join after the stillLayer clamp gets a nop retail lacks, MakePacketStr loads font before the string; the EntryFade float order is the uninitialized byte (constants 1,2,3,4: 64 words with it)
 void ccThMother( void *data )
 {
     ccTscb *tsm;
@@ -524,7 +519,7 @@ restart:
             ccDeleteAllThread();
             break;
         default:
-            if ( eventMng->enablePhase >= 4 && game->pauseFlag == 0 && !PadOn( &ccSys->pad[0] ) )
+            if ( eventMng->enablePhase >= 4 && game->pauseFlag == 0 && PadOn( &ccSys->pad[0] ) == 0 )
             {
                 game->StopFlip();
                 evTscb->mask &= ~2;
@@ -539,12 +534,12 @@ restart:
                     SetFontAlpha( font, 128 );
                     SetFontCell( font, 16.0f, 10.0f );
                     SetFontColor( font, 20 );
-                    font->MakePacketStr( "P A U S E", 0 );
+                    font->MakePacketStr( (char *)"P A U S E", 0 );
                     font->SetType( 0 );
                     if ( PadOn( &ccSys->pad[0] ) )
                     {
                         SetFontCell( font, 18.0f, 16.0f );
-                        font->MakePacketStr( "START button: Retun to game", 0 );
+                        font->MakePacketStr( (char *)"START button: Retun to game", 0 );
                         SetFontColor( font, 7 );
                         if ( ccSys->pad[0].push & 0x800 )
                         {
@@ -564,7 +559,6 @@ restart:
         tsm->Breath( 1 );
     }
 }
-#endif
 
 static void ccThLoadOverlay( ccTscb *tsm );
 
