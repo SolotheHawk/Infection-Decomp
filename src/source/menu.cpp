@@ -18850,12 +18850,19 @@ void ccMenuCtrl::TradeSubMenu()
                 if ( i < 3 )
                 {
                     il = &tsil[i * 4];
-                    if ( il->category >= 0 && il->category != 15
-                         && il->id >= 0
-                         && ccGetTradeSW( saveData, base->id - 66, i ) )
+                    if ( il->category >= 0 )
                     {
-                        ts[tsn] = i;
-                        tsn++;
+                        if ( il->category != 15 )
+                        {
+                            if ( il->id >= 0 )
+                            {
+                                if ( ccGetTradeSW( saveData, base->id - 66, i ) )
+                                {
+                                    ts[tsn] = i;
+                                    tsn++;
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -18920,13 +18927,18 @@ void ccMenuCtrl::TradeSubMenu()
         temp[6] = ml->select;
         temp[7] = ml->dy;
         il = &isil[is[temp[6]]];
-        if ( ( ccSys->pad[0].push & 0x10 ) && il->category >= 0
-             && il->category < 10 )
+        if ( ( ccSys->pad[0].push & 0x10 ) )
         {
-            ccSeOn( 18 );
-            itemNum = ( il->category << 16 ) | il->id;
-            ChangeMenu( 64 );
-            break;
+            if ( il->category >= 0 )
+            {
+                if ( il->category < 10 )
+                {
+                    ccSeOn( 18 );
+                    itemNum = ( il->category << 16 ) | il->id;
+                    ChangeMenu( 64 );
+                    break;
+                }
+            }
         }
 
         int in = 0;
@@ -19005,20 +19017,18 @@ void ccMenuCtrl::TradeSubMenu()
                     if ( il[k].category < 0 || il[k].id < 0 || il[k].num <= 0 )
                     {
                         n++;
+                        continue;
                     }
-                    else
+                    for ( j = 0; j < 3; j++ )
                     {
-                        for ( j = 0; j < 3; j++ )
+                        id = drainItem[j + 1];
+                        ca = id >> 16;
+                        id &= 0xffff;
+                        if ( ca == il[k].category && id == il[k].id
+                             && temp[j + 1] >= il[k].num )
                         {
-                            id = drainItem[j + 1];
-                            ca = id >> 16;
-                            id &= 0xffff;
-                            if ( ca == il[k].category && id == il[k].id
-                                 && temp[j + 1] >= il[k].num )
-                            {
-                                n++;
-                                break;
-                            }
+                            n++;
+                            break;
                         }
                     }
                 }
@@ -19302,15 +19312,24 @@ void ccMenuCtrl::TradeSubMenu()
                 proccess = 40;
                 break;
             }
-            if ( saveData->GetItemSlot( 0 ) < 0 && in0 <= 0
-                 && ( in1 == 0 || in1 - temp[1] > 0 )
-                 && ( in2 == 0 || in2 - temp[2] > 0 )
-                 && ( in3 == 0 || in3 - temp[3] > 0 ) )
+            if ( saveData->GetItemSlot( 0 ) < 0 )
             {
-                ml->index = 0;
-                waitCount = 4;
-                proccess = 40;
-                break;
+                if ( in0 <= 0 )
+                {
+                    if ( ( in1 == 0 || in1 - temp[1] > 0 ) )
+                    {
+                        if ( ( in2 == 0 || in2 - temp[2] > 0 ) )
+                        {
+                            if ( ( in3 == 0 || in3 - temp[3] > 0 ) )
+                            {
+                                ml->index = 0;
+                                waitCount = 4;
+                                proccess = 40;
+                                break;
+                            }
+                        }
+                    }
+                }
             }
             if ( drainItem[1] >= 0 )
             {
@@ -19454,11 +19473,17 @@ void ccMenuCtrl::TradeSubMenu()
                 int ca = drainItem[i] >> 16;
                 int in = drainItem[i] & 0xffff;
 
-                if ( ca >= 0 && ca < 10 && ccCheckPrice( ca, in, 0 ) )
+                if ( ca >= 0 )
                 {
-                    pr = ccGetItemPrice( ca, in );
-                    ix = i;
-                    break;
+                    if ( ca < 10 )
+                    {
+                        if ( ccCheckPrice( ca, in, 0 ) )
+                        {
+                            pr = ccGetItemPrice( ca, in );
+                            ix = i;
+                            break;
+                        }
+                    }
                 }
             }
         }
