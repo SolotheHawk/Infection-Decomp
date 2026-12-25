@@ -267,7 +267,7 @@ static void ccThBoss08Delete( void *bs )
 ccThBoss08
 ================
 */
-#ifdef NON_MATCHING // 004a6950 ccThBoss08__FP6ccTscb OPEN: 57 of 91 words, register/schedule: retail keeps tscb in s0 and bs in s1; the flash's constants load in another order; with the byte cleared the flash constants shift it (`uninit` set 3: 20)
+#ifdef NON_MATCHING // 004a6950 ccThBoss08__FP6ccTscb OPEN: 57 of 91 words, register/schedule: exact with `uninit` set 3 once both flag clears go through setters, ccMenu->SetForbid( 0 ) and a SetForbidChatExcept( 0 ) that menu.h lacks; direct stores swap the registers of tscb and bs
 void ccThBoss08( ccTscb *tscb )
 {
     ccBoss08 *bs;
