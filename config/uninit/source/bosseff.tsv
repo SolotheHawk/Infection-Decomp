@@ -2,6 +2,7 @@
 # symbol	constants, numbered as `uninit` numbers them
 Draw__16ccBossEffPhantomFv	22,24
 Draw__18ccBossEffTeraLaserFv	5,7,22,23
+Draw__19ccBossEffCinemaFadeFv	5,7,45,47
 Draw__20ccBossEffMagicalBallFv	12
 _LaserHit__18ccBossEffLaserRainFPQ218ccBossEffLaserRain7LASER_T	3
 _LaserHit__19ccBossEffLaserRain2FPQ219ccBossEffLaserRain27LASER_T	1,3

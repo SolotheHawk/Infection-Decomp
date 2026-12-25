@@ -3469,7 +3469,6 @@ ccBossEffCinemaFade::~ccBossEffCinemaFade()
 ccBossEffCinemaFade::Draw
 ================
 */
-#ifdef NON_MATCHING // 0046ad10 Draw__19ccBossEffCinemaFadeFv OPEN: 36 of 403 words, register/schedule: float compare and constant load order (uninit sets reach 12)
 void ccBossEffCinemaFade::Draw()
 {
     int i;
@@ -3504,7 +3503,8 @@ void ccBossEffCinemaFade::Draw()
         {
             float t;
 
-            t = m_texTransparency + 0.06666667f;
+            t = m_texTransparency;
+            t += 0.06666667f;
             if ( t >= 1.0f )
             {
                 t = 1.0f;
@@ -3519,7 +3519,7 @@ void ccBossEffCinemaFade::Draw()
         scfade[1].EntryFlash( flg, Color, 0.0f, tempDat.BotY, 512.0f, (float)CinemaHight );
         break;
     case 3:
-        if ( 0.0f != NowCinemaData.TopY )
+        if ( NowCinemaData.TopY )
         {
             NowCinemaData.TopY = NowCinemaData.TopY / 1.5f;
             if ( fabs( NowCinemaData.TopY ) < 1.0 )
@@ -3529,7 +3529,7 @@ void ccBossEffCinemaFade::Draw()
             flg++;
         }
         tempDat.TopY = CinemaData.TopY - NowCinemaData.TopY;
-        if ( 0.0f != NowCinemaData.BotY )
+        if ( NowCinemaData.BotY )
         {
             NowCinemaData.BotY = NowCinemaData.BotY / 1.5f;
             if ( fabs( NowCinemaData.BotY ) < 1.0 )
@@ -3559,14 +3559,15 @@ void ccBossEffCinemaFade::Draw()
         {
             float t;
 
-            t = m_texTransparency - 0.06666667f;
+            t = m_texTransparency;
+            t -= 0.06666667f;
             if ( t <= 0.0f )
             {
                 t = 0.0f;
             }
             m_texTransparency = t;
         }
-        if ( 0.0f != NowCinemaData.TopY )
+        if ( NowCinemaData.TopY )
         {
             NowCinemaData.TopY = NowCinemaData.TopY / 1.5f;
             if ( fabs( NowCinemaData.TopY ) < 1.0 )
@@ -3576,7 +3577,7 @@ void ccBossEffCinemaFade::Draw()
             flg++;
         }
         tempDat.TopY = CinemaData.TopY - ( (float)CinemaHight - NowCinemaData.TopY );
-        if ( 0.0f != NowCinemaData.BotY )
+        if ( NowCinemaData.BotY )
         {
             NowCinemaData.BotY = NowCinemaData.BotY / 1.5f;
             if ( fabs( NowCinemaData.BotY ) < 1.0 )
@@ -3604,7 +3605,6 @@ void ccBossEffCinemaFade::Draw()
         scfade[i].SendPacket();
     }
 }
-#endif
 
 /*
 ================
