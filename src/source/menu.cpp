@@ -19591,7 +19591,7 @@ void ccMenuCtrl::TradeSubMenu()
 ccMenuCtrl::TradeMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 00551570 TradeMenuDisp__10ccMenuCtrlFv OPEN: 374 of 2520 words, register/schedule: the menu and the item pointer sit in each other's saved register; the two character names load after the string address in retail order
+#ifdef NON_MATCHING // 00551570 TradeMenuDisp__10ccMenuCtrlFv OPEN: 368 of 2520 words, register/schedule: the menu and the item pointer sit in each other's saved register; the two character names load after the string address in retail order
 void ccMenuCtrl::TradeMenuDisp()
 {
     ccMenuList *ml;
@@ -19805,8 +19805,8 @@ void ccMenuCtrl::TradeMenuDisp()
                 font->SetAlpha( alpha );
             }
             settingKanji[0]->SetPos( 320.0f, 64.0f );
-            settingKanji[0]->MakePacket( 5, 1 );
             x = 306.0f;
+            settingKanji[0]->MakePacket( 5, 1 );
             y = 24.0f;
             SetFontPos( font, (int)x + 140, (int)y + 40 );
             font->MakeNum( 0, 2, temp[1] );
@@ -19830,8 +19830,8 @@ void ccMenuCtrl::TradeMenuDisp()
                 font->SetAlpha( alpha );
             }
             settingKanji[0]->SetPos( 320.0f, 82.0f );
-            settingKanji[0]->MakePacket( 6, 1 );
             x = 306.0f;
+            settingKanji[0]->MakePacket( 6, 1 );
             y = 24.0f;
             SetFontPos( font, (int)x + 140, (int)y + 58 );
             font->MakeNum( 0, 2, temp[2] );
@@ -19855,8 +19855,8 @@ void ccMenuCtrl::TradeMenuDisp()
                 font->SetAlpha( alpha );
             }
             settingKanji[0]->SetPos( 320.0f, 100.0f );
-            settingKanji[0]->MakePacket( 7, 1 );
             x = 306.0f;
+            settingKanji[0]->MakePacket( 7, 1 );
             y = 24.0f;
             SetFontPos( font, (int)x + 140, (int)y + 76 );
             font->MakeNum( 0, 2, temp[3] );
