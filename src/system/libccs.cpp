@@ -722,62 +722,44 @@ void *ccStream::GetSubstAdrsF( char const *name, int f )
     return 0;
 }
 
-// invented name: writes the controller table's slot for a local-controller number, adding the number if
-// it's new (retail inlines it into every ConvALCNum_ function, none of which records a local)
-static inline void ccAnmPutCntIndex( ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int key, unsigned char *&dst )
-{
-    unsigned int i;
-
-    for ( i = 0; i < num; i++ )
-    {
-        if ( tbl[ i ].lcnum == key )
-        {
-            goto found;
-        }
-    }
-    tbl[ i ].lcnum = key;
-    tbl[ i ].ctrl = 0;
-    num = i + 1;
-found:
-    *( (unsigned int *&)dst )++ = i;
-}
-
 static ccAnmIndexCntTbl ALCNumTbl[ 1024 ];
 
-// invented name: the controller table's slot for a local-controller number, adding the number if it's new
-static inline unsigned int ccAnmFindCntIndex( ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int key )
+// invented name: the controller table's slot for a local-controller number, adding the number if it's new. The
+// table's key has the kind of number in its low bits. (retail inlines it into every ConvALCNum_ function, none of
+// which records a local)
+static inline unsigned int ccAnmFindCntIndex( ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int lcnum )
 {
     unsigned int i;
 
+    lcnum = ( lcnum << 2 ) + 1;
     for ( i = 0; i < num; i++ )
     {
-        if ( tbl[ i ].lcnum == key )
+        if ( tbl[ i ].lcnum == lcnum )
         {
             goto found;
         }
     }
-    tbl[ i ].lcnum = key;
+    tbl[ i ].lcnum = lcnum;
     tbl[ i ].ctrl = 0;
     num = i + 1;
 found:
     return i;
 }
 
-// invented names: write a word or a float to the converted data and step past it
-static inline unsigned int ccAnmPutU32( unsigned char *&dst, unsigned int v )
+// invented names: copy a word, a halfword or a float of the stream to the converted data and step past it
+static inline unsigned int ccAnmCopyU32( ccStreamReader *readPtr, unsigned char *&dst )
 {
-    *( (unsigned int *&)dst )++ = v;
-    return v;
+    return *( (unsigned int *&)dst )++ = readPtr->ReadU32();
 }
 
-static inline void ccAnmPutFloat( unsigned char *&dst, float v )
+static inline unsigned short ccAnmCopyU16( ccStreamReader *readPtr, unsigned char *&dst )
 {
-    *( (float *&)dst )++ = v;
+    return *( (unsigned short *&)dst )++ = readPtr->ReadU16();
 }
 
-static inline void ccAnmPutU16( unsigned char *&dst, unsigned short v )
+static inline float ccAnmCopyFloat( ccStreamReader *readPtr, unsigned char *&dst )
 {
-    *( (unsigned short *&)dst )++ = v;
+    return *( (float *&)dst )++ = readPtr->ReadFloat();
 }
 
 /*
@@ -785,151 +767,144 @@ static inline void ccAnmPutU16( unsigned char *&dst, unsigned short v )
 ConvALCNum_Obj
 ================
 */
-#ifdef NON_MATCHING // 00144730 ConvALCNum_Obj__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUi OPEN: 9 of 147 words, register/schedule: in the inlined key search retail holds the key in a2 and the table offset in a0 (ours swapped) and copies the flag after testing bit 1; lines: same statements
 static void ConvALCNum_Obj( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
     unsigned int flag;
 
-    ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
-    flag = ccAnmPutU32( dataPtr, readPtr->GetU32() );
+    *( (unsigned int *&)dataPtr )++ = ccAnmFindCntIndex( tbl, num, readPtr->ReadU32() );
+    flag = ccAnmCopyU32( readPtr, dataPtr );
     if ( !( flag & 0x2 ) )
     {
-        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+        ccAnmCopyFloat( readPtr, dataPtr );
     }
     if ( !( flag & 0x4 ) )
     {
-        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+        ccAnmCopyFloat( readPtr, dataPtr );
     }
     if ( !( flag & 0x8 ) )
     {
-        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+        ccAnmCopyFloat( readPtr, dataPtr );
     }
     if ( !( flag & 0x10 ) )
     {
-        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+        ccAnmCopyFloat( readPtr, dataPtr );
     }
     if ( !( flag & 0x20 ) )
     {
-        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+        ccAnmCopyFloat( readPtr, dataPtr );
     }
     if ( !( flag & 0x40 ) )
     {
-        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+        ccAnmCopyFloat( readPtr, dataPtr );
     }
     if ( !( flag & 0x80 ) )
     {
-        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+        ccAnmCopyFloat( readPtr, dataPtr );
     }
     if ( !( flag & 0x100 ) )
     {
-        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+        ccAnmCopyFloat( readPtr, dataPtr );
     }
     if ( !( flag & 0x200 ) )
     {
-        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+        ccAnmCopyFloat( readPtr, dataPtr );
     }
     if ( !( flag & 0x400 ) )
     {
-        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+        ccAnmCopyFloat( readPtr, dataPtr );
     }
     if ( !( flag & 0x800 ) )
     {
-        ccAnmPutU32( dataPtr, readPtr->GetU32() );
+        ccAnmCopyU32( readPtr, dataPtr );
     }
 }
-#endif
 
 /*
 ================
 ConvALCNum_Camera
 ================
 */
-#ifdef NON_MATCHING // 00144980 ConvALCNum_Camera__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUi OPEN: 9 of 120 words, register/schedule: in the inlined key search retail holds the key in a2 and the table offset in a0 (ours swapped) and copies the flag after testing bit 1; lines: same statements
 static void ConvALCNum_Camera( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
     unsigned int flag;
 
-    ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
-    flag = ccAnmPutU32( dataPtr, readPtr->GetU32() );
+    *( (unsigned int *&)dataPtr )++ = ccAnmFindCntIndex( tbl, num, readPtr->ReadU32() );
+    flag = ccAnmCopyU32( readPtr, dataPtr );
     if ( !( flag & 0x2 ) )
     {
-        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+        ccAnmCopyFloat( readPtr, dataPtr );
     }
     if ( !( flag & 0x4 ) )
     {
-        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+        ccAnmCopyFloat( readPtr, dataPtr );
     }
     if ( !( flag & 0x8 ) )
     {
-        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+        ccAnmCopyFloat( readPtr, dataPtr );
     }
     if ( !( flag & 0x10 ) )
     {
-        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+        ccAnmCopyFloat( readPtr, dataPtr );
     }
     if ( !( flag & 0x20 ) )
     {
-        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+        ccAnmCopyFloat( readPtr, dataPtr );
     }
     if ( !( flag & 0x40 ) )
     {
-        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+        ccAnmCopyFloat( readPtr, dataPtr );
     }
     if ( !( flag & 0x80 ) )
     {
-        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+        ccAnmCopyFloat( readPtr, dataPtr );
     }
     if ( !( flag & 0x100 ) )
     {
-        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+        ccAnmCopyFloat( readPtr, dataPtr );
     }
 }
-#endif
 
 /*
 ================
 ConvALCNum_ModelVertex
 ================
 */
-#ifdef NON_MATCHING // 00144b60 ConvALCNum_ModelVertex__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUi OPEN: 9 of 101 words, register/schedule: the key search registers as in ConvALCNum_Obj, and retail keeps i in s4 and the group count in s5 (ours swapped)
 static void ConvALCNum_ModelVertex( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
-    unsigned int i;                          // s2
-    unsigned int j;                          // s3
+    unsigned int i;
+    unsigned int j;
     unsigned int groupNum;
     unsigned int vertexNum;
 
-    ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
+    *( (unsigned int *&)dataPtr )++ = ccAnmFindCntIndex( tbl, num, readPtr->ReadU32() );
 
-    groupNum = ccAnmPutU32( dataPtr, readPtr->GetU32() );
+    groupNum = ccAnmCopyU32( readPtr, dataPtr );
     for ( i = 0; i < groupNum; i++ )
     {
-        vertexNum = ccAnmPutU32( dataPtr, readPtr->GetU32() );
+        vertexNum = ccAnmCopyU32( readPtr, dataPtr );
         for ( j = 0; j < vertexNum; j++ )
         {
-            ccAnmPutU16( dataPtr, readPtr->GetU16() );
-            ccAnmPutU16( dataPtr, readPtr->GetU16() );
-            ccAnmPutU16( dataPtr, readPtr->GetU16() );
+            ccAnmCopyU16( readPtr, dataPtr );
+            ccAnmCopyU16( readPtr, dataPtr );
+            ccAnmCopyU16( readPtr, dataPtr );
         }
         readPtr->ReadPadding( 4 );
         dataPtr = (unsigned char *)( ( (unsigned int)dataPtr + 3 ) & ~3 );
     }
 }
-#endif
 
 /*
 ================
 ConvALCNum_FsetMatCtrl
 ================
 */
-#ifdef NON_MATCHING // 00144d00 ConvALCNum_FsetMatCtrl__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUiUi OPEN: 6 of 97 words, register/schedule: the inlined key search holds the key in a1 and the offset in a0 (ours a0, a1)
 static void ConvALCNum_FsetMatCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int frameMax )
 {
-    ccAnmMatCtrl *ctrl;                      // s3
+    ccAnmMatCtrl *ctrl;
     unsigned int count;
     unsigned int i;
 
-    i = ccAnmFindCntIndex( tbl, num, ( readPtr->ReadU32() << 2 ) + 1 );
+    i = ccAnmFindCntIndex( tbl, num, readPtr->ReadU32() );
 
     count = readPtr->GetU32();
     ctrl = (ccAnmMatCtrl *)operator new( 16 );
@@ -955,7 +930,6 @@ static void ConvALCNum_FsetMatCtrl( ccStreamReader *readPtr, unsigned char * &da
         delete ctrl;
     }
 }
-#endif
 
 // invented names: the object, material and light animation controllers a local controller number selects
 // (retail inlines them into ConvLCNum2ALCNum, none of which records a local)
@@ -965,7 +939,7 @@ static inline void ccAnmConvObjCtrl( ccStreamReader *readPtr, unsigned char * &d
     unsigned int idx;
     unsigned int flag;
 
-    idx = ccAnmFindCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1 );
+    idx = ccAnmFindCntIndex( tbl, num, readPtr->GetU32() );
     flag = readPtr->GetU32();
     ctrl = (ccAnmObjCtrl *)operator new( 24 );
     ctrl->ccstag = 0x102;
@@ -984,7 +958,7 @@ static inline void ccAnmConvDistantLightCtrl( ccStreamReader *readPtr, unsigned 
 
     ctrl = (ccAnmDistantLightCtrl *)operator new( 20 );
     ctrl->ccstag = 0x603;
-    idx = ccAnmFindCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1 );
+    idx = ccAnmFindCntIndex( tbl, num, readPtr->GetU32() );
     tbl[ idx ].ctrl = ctrl;
     *(unsigned int *)&ctrl->flag = readPtr->GetU32();
     ctrl->rot = ccAnmCtrlRot_SetCtrl( readPtr, dataPtr, ctrl->flag.rot, frameMax );
@@ -999,7 +973,7 @@ static inline void ccAnmConvDirectLightCtrl( ccStreamReader *readPtr, unsigned c
 
     ctrl = (ccAnmDirectLightCtrl *)operator new( 40 );
     ctrl->ccstag = 0x605;
-    idx = ccAnmFindCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1 );
+    idx = ccAnmFindCntIndex( tbl, num, readPtr->GetU32() );
     tbl[ idx ].ctrl = ctrl;
     *(unsigned int *)&ctrl->flag = readPtr->GetU32();
     ctrl->trans = ccAnmCtrlFVec3_SetCtrl( readPtr, dataPtr, ctrl->flag.trans, frameMax );
@@ -1019,7 +993,7 @@ static inline void ccAnmConvSpotLightCtrl( ccStreamReader *readPtr, unsigned cha
 
     ctrl = (ccAnmSpotLightCtrl *)operator new( 40 );
     ctrl->ccstag = 0x607;
-    idx = ccAnmFindCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1 );
+    idx = ccAnmFindCntIndex( tbl, num, readPtr->GetU32() );
     tbl[ idx ].ctrl = ctrl;
     *(unsigned int *)&ctrl->flag = readPtr->GetU32();
     ctrl->trans = ccAnmCtrlFVec3_SetCtrl( readPtr, dataPtr, ctrl->flag.trans, frameMax );
@@ -1039,7 +1013,7 @@ static inline void ccAnmConvOmniLightCtrl( ccStreamReader *readPtr, unsigned cha
 
     ctrl = (ccAnmOmniLightCtrl *)operator new( 28 );
     ctrl->ccstag = 0x609;
-    idx = ccAnmFindCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1 );
+    idx = ccAnmFindCntIndex( tbl, num, readPtr->GetU32() );
     tbl[ idx ].ctrl = ctrl;
     *(unsigned int *)&ctrl->flag = readPtr->GetU32();
     ctrl->trans = ccAnmCtrlFVec3_SetCtrl( readPtr, dataPtr, ctrl->flag.trans, frameMax );
@@ -1055,15 +1029,14 @@ static inline void ccAnmConvKeyList( ccStreamReader *readPtr, unsigned char * &d
     unsigned int i;
     unsigned int n;
 
-    ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
-    n = readPtr->GetU16();
-    ccAnmPutU16( dataPtr, n );
+    *( (unsigned int *&)dataPtr )++ = ccAnmFindCntIndex( tbl, num, readPtr->ReadU32() );
+    n = ccAnmCopyU16( readPtr, dataPtr );
     readPtr->ReadPadding( 4 );
     dataPtr = (unsigned char *)( ( (unsigned int)dataPtr + 3 ) & ~3 );
     for ( i = 0; i < n; i++ )
     {
-        ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
-        ccAnmPutU32( dataPtr, readPtr->GetU32() );
+        *( (unsigned int *&)dataPtr )++ = ccAnmFindCntIndex( tbl, num, readPtr->ReadU32() );
+        ccAnmCopyU32( readPtr, dataPtr );
     }
 }
 
@@ -1074,14 +1047,14 @@ static inline void ccAnmConvNestedList( ccStreamReader *readPtr, unsigned char *
     unsigned int n;
     unsigned int m;
 
-    ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
-    n = ccAnmPutU32( dataPtr, readPtr->GetU32() );
+    *( (unsigned int *&)dataPtr )++ = ccAnmFindCntIndex( tbl, num, readPtr->ReadU32() );
+    n = ccAnmCopyU32( readPtr, dataPtr );
     for ( i = 0; i < n; i++ )
     {
-        m = ccAnmPutU32( dataPtr, readPtr->GetU32() );
+        m = ccAnmCopyU32( readPtr, dataPtr );
         for ( j = 0; j < m; j++ )
         {
-            ccAnmPutU32( dataPtr, readPtr->GetU32() );
+            ccAnmCopyU32( readPtr, dataPtr );
         }
     }
 }
@@ -1090,69 +1063,69 @@ static inline void ccAnmConvFlagRecord( ccStreamReader *readPtr, unsigned char *
 {
     unsigned int flag;
 
-    ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
-    flag = ccAnmPutU32( dataPtr, readPtr->GetU32() );
-    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-    ccAnmPutU32( dataPtr, readPtr->GetU32() );
+    *( (unsigned int *&)dataPtr )++ = ccAnmFindCntIndex( tbl, num, readPtr->ReadU32() );
+    flag = ccAnmCopyU32( readPtr, dataPtr );
+    ccAnmCopyFloat( readPtr, dataPtr );
+    ccAnmCopyFloat( readPtr, dataPtr );
+    ccAnmCopyFloat( readPtr, dataPtr );
+    ccAnmCopyU32( readPtr, dataPtr );
     if ( flag & 0x20 )
     {
-        ccAnmPutU32( dataPtr, readPtr->GetU32() );
+        ccAnmCopyU32( readPtr, dataPtr );
     }
 }
 
 static inline void ccAnmConvDirectionalLightFrame( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
-    ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
-    ccAnmPutU32( dataPtr, readPtr->GetU32() );
-    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-    ccAnmPutU32( dataPtr, readPtr->GetU32() );
-    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    *( (unsigned int *&)dataPtr )++ = ccAnmFindCntIndex( tbl, num, readPtr->ReadU32() );
+    ccAnmCopyU32( readPtr, dataPtr );
+    ccAnmCopyFloat( readPtr, dataPtr );
+    ccAnmCopyFloat( readPtr, dataPtr );
+    ccAnmCopyFloat( readPtr, dataPtr );
+    ccAnmCopyFloat( readPtr, dataPtr );
+    ccAnmCopyFloat( readPtr, dataPtr );
+    ccAnmCopyFloat( readPtr, dataPtr );
+    ccAnmCopyU32( readPtr, dataPtr );
+    ccAnmCopyFloat( readPtr, dataPtr );
+    ccAnmCopyFloat( readPtr, dataPtr );
+    ccAnmCopyFloat( readPtr, dataPtr );
+    ccAnmCopyFloat( readPtr, dataPtr );
+    ccAnmCopyFloat( readPtr, dataPtr );
 }
 
 static inline void ccAnmConvOmniLightFrame( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
-    ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
-    ccAnmPutU32( dataPtr, readPtr->GetU32() );
-    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-    ccAnmPutU32( dataPtr, readPtr->GetU32() );
-    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    *( (unsigned int *&)dataPtr )++ = ccAnmFindCntIndex( tbl, num, readPtr->ReadU32() );
+    ccAnmCopyU32( readPtr, dataPtr );
+    ccAnmCopyFloat( readPtr, dataPtr );
+    ccAnmCopyFloat( readPtr, dataPtr );
+    ccAnmCopyFloat( readPtr, dataPtr );
+    ccAnmCopyU32( readPtr, dataPtr );
+    ccAnmCopyFloat( readPtr, dataPtr );
+    ccAnmCopyFloat( readPtr, dataPtr );
+    ccAnmCopyFloat( readPtr, dataPtr );
 }
 
 static inline void ccAnmConvObjColorFrame( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
-    ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
-    ccAnmPutU32( dataPtr, readPtr->GetU32() );
-    ccAnmPutU32( dataPtr, readPtr->GetU32() );
+    *( (unsigned int *&)dataPtr )++ = ccAnmFindCntIndex( tbl, num, readPtr->ReadU32() );
+    ccAnmCopyU32( readPtr, dataPtr );
+    ccAnmCopyU32( readPtr, dataPtr );
 }
 
 static inline void ccAnmConvMatFlags( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
     unsigned int flag;
 
-    ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
-    flag = ccAnmPutU32( dataPtr, readPtr->GetU32() );
+    *( (unsigned int *&)dataPtr )++ = ccAnmFindCntIndex( tbl, num, readPtr->ReadU32() );
+    flag = ccAnmCopyU32( readPtr, dataPtr );
     if ( !( flag & 0x1 ) )
     {
-        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+        ccAnmCopyFloat( readPtr, dataPtr );
     }
     if ( !( flag & 0x2 ) )
     {
-        ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+        ccAnmCopyFloat( readPtr, dataPtr );
     }
 }
 
@@ -1170,11 +1143,10 @@ void ccAnmChunk::ConvLCNum2ALCNum( ccStreamReader *readPtr, unsigned char * &dat
     frame = 0;
     do
     {
-        type = readPtr->GetU16();
-        ccAnmPutU16( dataPtr, type );
+        type = ccAnmCopyU16( readPtr, dataPtr );
         readPtr->ReadPadding( 4 );
         dataPtr = (unsigned char *)( ( (unsigned int)dataPtr + 3 ) & ~3 );
-        ccAnmPutU32( dataPtr, readPtr->GetU32() );
+        ccAnmCopyU32( readPtr, dataPtr );
         switch ( type )
         {
         case 0x1901:
@@ -1193,7 +1165,7 @@ void ccAnmChunk::ConvLCNum2ALCNum( ccStreamReader *readPtr, unsigned char * &dat
             ConvALCNum_Camera( readPtr, dataPtr, tbl, num );
             break;
         case 0x601:
-            ambient = ccAnmPutU32( dataPtr, readPtr->GetU32() ) & 0xffffff;
+            ambient = ccAnmCopyU32( readPtr, dataPtr ) & 0xffffff;
             break;
         case 0x602:
             ccAnmConvFlagRecord( readPtr, dataPtr, tbl, num );
@@ -1208,7 +1180,7 @@ void ccAnmChunk::ConvLCNum2ALCNum( ccStreamReader *readPtr, unsigned char * &dat
             ccAnmConvOmniLightFrame( readPtr, dataPtr, tbl, num );
             break;
         case 0xff01:
-            ccAnmPutU32( dataPtr, frame = readPtr->GetU32() );
+            frame = ccAnmCopyU32( readPtr, dataPtr );
             if ( frame == 1 )
             {
                 data = (unsigned int *)dataPtr;
@@ -1240,7 +1212,7 @@ void ccAnmChunk::ConvLCNum2ALCNum( ccStreamReader *readPtr, unsigned char * &dat
             this->flag |= 0x1;
             break;
         case 0x5:
-            ccAnmPutU32( dataPtr, readPtr->GetU32() );
+            ccAnmCopyU32( readPtr, dataPtr );
             break;
         default:
             ccASSERT( 0 );
