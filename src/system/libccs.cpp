@@ -1871,6 +1871,12 @@ static inline ccAnmModifyMatAll *ccNewModifyMatAll( int num )
 }
 
 // invented name: adds a material, once, to the set of the modified material that names it
+// invented name: records the name of the next material whose substitutes the table collects
+static inline void ccAddModifyName( ccAnmModifyMatAll *mma, char (*name)[30] )
+{
+    mma->modifyMatTbl[mma->matNum++].name = name;
+}
+
 static inline void ccAddModifyMaterial( ccAnmModifyMatAll *mma, ccMaterial *material )
 {
     int i;
@@ -2024,7 +2030,7 @@ void ccStream::InitScene( ccLayer *layer, ccDrawEnv *drawEnv )
         {
             if ( l_chunkIndexTbl[ i ].ccstag == 0x0200 )
             {
-                modifyMat->modifyMatTbl[ modifyMat->matNum++ ].name = &l_chunkIndexTbl[ i ].name;
+                ccAddModifyName( modifyMat, &l_chunkIndexTbl[ i ].name );
             }
         }
     }
@@ -2161,8 +2167,8 @@ void ccStream::InitScene( ccLayer *layer, ccDrawEnv *drawEnv )
 
                         chunk = (ccExtObjChunk *)index->chunk;
                         layerIndex = chunk->layerIndex;
-                        modifierIndex = chunk->modifierIndex;
                         shadowIndex = chunk->slayerIndex;
+                        modifierIndex = chunk->modifierIndex;
                     }
                     else
                     {
