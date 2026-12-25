@@ -6730,7 +6730,6 @@ void ccBossEffWave::Draw()
 ccBossEffEnergyGrow2::ccBossEffEnergyGrow2
 ================
 */
-#ifdef NON_MATCHING // 00473af0 __ct__20ccBossEffEnergyGrow2FPf OPEN: 125 of 206 words, register/schedule: retail branches on the new ccEff result in $v0 and copies it to s4 inside the block (the join stores $v0); ours copies it to s4 before the test and stores s4, and shifts the rest by two words
 ccBossEffEnergyGrow2::ccBossEffEnergyGrow2( float *pos )
 {
     ccStream *ccsc;
@@ -6759,7 +6758,7 @@ ccBossEffEnergyGrow2::ccBossEffEnergyGrow2( float *pos )
     m_effPhotonW->ChangeClut( clutW, cltOld );
     m_effPhotonW->SetFogSw( 0 );
     m_effPhotonW->SetBlendType( 1 );
-    gen = &g_energyChargeGenerator[1];
+    gen = &g_energyChargeGenerator[4];
     ff = g_energyChargeForceField;
     gp = new ccParticleGenerator( &gen[0], &ff[5], &ff[7], 0, 0 );
     gp->pTexMod = 108;
@@ -6771,7 +6770,6 @@ ccBossEffEnergyGrow2::ccBossEffEnergyGrow2( float *pos )
     m_shock->frameSpd = 256;
     m_bEnabled = 1;
 }
-#endif
 
 /*
 ================
