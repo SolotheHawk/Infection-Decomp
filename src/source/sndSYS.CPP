@@ -63,9 +63,9 @@ static inline int ccSndCallRpc2( unsigned int command, int mode, void *sendBuf, 
     return sceSifCallRpc( &gCd2, command, mode, sendBuf, sendSize, recvBuf, recvSize, 0, 0 );
 }
 // invented name: inline helper over gCd3 (retail computes the buffer addresses before the client)
-static inline int ccSndCallRpc3( unsigned int command, void *sendBuf, int sendSize )
+static inline int ccSndCallRpc3( unsigned int command, int mode, void *sendBuf, int sendSize, void *recvBuf, int recvSize )
 {
-    return sceSifCallRpc( &gCd3, command, 0, sendBuf, sendSize, sbuff3, 64, 0, 0 );
+    return sceSifCallRpc( &gCd3, command, mode, sendBuf, sendSize, recvBuf, recvSize, 0, 0 );
 }
 
 // invented name: inline helper over gCd4 (retail computes the buffer addresses before the client)
@@ -1524,32 +1524,28 @@ void ccSndChangeData( WaveData *wave, int oldNum )
 sewordCmd
 ================
 */
-#ifdef NON_MATCHING // 00183d00 sewordCmd__Fii OPEN: 47 of 62 words, register/schedule: retail loads li t2,64 in the entry block before the rpc3called test (every later word shifts by one)
 int sewordCmd( int command, int data )
 {
-    int rsize;
+    int rsize = 64;
 
     if ( rpc3called != 0 )
     {
-        rsize = sbuff3[ 0 ];
-        return rsize;
+        return sbuff3[ 0 ];
     }
     if ( ( command & 0xfff0 ) == 0x8020 || ( command & 0xfff0 ) == 0x80e0 || ( command & 0xfff0 ) == 0x80f0 )
     {
         rpc3called = 1;
-        ccSndCallRpc3( command, (void *)data, 64 );
+        ccSndCallRpc3( command, 0, (void *)data, 64, sbuff3, rsize );
     }
     else
     {
         sbuff3[ 0 ] = data;
         rpc3called = 1;
-        ccSndCallRpc3( command, sbuff3, 16 );
+        ccSndCallRpc3( command, 0, sbuff3, 16, sbuff3, rsize );
     }
     rpc3called = 0;
-    rsize = sbuff3[ 0 ];
-    return rsize;
+    return sbuff3[ 0 ];
 }
-#endif
 
 /*
 ================
