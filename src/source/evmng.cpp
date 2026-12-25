@@ -5384,7 +5384,7 @@ int ccEvent::Execute( short * &eot, int grp, int ev, int lv )
                 ccEvMsgData *sm = ( saveData->parodyFlag ? evMsgTblp[grp / 50] : evMsgTbl[grp / 50] )[grp % 50];
                 ccChar *ch = 0;
                 int cnt;
-                for ( int i = 0; i < 5; i++ )
+                for ( i = 0; i < 5; i++ )
                 {
                     if ( ccSpcManager.registry[i].id == 8 )
                     {
