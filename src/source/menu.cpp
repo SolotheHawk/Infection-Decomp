@@ -934,7 +934,7 @@ static inline void ccSetSpriteAlpha4( ccSprite *s, int a )
 ccMenuCtrl::Disp
 ================
 */
-#ifdef NON_MATCHING // 0051cfb0 Disp__10ccMenuCtrlFv OPEN: 3393 of 5408 words, register/schedule: the saved registers are permuted (this in s4, retail s0) and a flag retail spills stays in a register
+#ifdef NON_MATCHING // 0051cfb0 Disp__10ccMenuCtrlFv OPEN: 3393 of 5408 words, register/schedule: the saved registers are permuted (this in s4, retail s0) and a flag retail spills stays in a register; lines: 4 statements only retail, 6 only ours, some still split or merged
 void ccMenuCtrl::Disp()
 {
     int bc;
@@ -2684,7 +2684,7 @@ void ccMenuCtrl::ExceptionDisp()
 ccMenuCtrl::ConditionIconDisp
 ================
 */
-#ifdef NON_MATCHING // 00522910 ConditionIconDisp__10ccMenuCtrlFP6ccCharffi OPEN: 121 of 357 words, register/schedule
+#ifdef NON_MATCHING // 00522910 ConditionIconDisp__10ccMenuCtrlFP6ccCharffi OPEN: 121 of 357 words, register/schedule; this and the condition pointer swap (s0, s5); lines: same statements
 void ccMenuCtrl::ConditionIconDisp( ccChar *cmnd, float x, float y, int a )
 {
     ccCondition *con;
@@ -2926,7 +2926,7 @@ void ccMenuCtrl::ConditionIconDisp( ccChar *cmnd, float x, float y, int a )
 ccMenuCtrl::FacePanelDisp
 ================
 */
-#ifdef NON_MATCHING // 00522eb0 FacePanelDisp__10ccMenuCtrlFffiiiiiiiii OPEN: 47 of 736 words, register/schedule: the alpha word and the width registers, and two loads in another order
+#ifdef NON_MATCHING // 00522eb0 FacePanelDisp__10ccMenuCtrlFffiiiiiiiii OPEN: 47 of 736 words, register/schedule: the alpha word and the width registers, and two loads in another order; lines: same statements
 void ccMenuCtrl::FacePanelDisp( float x, float y, int a, int cnum, int id, int hp, int mhp, int sp, int msp, int fcol, int fcol2 )
 {
     float hsx;                               // $f20
@@ -4705,7 +4705,7 @@ int ccMenuCtrl::AddSpcItem( ccChar *spc, int ca, int id, int num, int tf )
 ccMenuCtrl::AddSpcItemSub
 ================
 */
-#ifdef NON_MATCHING // 00527d80 AddSpcItemSub__10ccMenuCtrlFP6ccChariii OPEN: 109 of 210 words, size/frame: retail keeps the two gold clamps apart (likely nested inline setters; ours merges the constants)
+#ifdef NON_MATCHING // 00527d80 AddSpcItemSub__10ccMenuCtrlFP6ccChariii OPEN: 109 of 210 words, size/frame: retail keeps the two gold clamps apart (likely nested inline setters; ours merges the constants); lines: retail writes both clamps and the store of the second branch on one line
 void ccMenuCtrl::AddSpcItemSub( ccChar *spc, int ca, int id, int num )
 {
     int i;
@@ -8333,7 +8333,7 @@ void ccMenuCtrl::ThrowItemMenuDisp()
 ccMenuCtrl::TargetMenu
 ================
 */
-#ifdef NON_MATCHING // 00531af0 TargetMenu__10ccMenuCtrlFv OPEN: 333 of 1017 words, size/frame: retail keeps two jumps after the OK branch that ours threads away (the rest shifts), and one distance compare loads the distance before the width
+#ifdef NON_MATCHING // 00531af0 TargetMenu__10ccMenuCtrlFv OPEN: 333 of 1017 words, size/frame: retail keeps two jumps after the OK branch that ours threads away (the rest shifts), and one distance compare loads the distance before the width; lines: 2 jumps only in retail
 void ccMenuCtrl::TargetMenu()
 {
     ccMenuList *ml;
@@ -8808,7 +8808,7 @@ static inline void ccCountDrain( ccSaveData *save )
 ccMenuCtrl::DataDrainMenu
 ================
 */
-#ifdef NON_MATCHING // 00532ae0 DataDrainMenu__10ccMenuCtrlFv OPEN: 719 of 2507 words, register/schedule: the fade id, stream number and thread pointers sit in other saved registers; two float loads order differently
+#ifdef NON_MATCHING // 00532ae0 DataDrainMenu__10ccMenuCtrlFv OPEN: 719 of 2507 words, register/schedule: the fade id, stream number and thread pointers sit in other saved registers; two float loads order differently; lines: 1 statement only retail, 5 only ours
 void ccMenuCtrl::DataDrainMenu()
 {
     ccTscb *tsmEne;
@@ -13129,7 +13129,7 @@ static void ccThControllerMenu( ccTscb *tscb )
 ccMenuCtrl::ControllerMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 0053d550 ControllerMenuDisp__10ccMenuCtrlFv OPEN: 45 of 1356 words, register/schedule: retail loads the float constants of several SetPos pairs before the window pointer; no uninit set makes it exact
+#ifdef NON_MATCHING // 0053d550 ControllerMenuDisp__10ccMenuCtrlFv OPEN: 45 of 1356 words, register/schedule: retail loads the float constants of several SetPos pairs before the window pointer; no uninit set makes it exact; lines: same statements
 void ccMenuCtrl::ControllerMenuDisp()
 {
     ccMenuList *ml;
@@ -15066,7 +15066,7 @@ void ccMenuCtrl::BreederMenu()
 ccMenuCtrl::GetItemMenu
 ================
 */
-#ifdef NON_MATCHING // 00544020 GetItemMenu__10ccMenuCtrlFv OPEN: 2 of 759 words, register/schedule: the important item's address lands in v1
+#ifdef NON_MATCHING // 00544020 GetItemMenu__10ccMenuCtrlFv OPEN: 2 of 759 words, register/schedule: the important item's address lands in v1; lines: same statements
 void ccMenuCtrl::GetItemMenu()
 {
     int num;
@@ -17420,7 +17420,7 @@ void ccMenuCtrl::OtonainuMenu()
 ccMenuCtrl::InuMenu
 ================
 */
-#ifdef NON_MATCHING // 0054b1d0 InuMenu__10ccMenuCtrlFv OPEN: 152 of 590 words, register/schedule: EntryFade float order (uninit set 9 leaves 19 words), base and msgNum saved registers trade places, food loop index and pointer a0 a1
+#ifdef NON_MATCHING // 0054b1d0 InuMenu__10ccMenuCtrlFv OPEN: 152 of 590 words, register/schedule: EntryFade float order (uninit set 9 leaves 19 words), base and msgNum saved registers trade places, food loop index and pointer a0 a1; lines: same statements
 void ccMenuCtrl::InuMenu()
 {
     ccEvMsgData *msg;
@@ -17655,7 +17655,7 @@ void ccMenuCtrl::InuMenuDisp()
 ccMenuCtrl::BreedingMenu
 ================
 */
-#ifdef NON_MATCHING // 0054bdd0 BreedingMenu__10ccMenuCtrlFv OPEN: 54 of 999 words, register/schedule: the loop counter and button registers
+#ifdef NON_MATCHING // 0054bdd0 BreedingMenu__10ccMenuCtrlFv OPEN: 54 of 999 words, register/schedule: the loop counter and button registers; lines: same statements
 void ccMenuCtrl::BreedingMenu()
 {
     ccMenuList *ml;                          // s1
@@ -18451,7 +18451,7 @@ void ccMenuCtrl::TalkMenu()
 ccMenuCtrl::TradeMenu
 ================
 */
-#ifdef NON_MATCHING // 0054e720 TradeMenu__10ccMenuCtrlFv OPEN: 57 of 867 words, register/schedule: the item loops' count and index registers
+#ifdef NON_MATCHING // 0054e720 TradeMenu__10ccMenuCtrlFv OPEN: 57 of 867 words, register/schedule: the item loops' count and index registers; lines: same statements
 void ccMenuCtrl::TradeMenu()
 {
     ccMenuList *ml;                          // s4
@@ -18477,7 +18477,8 @@ void ccMenuCtrl::TradeMenu()
         is[i] = -1;
         if ( il->category >= 0 && il->category != 15 && il->id >= 0 )
         {
-            is[isn++] = i;
+            is[isn] = i;
+            isn++;
         }
         il++;
     }
@@ -18520,7 +18521,8 @@ void ccMenuCtrl::TradeMenu()
                 ts[i] = -1;
                 if ( il->category >= 0 && il->category != 15 && il->id >= 0 )
                 {
-                    ts[tsn++] = i;
+                    ts[tsn] = i;
+                    tsn++;
                 }
                 il++;
             }
@@ -18537,7 +18539,8 @@ void ccMenuCtrl::TradeMenu()
                          && il->id >= 0
                          && ccGetTradeSW( saveData, base->id - 66, i ) )
                     {
-                        ts[tsn++] = i;
+                        ts[tsn] = i;
+                        tsn++;
                     }
                 }
             }
@@ -18749,7 +18752,7 @@ static inline int ccCheckPrice( int ca, int id, int price )
 ccMenuCtrl::TradeSubMenu
 ================
 */
-#ifdef NON_MATCHING // 0054f4b0 TradeSubMenu__10ccMenuCtrlFv OPEN: 136 of 2096 words, register/schedule: the list pointers, the trade flag and the loop counter sit in other registers (a1/a2, s1/s3)
+#ifdef NON_MATCHING // 0054f4b0 TradeSubMenu__10ccMenuCtrlFv OPEN: 136 of 2096 words, register/schedule: the list pointers, the trade flag and the loop counter sit in other registers (a1/a2, s1/s3); lines: 1 statement only retail
 void ccMenuCtrl::TradeSubMenu()
 {
     ccItemList *tsil;
@@ -19598,7 +19601,7 @@ void ccMenuCtrl::TradeSubMenu()
 ccMenuCtrl::TradeMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 00551570 TradeMenuDisp__10ccMenuCtrlFv OPEN: 368 of 2520 words, register/schedule: the menu and the item pointer sit in each other's saved register; the two character names load after the string address in retail order
+#ifdef NON_MATCHING // 00551570 TradeMenuDisp__10ccMenuCtrlFv OPEN: 368 of 2520 words, register/schedule: the menu and the item pointer sit in each other's saved register; the two character names load after the string address in retail order; lines: 5 statements only ours
 void ccMenuCtrl::TradeMenuDisp()
 {
     ccMenuList *ml;
@@ -21643,7 +21646,7 @@ static inline int ccGetSaveFile()
 ccMenuCtrl::RecordMenu
 ================
 */
-#ifdef NON_MATCHING // 00558260 RecordMenu__10ccMenuCtrlFv OPEN: 72 of 724 words, register/schedule: the result word, ml and the message strings' registers, the cursol store's load order
+#ifdef NON_MATCHING // 00558260 RecordMenu__10ccMenuCtrlFv OPEN: 72 of 724 words, register/schedule: the result word, ml and the message strings' registers, the cursol store's load order; lines: same statements; an inline ccMessage::SetCursol (message.h) would leave 66
 void ccMenuCtrl::RecordMenu()
 {
     ccMsgData m;                             // sp+112
@@ -23030,7 +23033,7 @@ void ccMenuCtrl::ItemDrawMenuDisp()
 ccMenuCtrl::GateMenu
 ================
 */
-#ifdef NON_MATCHING // 0055cbe0 GateMenu__10ccMenuCtrlFv OPEN: 334 of 387 words, register/schedule: EntryFlash's float order (uninit set 3,4,8 leaves 56 words, where the loop counter and the count swap registers)
+#ifdef NON_MATCHING // 0055cbe0 GateMenu__10ccMenuCtrlFv OPEN: 334 of 387 words, register/schedule: EntryFlash's float order (uninit set 3,4,8 leaves 56 words, where the loop counter and the count swap registers); lines: same statements
 void ccMenuCtrl::GateMenu()
 {
     char *str;
@@ -25306,7 +25309,7 @@ ccHackMenu::ccHackMenu( ccStream *c )
 ccHackMenu::Draw
 ================
 */
-#ifdef NON_MATCHING // 00565510 Draw__10ccHackMenuFv OPEN: 41 of 624 words, register/schedule: the crystal count, item count and button registers, and two argument loads in another order
+#ifdef NON_MATCHING // 00565510 Draw__10ccHackMenuFv OPEN: 41 of 624 words, register/schedule: the crystal count, item count and button registers, and two argument loads in another order; lines: same statements
 void ccHackMenu::Draw()
 {
     EVENTAREA_INFO *info;                    // s0
@@ -27295,7 +27298,7 @@ static inline int ccLayerShown( ccLayer *l )
 ccThStrParty
 ================
 */
-#ifdef NON_MATCHING // 0056ab00 ccThStrParty__FP6ccTscb OPEN: 17 of 250 words, register/schedule: strmccs and the party loop's index times 4 swap saved registers (s3, s4)
+#ifdef NON_MATCHING // 0056ab00 ccThStrParty__FP6ccTscb OPEN: 17 of 250 words, register/schedule: strmccs and the party loop's index times 4 swap saved registers (s3, s4); lines: same statements
 static void ccThStrParty( ccTscb *tscb )
 {
     int pn;
