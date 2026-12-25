@@ -13,20 +13,18 @@ source "$(dirname "$0")/common.sh"
 write=; [ "$1" = -w ] && { write=1; shift; }
 units=("$@")
 for u in "${units[@]}"; do [ -f "src/$u" ] || { echo "walls: no src/$u (a unit is written source/x.cpp)"; exit 2; }; done
-[ ${#units[@]} -gt 0 ] || mapfile -t units < <(cd src && grep -rl '^#ifdef NON_MATCHING // ' --include='*.cpp' --include='*.CPP' --include='*.c' . | sed 's|^\./||' | sort)
+[ ${#units[@]} -gt 0 ] || mapfile -t units < <(parked_units)
 out=build/walls.tsv
 JOBDIR=$(mktemp -d); trap 'rm -rf "$JOBDIR"' EXIT
 CACHE=build/walls-cache; mkdir -p "$CACHE"
-half=$(( ($(nproc) + 1) / 2 ))   # lanes build beside this
-parked_of() { local o; o=$(obj_of "$1"); echo "${o/build\/obj\//build/parked/}"; }
 make -s tools || exit 2
-objs=(); for u in "${units[@]}"; do objs+=("$(parked_of "$u")"); done
-make -s -k -j"$half" "${objs[@]}" >/dev/null 2>&1
+objs=(); for u in "${units[@]}"; do objs+=("$(parked_obj_of "$u")"); done
+make -s -k -j"$HALF" "${objs[@]}" >/dev/null 2>&1
 STAMP=$(cat tools/scripts/{walls,diff,disasm,common.sh} tools/build/{fcheck,align} config/{functions,original-asm}.tsv | md5sum | cut -c1-32)
 # one unit's rows: unit, symbol, words, class (- : not known yet), cache key, reason
 rows() {
   local u=$1 o fc sz todo sym why w cls key
-  o=$(parked_of "$u")
+  o=$(parked_obj_of "$u")
   make -s "$o" >/dev/null 2>&1 || { printf '%s\t-\t-\tparked build fails\t-\t\n' "$u"; return; }
   key=$({ echo "$STAMP $u"; cat "$o"; } | md5sum | cut -c1-32)
   [ -f "$CACHE/$key" ] && touch "$CACHE/$key"
@@ -50,9 +48,9 @@ rows() {
     printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$u" "$sym" "${w:-$([ "${cls#unwritten}" = "$cls" ] && echo "not compiled" || echo -)}" "${cls:--}" "$key" "$why"
   done
 }
-export -f rows obj_of host_of sym_table parked_of; export JOBDIR CACHE STAMP ROOT
+export -f rows obj_of host_of sym_table parked_obj_of; export JOBDIR CACHE STAMP ROOT
 i=0; for u in "${units[@]}"; do printf '%06d %s\n' $((i++)) "$u"; done |
-  xargs -P "$half" -L1 bash -c 'rows "$2" > "$JOBDIR/u$1"' _
+  xargs -P "$HALF" -L1 bash -c 'rows "$2" > "$JOBDIR/u$1"' _
 cat "$JOBDIR"/u[0-9]* > "$JOBDIR/jobs"
 # diff's class for the written ones, which is where the time goes: side by side, on half the CPUs (lanes build
 # beside this), each result to its own file so the order stays the source's
@@ -71,7 +69,7 @@ one() {
   printf '%s\t%s\t%s\t%s\t%s\t%s\n' "$u" "$sym" "$w" "${cls:-?}" "$why" "$note" > "$JOBDIR/$(printf %06d "$1")"
 }
 export -f one; export JOBDIR
-[ -s "$JOBDIR/jobs" ] && seq "$(grep -c '' "$JOBDIR/jobs")" | xargs -P "$half" -I{} bash -c 'one {}'
+[ -s "$JOBDIR/jobs" ] && seq "$(grep -c '' "$JOBDIR/jobs")" | xargs -P "$HALF" -I{} bash -c 'one {}'
 # written whole at the end: a reader beside this run never sees half a table
 cat "$JOBDIR"/[0-9]* > "$out.new" 2>/dev/null; mv "$out.new" "$out"
 for f in "$JOBDIR"/c*.*; do [ -e "$f" ] && cat "$f" >> "$CACHE/${f##*.}"; done

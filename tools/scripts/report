@@ -8,17 +8,8 @@
 # Writes build/report.tsv (one row per function: unit, symbol, status) and prints the totals.
 source "$(dirname "$0")/common.sh"
 make -s -j"$(nproc)" all >/dev/null || { echo "build failed"; exit 1; }
-out=build/report.tsv; : > "$out.match"; : > "$out.rules"
-objs=$(find build/obj -name '*.o' 2>/dev/null | sort)
-# one fcheck run: -U prefixes each line with the object's unit
-[ -z "$objs" ] || tools/build/fcheck -U $objs | awk -F'\t' '$2 ~ /^(MATCH|DIFF)/ { split($2, w, " "); print $1 "\t" w[2] "\t" w[1] }' > "$out.match"
-find src include -name '*.cpp' -o -name '*.CPP' -o -name '*.c' -o -name '*.h' 2>/dev/null | sort | xargs -r tools/build/rules > "$out.rules"
-# a local retail's debug info doesn't record (any scope) is invented: census lines "unit  symbol  not in retail: ..."
-tools/scripts/census $objs 2>/dev/null | awk '/  not in retail:/ { split($0, f, "  "); print f[1] "\t" f[2] }' > "$out.census"
-awk -F'\t' '
-  FNR==NR { if ($3=="match") { split($1,f,":"); u=f[1]; sub(/^src\//,"",u);
-            if ($2=="-") filewide[u]=1; else bad[u SUBSEP rname($2)]=1 } next }
-  FILENAME == ARGV[2] { inv[$1 SUBSEP $2] = 1; next }
+# names, shared by the two awk programs that join rules' rows (Class::name) to fcheck's (mangled symbols)
+NAMES='
   # Class::name, for a rules row that gives the class (SNOW::Move and CLOUD::Move share a unit); a plain name if none
   function qual(sym,   s, n) { if (sym ~ /^__[cd]t__[0-9]/) return short(sym) "::" short(sym)
     s = sym; if (!match(s, /[^_]__[0-9]+/)) return short(sym)
@@ -28,6 +19,18 @@ awk -F'\t' '
   function short(sym,   s, n) { if (sym ~ /^__[cd]t__[0-9]/) { s = substr(sym, 7); n = s + 0; sub(/^[0-9]+/, "", s)
       return (sym ~ /^__dt/ ? "~" : "") substr(s, 1, n) }
     s = sym; sub(/__.*/, "", s); return s }
+'
+out=build/report.tsv; : > "$out.match"; : > "$out.rules"
+objs=$(find build/obj -name '*.o' 2>/dev/null | sort)
+# one fcheck run: -U prefixes each line with the object's unit
+[ -z "$objs" ] || tools/build/fcheck -U $objs | awk -F'\t' '$2 ~ /^(MATCH|DIFF)/ { split($2, w, " "); print $1 "\t" w[2] "\t" w[1] }' > "$out.match"
+source_files | xargs -r tools/build/rules > "$out.rules"
+# a local retail's debug info doesn't record (any scope) is invented: census lines "unit  symbol  not in retail: ..."
+tools/scripts/census $objs 2>/dev/null | awk '/  not in retail:/ { split($0, f, "  "); print f[1] "\t" f[2] }' > "$out.census"
+awk -F'\t' "$NAMES"'
+  FNR==NR { if ($3=="match") { split($1,f,":"); u=f[1]; sub(/^src\//,"",u);
+            if ($2=="-") filewide[u]=1; else bad[u SUBSEP rname($2)]=1 } next }
+  FILENAME == ARGV[2] { inv[$1 SUBSEP $2] = 1; next }
   { u=$1; sym=$2; st=$3; base=short(sym); ub=u; sub(/.*\//,"",ub)
     if (st=="MATCH" && (filewide[u] || bad[u SUBSEP base] || bad[u SUBSEP qual(sym)] || inv[ub SUBSEP sym])) st="MATCH-PENDING"
     print u "\t" sym "\t" st }' "$out.rules" "$out.census" "$out.match" > "$out"
@@ -51,15 +54,7 @@ awk -F'\t' 'FNR==NR{ if($5=="game"||$5=="inline"){ total++; bytes+=$3; size[$4 S
 pp=$(grep -rhE '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+ MATCH-PENDING' src | wc -l)
 echo ", $pp parked (#ifdef NON_MATCHING ... MATCH-PENDING)"
 # functions counted only by a provisional ruling (marked at the code; rules lists them as advisories)
-prov=$(awk -F'\t' '
-  # Class::name, for a rules row that gives the class (SNOW::Move and CLOUD::Move share a unit); a plain name if none
-  function qual(sym,   s, n) { if (sym ~ /^__[cd]t__[0-9]/) return short(sym) "::" short(sym)
-    s = sym; if (!match(s, /[^_]__[0-9]+/)) return short(sym)
-    s = substr(s, RSTART + 3); n = s + 0; sub(/^[0-9]+/, "", s); return substr(s, 1, n) "::" short(sym) }
-  function rname(n) { if (n ~ /::~/) { sub(/^.*::~/, "~", n); return n "::" n } return n }
-  function short(sym,   s, n) { if (sym ~ /^__[cd]t__[0-9]/) { s = substr(sym, 7); n = s + 0; sub(/^[0-9]+/, "", s)
-      return (sym ~ /^__dt/ ? "~" : "") substr(s, 1, n) }
-    s = sym; sub(/__.*/, "", s); return s }
+prov=$(awk -F'\t' "$NAMES"'
   FNR==NR { if ($3=="advisory" && $5 ~ /^provisional:/) { split($1,f,":"); u=f[1]; sub(/^src\//,"",u)
       p[u SUBSEP rname($2)] = ($5 ~ /VOLATILE/) ? "volatile" : "pragma" } next }
   $3=="MATCH" { k = $1 SUBSEP short($2); if (!(k in p)) k = $1 SUBSEP qual($2); if (k in p) { c++; n[p[k]]++ } }
@@ -69,8 +64,9 @@ read -r prov pr vo <<< "$prov"
 # functions whose float-load order rests on the patched compiler's tables (config/uninit/<unit>.tsv, mwpatch.c)
 tables=$(find config/uninit -name '*.tsv' 2>/dev/null | sort)
 ut=$(awk -F'\t' '
-  FILENAME != ARGV[ARGC-1] { if ($0 !~ /^#/ && NF >= 2) { u = FILENAME; sub(/^config\/uninit\//, "", u); sub(/\.tsv$/, ".cpp", u); t[u SUBSEP $1]=1 } next }
-  $3=="MATCH" && (($1 SUBSEP $2) in t) { c++ } END { print c + 0 }' $tables "$out")
+  FILENAME != ARGV[ARGC-1] { if ($0 !~ /^#/ && NF >= 2) { u = FILENAME; sub(/^config\/uninit\//, "", u); sub(/\.tsv$/, "", u); t[u SUBSEP $1]=1 } next }
+  { u = $1; sub(/\.[A-Za-z]+$/, "", u) }   # the unit may be .cpp, .CPP or .c
+  $3=="MATCH" && ((u SUBSEP $2) in t) { c++ } END { print c + 0 }' $tables "$out")
 [ "$ut" = 0 ] || printf 'uninit table:            %d of the matched count rest on config/uninit/\n' "$ut"
 # functions whose registers rest on the helpers' register record (config/helper-regs.tsv, mwpatch.c -m)
 hr=$(awk -F'\t' 'FNR==NR { if ($0 !~ /^#/ && NF >= 2) t[$1 SUBSEP $2]=1; next }

@@ -246,19 +246,19 @@ int main( int argc, char **argv )
         {
             /* filed under a header, or a merged inline copy, which exists once per overlay that expands it: this
                overlay's copy is matched when a unit of the same overlay has a row for it */
-            int j, k;
-            for ( k = 0; k < nrows && !r; k++ )
+            int j, row;
+            for ( row = 0; row < nrows && !r; row++ )
             {
-                if ( strcmp( bysym[k].sym, fn[i].sym ) )
+                if ( strcmp( bysym[row].sym, fn[i].sym ) )
                 {
                     continue;
                 }
-                for ( j = 0; j < nfn && strcmp( fn[j].unit, bysym[k].unit ); j++ )
+                for ( j = 0; j < nfn && strcmp( fn[j].unit, bysym[row].unit ); j++ )
                 {
                 }
                 if ( j < nfn && !strcmp( fn[j].ovl, fn[i].ovl ) )
                 {
-                    r = &bysym[k];
+                    r = &bysym[row];
                 }
             }
         }

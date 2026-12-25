@@ -19,7 +19,7 @@ if [ "$1" = -s ]; then
     printf '%s\t%s\t%s\n' "$1" "$2" "${t:-?}"; }
   export -f one
   awk -F'\t' '$4 !~ /unwritten|fails/ && $3 ~ /\/|exact/ { print $1 "\n" $2 }' build/walls.tsv |
-    xargs -r -P "$(( ($(nproc) + 1) / 2 ))" -n2 bash -c 'one "$1" "$2"' _ > build/lines.new
+    xargs -r -P "$HALF" -n2 bash -c 'one "$1" "$2"' _ > build/lines.new
   awk -F'\t' -v OFS='\t' '{ print $3 + $4 + $5 + $6, $0 }' build/lines.new | sort -t$'\t' -k1,1nr -k2,3 | cut -f2- > build/lines.tsv; rm build/lines.new
   awk -F'\t' 'BEGIN { print "   S   O  retail-only  ours-only   J" } { printf "%4s%4s%13s%11s%4s  %s %s\n", $3, $4, $5, $6, $7, $1, $2; n++; if ($3 + $4 + $5 + $6) k++ }
     END { printf "lines: %d of %d parked functions have a statement the original wrote differently (S, O or one side only)\n", k, n }' build/lines.tsv
@@ -31,11 +31,10 @@ make -s tools || exit 2
 L=$ROOT/tools/build/lines
 [ -n "$s" ] || exec "$L" unit iso/SLUS_202.67 "$FT" "$u"
 [ -f "src/$u" ] || { echo "no src/$u"; exit 2; }
-grep -qE "^#ifdef NON_MATCHING // [0-9a-f]+ $s( |:|$)" "src/$u" && dir=parked || dir=obj
-o=$(obj_of "$u"); o=${o/build\/obj\//build/$dir/}
+if is_parked "$u" "$s"; then dir=parked o=$(parked_obj_of "$u"); else dir=obj o=$(obj_of "$u"); fi
 make -s "$o" || exit 2
 src=src/$u; [ $dir = obj ] || src=build/parked/src/$u
-row=$(awk -F'\t' -v s="$s" -v u="$u" '$7==s && ($4==u || $4=="?" || $4 ~ /\.h$/)' "$FT" | head -1)
+row=$(func_row "$u" "$s")
 [ -n "$row" ] || { echo "$s not in config/functions.tsv for $u"; exit 2; }
 IFS=$'\t' read -r ovl addr _ <<<"$row"
 [ -z "$all" ] || tools/build/stall check "$s" || exit 3

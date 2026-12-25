@@ -22,11 +22,11 @@ echo "$ht" | awk '/^(declarations|layouts): / { n++; if ($2 != $4 || $4 == 0) ba
   { echo "headers: declarations or layouts differ from retail, or weren't compared (tools/scripts/headertest)"; fail=1; }
 
 # each class's vtable pointer where retail's constructors store it (a wrong place headertest can't see)
-vp=$(tools/build/vptr iso/SLUS_202.67 $(find include src -name '*.h' -o -name '*.cpp' -o -name '*.c' | sort)) || fail=1
+vp=$(tools/build/vptr iso/SLUS_202.67 $(source_files)) || fail=1
 echo "$vp" | sed -n 's/^BAD  /  &/p'; echo "$vp" | tail -1
 
 # [match] findings block a match; advisories are only counted
-r=$(find src include -name '*.cpp' -o -name '*.c' -o -name '*.h' | sort | xargs tools/build/rules)
+r=$(source_files | xargs tools/build/rules)
 nm=$(echo "$r" | awk -F'\t' '$3=="match"' | grep -c .); na=$(echo "$r" | awk -F'\t' '$3=="advisory"' | grep -c .)
 echo "rules: $nm [match] findings, $na advisory"
 echo "$r" | awk -F'\t' '$3=="match" { print "  " $1 "  " $2 "  " $4 "  " $5 }'
@@ -60,7 +60,7 @@ tr=$(cat $(find config/uninit -name '*.tsv') | awk -F'\t' 'NR == FNR { if ($3 !=
 hsf=$(mktemp); tools/scripts/helperregs -s > "$hsf" & hsp=$!
 hr=$(tools/scripts/helperregs) || fail=1
 wait $hsp
-hs=$(awk -F'\t' '$5 == "exact, not in the table"' "$hsf"); [ -s "$hsf" ] || { echo "helperregs -s gave nothing"; fail=1; }
+hs=$(awk -F'\t' 'NR == FNR { if ($5 ~ /MATCH-PENDING/) held[$2] = 1; next } $5 == "exact, not in the table" && !($2 in held)' build/walls.tsv "$hsf"); [ -s "$hsf" ] || { echo "helperregs -s gave nothing"; fail=1; }
 rm -f "$hsf"
 echo "helper-regs table: $(echo "$hr" | grep -c 'ok$') ok, $(echo "$hr" | grep -c 'open$') open, $(echo "$hr" | grep -c STALE) stale (tools/scripts/helperregs)"
 echo "$hr" | grep STALE | sed 's/^/  /'

@@ -55,6 +55,8 @@ keep_if_default_matches() {
   done
   if [ -n "$todo" ]; then
     echo "$u: $todo"
+    # an invented local keeps the function from counting: say so now, not at the merge
+    tools/scripts/census "$o" | grep -F '  not in retail:' | grep -wF "$(tr ' ' '\n' <<<"$todo")" | sed 's/^/MATCH-PENDING until its locals are retail'"'"'s (park it again if they can'"'"'t be): /'
   else
     cp "$saved" "src/$u"; touch "src/$u"
   fi
@@ -64,9 +66,9 @@ keep_if_default_matches() {
 if [ "$1" = -a ]; then
   shift
   units=("$@")
-  [ ${#units[@]} -gt 0 ] || mapfile -t units < <(cd src && grep -rl '^#ifdef NON_MATCHING // ' --include='*.cpp' --include='*.CPP' --include='*.c' . | sed 's|^\./||' | sort)
+  [ ${#units[@]} -gt 0 ] || mapfile -t units < <(parked_units)
   for u in "${units[@]}"; do
-    o=$(obj_of "$u"); o=${o/build\/obj\//build/parked/}
+    o=$(parked_obj_of "$u")
     make -s tools "$o" >/dev/null 2>&1 || { echo "$u: parked build fails (match -n $u)"; continue; }
     parked=$(grep -E '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+' "src/$u" | grep -v 'MATCH-PENDING' |
              grep -oE '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+' | awk '{print $NF}' | sort)
@@ -84,4 +86,4 @@ u=${1:?usage: unpark UNIT SYMBOL... | unpark -a [UNIT...]}; shift
 make -s tools >/dev/null 2>&1; keep_if_default_matches "$u" "$@"
 # exit 1 when one of them is still parked, or never was
 [ -z "$failed" ] || exit 1
-for s in "$@"; do ! grep -qE "^#ifdef NON_MATCHING // [0-9a-f]+ $s([^A-Za-z0-9_]|\$)" "src/$u" || exit 1; done
+for s in "$@"; do ! is_parked "$u" "$s" || exit 1; done

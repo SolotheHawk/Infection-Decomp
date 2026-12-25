@@ -11,7 +11,7 @@ dir=obj
 [ "$1" = -n ] && { dir=parked; shift; }
 u=${1:?usage: match [-n] UNIT [-v] [-s SYMBOL]}; shift
 [ -f "src/$u" ] || { echo "no src/$u"; exit 2; }
-o=$(obj_of "$u"); o=${o/build\/obj\//build/$dir/}
+o=$(obj_of "$u"); [ $dir = obj ] || o=$(parked_obj_of "$u")
 make -s tools "$o" || exit 2
 F=$(mktemp); trap 'rm -f "$F"' EXIT
 tools/build/fcheck -u "$u" "$@" "$o" > "$F"; st=$?
@@ -27,8 +27,8 @@ while IFS= read -r l; do
   case "$1" in DIFF|MATCH|SKIP) hide=;; [0-9]*) [[ $l == ' '* ]] || hide=;; esac
   [ -n "$hide" ] && continue
   case "$1" in
-    DIFF) stall_record "$o" "$2" "$3" ${whole:+"$(body_hash "$u" "$2")"} > /dev/null ||
-            { l="STALL $2  best $(tools/build/stall best "$2") words; park it with its measured note (its count now: walls $u)"; hide=1; };;
+    DIFF) stall_record "$o" "$2" "$(distance <<< "$l")" ${whole:+"$(body_hash "$u" "$2")"} > /dev/null ||
+            { l="STALL $2  best $(tools/build/stall best "$2") words unpaired; park it with its measured note (its count now: walls $u)"; hide=1; };;
     MATCH) [ -f build/stall.tsv ] && grep -q "^$2[+	]" build/stall.tsv && tools/build/stall clear "$2"
            case "$parked" in *" $2 "*) [ $dir = parked ] && l="$l  (parked: unpark it)";; *) [ -n "$all" ] || continue;; esac;;
   esac

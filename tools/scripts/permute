@@ -38,7 +38,6 @@ host=$(host_of "$u")   # the file it is compiled in
 for g in $(group_of "$u"); do grep -q "^$g"$'\t' config/helper-regs.tsv && exe=mwccps2-a0a1.exe; done   # as the Makefile's mwcc_for
 CC="tools/bin/wibo build/mwcc/$exe"
 out=build/permute/$sym
-mkdir -p "$out"
 rm -rf "$out"; mkdir -p "$out"
 tmp=$out/.tmp
 mkdir -p "$tmp"
@@ -246,9 +245,11 @@ method_sig() { # CLASSCHAIN NAME -> a member function pointer declaration "RET (
 }
 cls=""; clschain=""
 if [[ $sym =~ ^(.+)__([0-9]+)([A-Za-z_].*)$ ]]; then cls=${BASH_REMATCH[3]:0:${BASH_REMATCH[2]}}; clschain=$(chain "$cls"); fi
-# the unit's text outside every brace but extern "C"'s: declarations only, no class member
+# the unit's text outside every brace but extern "C"'s: declarations only, no class member; one spread over several
+# lines joined into one
 awk '{ l = $0; if (l ~ /extern[ \t]+"C"/) { sub(/\{/, "", l); if (l != $0) c++ }
-       gsub(/"([^"\\]|\\.)*"/, "", l); if (d == 0) print; d += gsub(/\{/, "", l) - gsub(/\}/, "", l); if (d < 0) { d = 0; c-- } }' "$tmp/P.i" > "$tmp/P0.i"
+       gsub(/"([^"\\]|\\.)*"/, "", l); if (d == 0) print; d += gsub(/\{/, "", l) - gsub(/\}/, "", l); if (d < 0) { d = 0; c-- } }' "$tmp/P.i" |
+  awk '{ l = l $0; if (length(l) < 2000 && gsub(/\(/, "(", l) > gsub(/\)/, ")", l)) { l = l " "; next } print l; l = "" } END { if (l != "") print l }' > "$tmp/P0.i"
 decls=""   # extern declarations, in order
 tq=""      # type names to define
 # the type names in a declaration: not the declared name, nor a function's parameter names
@@ -331,7 +332,6 @@ for a in $(printf '%s' "$fn" | grep -oE '\bpermuter_(new|scope|delete|sizeof)[A-
     permuter_new_*) c=${a#permuter_new_}; addtypes "$c"; decls+="extern $c *$a();"$'\n' ;;
     permuter_scope_*)
       al=${a#permuter_scope_}; ac=""; ab=""
-      for c in $(grep -oE '[A-Za-z_][A-Za-z0-9_]*::~?[A-Za-z_][A-Za-z0-9_]*' <<<"$(printf '%s' "$decl$body" | sed 's/^$//')" ; true); do :; done
       for d in "${defs[@]}"; do case $d in "-D$a="*) q=${d#*=}; ac=${q%%::*}; ab=${q#*::} ;; esac; done
       if [ "$call" = 1 ]; then
         sg=$(method_sig "$(chain "$ac")" "$ab") && decls+="extern $(printf '%s' "$sg" | sed -E "s/\(\*$ab\)/$a/");"$'\n' && addtypes "$sg" || decls+="extern int $a();"$'\n'
@@ -423,6 +423,8 @@ perl -pi -e 'next if /\basm\b/; s/("(?:[^"\\\n]|\\.)*"|\x27(?:[^\x27\\\n]|\\.)*\
 pre=$(cat "$tmp/P.i")
 [ "$(printf '%s' "$pre" | tr -cd '(' | wc -c)" = "$(printf '%s' "$pre" | tr -cd ')' | wc -c)" ] ||
   { echo "permute: unbalanced parentheses in the unit's preprocessed text (a string literal?): PERM_IGNORE cannot carry it"; exit 2; }
+[ "$(tr -cd '(' <<<"$pretend" | wc -c)" = "$(tr -cd ')' <<<"$pretend" | wc -c)" ] ||
+  { echo "permute: unbalanced parentheses in the declarations made for the parser (PERM_PRETEND): a bug in this script"; exit 2; }
 printf '%s' "$pre" | grep -q 'PERM_' && { echo "permute: PERM_ appears in the unit's text"; exit 2; }
 
 {
@@ -552,7 +554,7 @@ END {
       } else { print "permute: relocation " t " at " sprintf("%x", a) " not handled" > "/dev/stderr"; exit 3 }
     } else if (mn[i] ~ /^(b|j|b[a-z0-9]+)$/ && mn[i] != "break" && o ~ /0x[0-9a-f]+$/) {
       t = o; sub(/.*0x/, "", t); t = strtonum("0x" t); sub(/0x[0-9a-f]+$/, "", o); o = o sprintf(".L%x", t)
-    } else if (mn[i] == "jal" || mn[i] == "jalr" && 0) { print "permute: jal without a relocation at " sprintf("%x", a) > "/dev/stderr"; exit 3 }
+    } else if (mn[i] == "jal") { print "permute: jal without a relocation at " sprintf("%x", a) > "/dev/stderr"; exit 3 }
     # objdump aliases name no opcode: move is addu, or or daddu; li is addiu, ori or daddiu; assemble the
     # instruction the word really is
     w = wd[i]

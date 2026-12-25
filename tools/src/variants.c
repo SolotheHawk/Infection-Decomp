@@ -325,7 +325,7 @@ int main( int argc, char **argv )
         else if ( !strncmp( p, "<<<<", 4 ) )
         {
             char file[512] = "", **buf = &text, *old, *new, *out, *skip[MAX_GAPS];
-            const char *at = NULL, *lo, *hi, *end = NULL;
+            const char *at = NULL, *lo, *hi, *till = NULL;
             int n = 0, gaps = 0, all, block;
 
             if ( !text )
@@ -395,11 +395,11 @@ int main( int argc, char **argv )
             }
             if ( block )
             {
-                at = Gapped( lo, hi, old, &n, &end, skip, &gaps );
+                at = Gapped( lo, hi, old, &n, &till, skip, &gaps );
             }
             if ( !n )
             {
-                at = Gapped( *buf, *buf + strlen( *buf ), old, &n, &end, skip, &gaps );
+                at = Gapped( *buf, *buf + strlen( *buf ), old, &n, &till, skip, &gaps );
             }
             if ( n > 1 )
             {
@@ -413,7 +413,7 @@ int main( int argc, char **argv )
             out = malloc( strlen( *buf ) + strlen( new ) + 1 );
             memcpy( out, *buf, at - *buf );
             strcpy( out + ( at - *buf ), new );
-            strcat( out, end );
+            strcat( out, till );
             *buf = out;
             continue;
         }

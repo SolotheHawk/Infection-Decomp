@@ -1,6 +1,6 @@
 #!/bin/bash
 # flags UNIT [FLAGS...]              compile a unit (parked bodies in) with other optimization flags and compare: functions
-#                                    that match, those the current flags match and these don't, words differing in all.
+#                                    that match, those the current flags match and these don't, words unpaired in all.
 #                                    Without FLAGS, the sets this project's units use. Nothing is written.
 # flags -w UNIT "FLAGS" "EVIDENCE"   write the unit's row in config/flags.tsv, and no other
 # e.g. flags source/personal.cpp        flags source/personal.cpp "-O2,p -inline auto,level=5"
@@ -20,7 +20,7 @@ if [ "$1" = -w ]; then
 fi
 u=${1:?usage: flags UNIT [FLAGS...] | flags -w UNIT FLAGS EVIDENCE}; shift
 [ -f "src/$u" ] || { echo "no src/$u"; exit 2; }
-o=$(obj_of "$u"); o=${o/build\/obj\//build/parked/}
+o=$(parked_obj_of "$u")
 make -s tools "$o" || exit 2
 cur=$(flags_of "$u"); cur=${cur:--O2}
 [ "$(host_of "$u")" = "$u" ] || echo "$u is compiled inside $(host_of "$u"): its flags are that file's, and the whole group's functions are counted"
@@ -32,24 +32,24 @@ else
   done
 fi
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
-cmd=$(make -n -W "src/$u" "$o" | grep -m1 '^tools/bin/wibo '); cmd=${cmd% -o *}
+cmd=$(compile_cmd "$u" "$o")
 [[ $cmd == *" $cur "* ]] || { echo "flags: can't find '$cur' in the build's command"; exit 2; }
 # every function of the object: the other files of a group too; "UNIT<tab>MATCH symbol ..." without the unit
 counts() { tools/build/fcheck -U "$1" | cut -f2; }
 counts "$o" | awk '$1 == "MATCH" { print $2 }' | sort > "$W/base"
 host=$(host_of "$u")
 printf '%s\n' "${sets[@]}" | awk '!s[$0]++' > "$W/sets"
-export W host cmd cur; export -f counts
+export W host cmd cur; export -f counts distance
 one() {
   local f o; f=$(sed -n "$1p" "$W/sets")
   o="$W/$1.d/obj/${host%.*}.o"; mkdir -p "${o%/*}"
   MWCIncludes=include eval "${cmd/ $cur / $f } -o $o" < /dev/null > "$W/$1.log" 2>&1 || { printf '%s\t%s\n' -1 "$f" > "$W/$1.res"; return; }
   counts "$o" > "$W/$1.fc"
   awk '$1 == "MATCH" { print $2 }' "$W/$1.fc" | sort > "$W/$1.m"
-  printf '%s\t%s\t%s\t%s\n' "$(grep -c '' "$W/$1.m")" "$(awk '$1 == "DIFF" { w += $3 } END { print w + 0 }' "$W/$1.fc")" "$(comm -23 "$W/base" "$W/$1.m" | grep -c '')" "$f" > "$W/$1.res"
+  printf '%s\t%s\t%s\t%s\n' "$(grep -c '' "$W/$1.m")" "$(distance < "$W/$1.fc" | awk '{ w += $1 } END { print w + 0 }')" "$(comm -23 "$W/base" "$W/$1.m" | grep -c '')" "$f" > "$W/$1.res"
 }
 export -f one
-seq "$(grep -c '' "$W/sets")" | xargs -P $(( ($(nproc) + 1) / 2 )) -I{} bash -c 'one {}'
+seq "$(grep -c '' "$W/sets")" | xargs -P "$HALF" -I{} bash -c 'one {}'
 echo "match  lost  words  flags"
 cat "$W"/*.res | sort -t$'\t' -k1,1nr -k2,2n -s | awk -F'\t' -v c="$cur" '
   $1 < 0 { printf "%5s %5s %6s %s %s\n", "-", "-", "-", " ", $2 " (does not compile)"; next }

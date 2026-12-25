@@ -7,7 +7,7 @@
 source "$(dirname "$0")/common.sh"
 dup=; [ "$1" = -d ] && dup=1
 [ $# -gt 0 ] || { sed -n '2,5p' "$0"; exit 2; }
-find include src -name '*.h' -o -name '*.cpp' -o -name '*.CPP' -o -name '*.c' | sort | xargs awk -v dup="$dup" -v words="$*" '
+source_files | xargs awk -v dup="$dup" -v words="$*" '
   function flush(   t, i, ok, b) {
     gsub(/[ \t]+/, " ", sig); gsub(/[ \t]+/, " ", body); sub(/^ /, "", sig); sub(/^ /, "", body)
     if (dup) { b = body; gsub(/ /, "", b); if (length(b) > 12) { n[b]++; if (!((b, FILENAME) in inf)) { inf[b, FILENAME] = 1; files[b]++ }

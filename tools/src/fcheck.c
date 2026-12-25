@@ -1,7 +1,7 @@
 /*
  * fcheck.c -- compare compiled functions with retail, relocation by relocation.
  *
- *   fcheck [-v] [-q] [-d] [-U | -u UNIT] [-o OVERLAY] [-s SYMBOL] [-p PATCHDIR] OBJ...
+ *   fcheck [-v] [-q] [-d] [-U | -u UNIT] [-s SYMBOL] [-p PATCHDIR] OBJ...
  *
  * For every function symbol in the objects that config/functions.tsv knows:
  *   - every word without a relocation must equal retail's word;
@@ -15,7 +15,9 @@
  * retail addresses. With -p, those rebuilt bytes are written into images of main and each
  * overlay (PATCHDIR/<overlay>.bin), which `gate` hashes.
  *
- * Prints one line per function: MATCH, or DIFF with the count of differing words.
+ * Prints one line per function: MATCH, or DIFF with the count of differing words, "N of M words". That count is by
+ * offset, so one inserted word makes every later word differ; ", K unpaired" follows when lining the two sides up by
+ * content leaves fewer words over (branch offsets and relocated fields left out). K is what tells progress.
  * -v prints the word table of each non-matching function. Exit status 1 if any function differs.
  */
 #include <stdint.h>
@@ -235,7 +237,7 @@ static const char *GroupUnit( const char *sym, const char *unit )
     return NULL;
 }
 
-static const char *g_onlyUnit, *g_onlyOvl, *g_onlySym;
+static const char *g_onlyUnit, *g_onlySym;
 static int g_curOvl = -1; /* the overlay of the object being checked, to tell one inline copy per overlay apart */
 
 static Func *LookupFunc( const char *sym, const char *objUnit )
@@ -246,7 +248,6 @@ static Func *LookupFunc( const char *sym, const char *objUnit )
     for ( i = 0; i < g_nfn; i++ )
     {
         if ( strcmp( g_fn[i].sym, sym ) ) continue;
-        if ( g_onlyOvl && strcmp( g_ovlName[g_fn[i].ovl], g_onlyOvl ) ) continue;
         /* header-defined inline functions (unit source/boss.h, or ? for merged copies) come out of
            whichever unit uses them */
         if ( objUnit && strcmp( g_fn[i].unit, objUnit ) && strcmp( g_fn[i].unit, "?" ) &&
@@ -291,7 +292,6 @@ static const char *g_curUnit; /* the unit of the object being checked */
 static char g_tag[256];      /* -U: the unit, printed before each function's line */
 static int  g_autoUnit;      /* -U: each object's unit from its path (build/obj/source/x.o: source/x.cpp or .c) */
 
-/* a retail symbol's value by name (a defined one); 0 if there is none */
 /* retail symbol indices sorted by name (built once): lookups by name are binary searches, not scans */
 static uint32_t *g_rbyName;
 
@@ -321,7 +321,6 @@ static int RSymFirst( const char *name )
     return hit;
 }
 
-/* a retail symbol's value by name (a defined one); 0 if there is none */
 /* the object's REL entry at section `shndx` offset `off` (any type); returns its symbol index + 1, or 0 */
 static uint32_t ObjRelAt( const Obj *ob, uint32_t shndx, uint32_t off, uint8_t *type )
 {
@@ -339,8 +338,6 @@ static uint32_t ObjRelAt( const Obj *ob, uint32_t shndx, uint32_t off, uint8_t *
     return 0;
 }
 
-/* the retail address an object symbol + addend stands for: a named symbol through retail's symbol of that
-   name, a place inside a function's section (a switch's case label) through the function table */
 /* several retail objects can share a name (file statics: three units each have a markPosTbl and markerTbl1..4):
    the one nearest NEAR, the retail address of the object holding the pointer, is the same unit's copy */
 static int RSymByNameNear( const char *name, uint32_t near, uint32_t *value )
@@ -358,6 +355,8 @@ static int RSymByNameNear( const char *name, uint32_t near, uint32_t *value )
     return found;
 }
 
+/* the retail address an object symbol + addend stands for: a named symbol through retail's symbol of that
+   name, a place inside a function's section (a switch's case label) through the function table */
 static int RetailAddrOf( const Obj *ob, uint32_t symIdx, int32_t add, uint32_t *addr, uint32_t near )
 {
     const uint8_t *s = Sym( ob, symIdx );
@@ -386,9 +385,6 @@ static int RetailAddrOf( const Obj *ob, uint32_t symIdx, int32_t add, uint32_t *
 
 typedef struct { uint32_t off; uint8_t type; uint32_t sym; } ORel;
 
-#define IsAnon IsAnonName
-
-/* compare referents; returns NULL if equal, else a short reason */
 /* a pointer to an anonymous target (a string literal): 1 if what it points at, up to its NUL, equals the
    bytes at retail's pointer value (looked up in overlay o, then in main), 0 if they differ, -1 if the
    object's target can't be read */
@@ -417,6 +413,7 @@ static int SameStaticLocal( const char *a, const char *b )
     return 1;
 }
 
+/* compare referents; returns NULL if equal, else a short reason */
 static const char *SameReferent( const Obj *ob, const ORel *orl, int32_t oadd, const RRel *rr, uint32_t rtarget, int o )
 {
     const uint8_t *s = Sym( ob, orl->sym );
@@ -425,7 +422,7 @@ static const char *SameReferent( const Obj *ob, const ORel *orl, int32_t oadd, c
     static char why[600];
 
     if ( ( s[12] & 0xf ) == 3 ) on = ""; /* STT_SECTION */
-    if ( !IsAnon( on ) )
+    if ( !IsAnonName( on ) )
     {
         const char *rn = RSymName( rr->sym );
         if ( strcmp( on, rn ) && !SameStaticLocal( on, rn ) ) { snprintf( why, sizeof why, "-> %s, retail %s", on, rn ); return why; }
@@ -557,6 +554,46 @@ static int IsVuLabel( uint32_t rsym )
            ( n[2] == '_' || ( n[2] >= '0' && n[2] <= '9' ) );
 }
 
+/* what an instruction is apart from where it sits: a branch without its offset, a relocated word (type, else -1)
+   without its field but with the name it refers to, minus the counters a compile numbers by itself (@123, name$123) */
+static uint64_t WordKey( uint32_t w, int type, const char *name )
+{
+    uint32_t op = w >> 26;
+    uint64_t h = 1469598103934665603ull;
+    if ( type == R_MIPS_32 ) w = 0;
+    else if ( type == R_MIPS_26 ) w &= 0xfc000000;
+    else if ( type >= 0 || op == 1 || ( op >= 4 && op <= 7 ) || ( op >= 20 && op <= 23 ) || ( op == 17 && ( w >> 21 & 31 ) == 8 ) )
+        w &= 0xffff0000;
+    h = ( h ^ w ) * 1099511628211ull;
+    h = ( h ^ (uint32_t)type ) * 1099511628211ull;
+    for ( ; type >= 0 && *name; name++ )
+    {
+        h = ( h ^ (uint8_t)*name ) * 1099511628211ull;
+        if ( *name == '@' || *name == '$' ) name += strspn( name + 1, "0123456789" );
+    }
+    return h;
+}
+
+/* the words of the longer side left over when the longest common run of keys is paired */
+static int Unpaired( const uint64_t *a, int na, const uint64_t *b, int nb )
+{
+    int *run = calloc( nb + 1, sizeof *run ), i, j, common;
+    for ( i = 0; i < na; i++ )
+    {
+        int diag = 0; /* the row before, one column back */
+        for ( j = 1; j <= nb; j++ )
+        {
+            int up = run[j];
+            if ( a[i] == b[j - 1] ) run[j] = diag + 1;
+            else if ( run[j - 1] > up ) run[j] = run[j - 1];
+            diag = up;
+        }
+    }
+    common = run[nb];
+    free( run );
+    return ( na > nb ? na : nb ) - common;
+}
+
 static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
 {
     const uint8_t *s = Sym( ob, symIdx );
@@ -572,6 +609,8 @@ static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
     const uint8_t *ret;
     char ( *lines )[160] = NULL; /* -v: one line per word */
     int nl = 0;
+    uint64_t *okey, *rkey;       /* each side's words by content, for the unpaired count */
+    int sameKey = 0;             /* words that differ in place though their keys agree: a referent, a branch target */
 
     if ( g_onlySym && strcmp( name, g_onlySym ) ) return;
     /* another file's function in the object of a group */
@@ -602,6 +641,8 @@ static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
     nwords = ( size > fn->size ? size : fn->size ) / 4;
     built = calloc( 1, nwords * 4 + 4 );
     if ( g_verbose ) lines = calloc( nwords + 1, sizeof *lines );
+    okey = calloc( nwords + 1, sizeof *okey );
+    rkey = calloc( nwords + 1, sizeof *rkey );
     memcpy( built, text, size );
     if ( size != fn->size ) bad++;
 
@@ -713,7 +754,7 @@ static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
                 {
                     /* named targets were rebuilt from the symbol; anonymous ones take retail's address,
                        which SameReferent has just shown holds the same bytes */
-                    if ( IsAnon( SymName( ob, orl->sym ) ) || ( Sym( ob, orl->sym )[12] & 0xf ) == 3 ) final = rw;
+                    if ( IsAnonName( SymName( ob, orl->sym ) ) || ( Sym( ob, orl->sym )[12] & 0xf ) == 3 ) final = rw;
                     wr32( built + i * 4, final );
                     if ( final != rw ) { ok = 0; why = "rebuilt word differs"; }
                 }
@@ -721,7 +762,9 @@ static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
             else if ( !why )
                 why = "instruction differs";
         }
-        if ( !ok ) bad++;
+        okey[i] = WordKey( ow, orl ? orl->type : -1, orl ? SymName( ob, orl->sym ) : "" );
+        rkey[i] = WordKey( rw, rr ? rr->type : -1, rr ? RSymName( rr->sym ) : "" );
+        if ( !ok ) { bad++; sameKey += okey[i] == rkey[i]; }
         if ( lines )
             snprintf( lines[nl++], 160, "%4x %c %08x | %08x %s%s%s", i * 4, ok ? ' ' : '*', rw, ow,
                       orl ? SymName( ob, orl->sym ) : "", why ? "  " : "", why ? why : "" );
@@ -739,10 +782,18 @@ static void CheckFunc( const Obj *ob, uint32_t symIdx, const char *objUnit )
     }
     else
     {
+        /* never 0: what is left when everything pairs is a referent, a literal or a branch target */
+        int un = Unpaired( rkey, fn->size / 4, okey, size / 4 ) + ( size == fn->size ? sameKey : 0 );
+        if ( un < 1 ) un = 1;
         g_ndiff++;
-        printf( "%s%sDIFF  %s  %d of %u words%s\n", g_tag, g_tag[0] ? "\t" : "", name, bad, nwords, size != fn->size ? "  (size differs)" : "" );
+        printf( "%s%sDIFF  %s  %d of %u words", g_tag, g_tag[0] ? "\t" : "", name, bad, nwords );
+        if ( size != fn->size ) printf( "  (size differs%s", un < bad ? "" : ")" );
+        if ( un < bad ) printf( "%s%d unpaired)", size != fn->size ? ", " : "  (", un );
+        printf( "\n" );
         if ( g_verbose ) for ( k = 0; k < (uint32_t)nl; k++ ) printf( "    %s\n", lines[k] );
     }
+    free( okey );
+    free( rkey );
     free( built );
     free( rel );
     free( lines );
@@ -953,12 +1004,11 @@ int main( int argc, char **argv )
         else if ( !strcmp( argv[i], "-d" ) ) g_data = 1;
         else if ( !strcmp( argv[i], "-U" ) ) g_autoUnit = 1;
         else if ( !strcmp( argv[i], "-u" ) && i + 1 < argc ) g_onlyUnit = argv[++i];
-        else if ( !strcmp( argv[i], "-o" ) && i + 1 < argc ) g_onlyOvl = argv[++i];
         else if ( !strcmp( argv[i], "-s" ) && i + 1 < argc ) g_onlySym = argv[++i];
         else if ( !strcmp( argv[i], "-p" ) && i + 1 < argc ) snprintf( g_patchDir, sizeof g_patchDir, "%s", argv[++i] );
         else die( "unknown option", argv[i] );
     }
-    if ( i >= argc ) { fprintf( stderr, "usage: fcheck [-v] [-q] [-u UNIT] [-o OVL] [-s SYM] [-p DIR] OBJ...\n" ); return 2; }
+    if ( i >= argc ) { fprintf( stderr, "usage: fcheck [-v] [-q] [-d] [-U | -u UNIT] [-s SYM] [-p DIR] OBJ...\n" ); return 2; }
     snprintf( path, sizeof path, "%s/iso", root );
     LoadRetail( path );
     snprintf( path, sizeof path, "%s/config/functions.tsv", root );

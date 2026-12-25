@@ -6,7 +6,8 @@
  * tier "match"    blocks a match: the function is MATCH-PENDING (R1, R2, R4, R17, R18; R18 also where a
  *                  function uses a macro whose body holds inline assembly that isn't an original helper).
  * tier "advisory" open work that doesn't block: R7 placeholders, R33 banners, R35 braces, R37 #if 0.
- * R13 (declared virtual without a retail vtable slot) needs vtable data and is not checked yet.
+ * R13 (declared virtual without a retail vtable slot) needs vtable data: `vptr` checks where each vtable pointer sits,
+ * nothing here lists the slots.
  *
  * Deliberately narrow: hardware volatile with a `// volatile: <evidence>` note, offsetof tables,
  * the project's NON_MATCHING parking blocks and macro bodies are not flagged.
@@ -85,6 +86,42 @@ static const char *Token( const char *s, const char *word )
         p += n;
     }
     return NULL;
+}
+
+/* R17: a #pragma that steers code generation. `schedule` has its own test (the ruling); one that only lays out data or
+   guards a header is no steering */
+static int SteeringPragma( const char *s, char *text, size_t cap )
+{
+    static const char *plain[] = { "once", "enumsalwaysint", "schedule", NULL };
+    char word[64];
+    int i;
+    if ( sscanf( s, "# pragma %63[A-Za-z0-9_]", word ) != 1 ) return 0;
+    for ( i = 0; plain[i]; i++ ) if ( !strcmp( word, plain[i] ) ) return 0;
+    snprintf( text, cap, "#pragma %s steers the compiler", word );
+    return 1;
+}
+
+/* s without its blanks, but for the ones that keep two words apart */
+static void Pack( const char *s, char *out, size_t cap )
+{
+    size_t n = 0;
+    for ( ; *s && n + 2 < cap; s++ )
+    {
+        if ( isspace( (unsigned char)*s ) ) continue;
+        if ( n && isspace( (unsigned char)s[-1] ) && ( isalnum( (unsigned char)*s ) || *s == '_' ) &&
+             ( isalnum( (unsigned char)out[n - 1] ) || out[n - 1] == '_' ) ) out[n++] = ' ';
+        out[n++] = *s;
+    }
+    out[n] = 0;
+}
+
+/* is text in s, not as the end of a longer name */
+static int AtWord( const char *s, const char *text )
+{
+    const char *p;
+    for ( p = s; ( p = strstr( p, text ) ); p++ )
+        if ( p == s || !( isalnum( (unsigned char)p[-1] ) || p[-1] == '_' ) ) return 1;
+    return 0;
 }
 
 static int Placeholder( const char *s, char *hit, size_t cap )
@@ -173,14 +210,14 @@ static int  g_nasmMacro;
 /* is the mnemonic acceptable in an original asm helper. R18 (the user's ruling) allows a helper the evidence
    shows the original had; the evidence is the RULE-EXCEPTION comment above the macro (instruction, retail sites,
    why no C spelling reproduces it), which the reviewer reads. The tool only requires a real instruction */
-static int Unreachable( const char *m )
+static int IsInstruction( const char *m )
 {
     return isalpha( (unsigned char)m[0] );
 }
 
 /* do the asm templates in a macro body hold real instructions? An asm without a string template
    (a `asm { }` block) can't be checked, so it doesn't pass */
-static int OnlyUnreachable( const char *body )
+static int HoldsInstructions( const char *body )
 {
     const char *p = body;
     int found = 0;
@@ -210,7 +247,7 @@ static int OnlyUnreachable( const char *body )
                 if ( sep )
                 {
                     insn[n] = 0;
-                    if ( n ) { if ( !Unreachable( insn ) ) return 0; ninsn++; n = 0; }
+                    if ( n ) { if ( !IsInstruction( insn ) ) return 0; ninsn++; n = 0; }
                     if ( end ) break;
                     if ( *q == '\\' ) q++;
                     continue;
@@ -235,7 +272,7 @@ static void AddAsmMacro( const char *path, const char *name, const char *body, i
     for ( i = 0; i < g_nasmMacro; i++ )
         if ( !strcmp( g_asmMacro[i], name ) ) return;
     g_asmAllowed[g_nasmMacro] = marked && !strncmp( path, "include/", 8 ) &&
-                                ( !strcmp( name, "ccASSERT" ) || OnlyUnreachable( body ) );
+                                ( !strcmp( name, "ccASSERT" ) || HoldsInstructions( body ) );
     snprintf( g_asmMacro[g_nasmMacro++], sizeof g_asmMacro[0], "%s", name );
 }
 
@@ -315,6 +352,10 @@ static void CheckFile( const char *path )
     char volNames[1024] = "";
     int markLine = -100, schedOff = 0, schedMarked = 0;   /* the last PROVISIONAL-PRAGMA marker, and the region */
     int r18Line = -100;
+    /* an empty block over several lines: the starts of the two code lines before this one, the nearer first, and the
+       line of an empty `if` that waits for its else */
+    char before[2][16] = { "", "" }, endsStmt = 0;
+    int emptyIf = 0;
     int unitDeclLine = -100;                              /* the last UNIT-DECLARATION marker, and its global */
     char unitDecl[128] = "";
 
@@ -370,6 +411,7 @@ static void CheckFile( const char *path )
                 if ( schedOff ) schedMarked = ln - markLine <= 6;
                 if ( schedOff && !isSource ) Finding( path, ln, fn, "match", "R17", "#pragma schedule off in a header" );
             }
+            if ( !parked && !if0 && SteeringPragma( s, hit, sizeof hit ) ) Finding( path, ln, fn, "match", "R17", hit );
             if ( Token( s, "INCLUDE_ASM" ) ) Finding( path, ln, fn, "match", "R18", "INCLUDE_ASM" );
             continue;
         }
@@ -482,8 +524,33 @@ static void CheckFile( const char *path )
                 b++;
             }
         }
-        if ( Token( s, "do" ) && strstr( s, "while" ) && strstr( s, "0" ) && strstr( s, "{" ) && strchr( s, '}' ) )
-            Finding( path, ln, fn, "match", "R17", "do { } while ( 0 ) outside a macro" );
+        /* the same spread over several lines, as Allman braces put it. An empty loop body is an idiom, and an empty `if`
+           with an else says "nothing to do in this case" */
+        if ( *s )
+        {
+            if ( emptyIf && strncmp( s, "else", 4 ) ) Finding( path, emptyIf, fn, "match", "R17", "empty block" );
+            emptyIf = 0;
+            if ( depth > 1 && !strcmp( s, "}" ) && !strcmp( before[0], "{" ) )
+            {
+                if ( !strncmp( before[1], "if ", 3 ) || !strncmp( before[1], "if(", 3 ) || !strncmp( before[1], "else if", 7 ) ) emptyIf = ln;
+                else if ( !strcmp( before[1], "else" ) || endsStmt ) Finding( path, ln, fn, "match", "R17", "empty block" );
+            }
+            /* does the line before a lone `{` end a statement: then the block has no head */
+            if ( strcmp( s, "{" ) ) endsStmt = strchr( ";{}", s[strlen( s ) - 1] ) != NULL;
+            strcpy( before[1], before[0] );
+            snprintf( before[0], sizeof before[0], "%s", s );
+        }
+        if ( depth > 0 )
+        {
+            char packed[MAXLINE];
+            Pack( s, packed, sizeof packed );
+            if ( AtWord( packed, "if(0)" ) || AtWord( packed, "if(1)" ) || AtWord( packed, "while(0)" ) )
+                Finding( path, ln, fn, "match", "R17", "a condition that is a constant (outside a macro)" );
+            if ( AtWord( packed, "(0," ) || AtWord( packed, "return(0," ) )
+                Finding( path, ln, fn, "match", "R17", "a comma expression that starts with a constant" );
+            if ( !strncmp( packed, "(void)", 6 ) && strspn( packed + 6, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_.->[]" ) == strlen( packed + 6 ) - 1 )
+                Finding( path, ln, fn, "match", "R17", "a value cast to void: a dead read" );
+        }
         {
             /* self-assignment x = x; */
             char a[128], b[128];

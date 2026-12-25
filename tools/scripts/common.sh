@@ -9,6 +9,22 @@ host_of() { awk -F'\t' -v u="$1" '$1 == u { h = $2 } END { print h ? h : u }' "$
 group_of() { awk -F'\t' -v h="$(host_of "$1")" 'BEGIN { print h } $2 == h && !/^#/ { print $1 }' "$ROOT/config/groups.tsv"; }
 # unit path (source/area01.cpp, source/sndSYS.CPP, source/mwUtils_PS2.c) -> path of the object that holds it
 obj_of() { local u; u=$(host_of "$1"); echo "build/obj/${u%.*}.o"; }
+# the same unit's object with its parked bodies in (`match -n`)
+parked_obj_of() { local o; o=$(obj_of "$1"); echo "${o/build\/obj\//build/parked/}"; }
+# is SYMBOL parked in UNIT (under #ifdef NON_MATCHING)?
+is_parked() { grep -qE "^#ifdef NON_MATCHING // [0-9a-f]+ $2([^A-Za-z0-9_]|\$)" "src/$1"; }
+# every unit with a parked function
+parked_units() { (cd "$ROOT/src" && grep -rl '^#ifdef NON_MATCHING // ' --include='*.cpp' --include='*.CPP' --include='*.c' . | sed 's|^\./||' | sort); }
+# every source file and header (one unit is spelled .CPP)
+source_files() { find include src -name '*.h' -o -name '*.cpp' -o -name '*.CPP' -o -name '*.c' | sort; }
+# SYMBOL's row of config/functions.tsv as UNIT can produce it: its own, or a merged inline copy's or a header's
+func_row() { awk -F'\t' -v u="$1" -v s="$2" '$7 == s && ($4 == u || $4 == "?" || $4 ~ /\.h$/) { print; exit }' "$FT"; }
+# the command that compiles UNIT into OBJECT, as the Makefile runs it, without its "-o OBJECT"
+compile_cmd() { local c; c=$(make -n -W "src/$1" "$2" 2>/dev/null | grep -m1 '^tools/bin/wibo '); echo "${c% -o *}"; }
+# half the CPUs, for work side by side: lanes build beside this checkout
+HALF=$(( ($(nproc) + 1) / 2 ))
+# how far a function is from retail, from fcheck's line for it: the unpaired words, else the differing ones, 0 for a match
+distance() { awk '$1 == "MATCH" { print 0 } $1 == "DIFF" { n = $3; if (match($0, /[0-9]+ unpaired/)) n = substr($0, RSTART) + 0; print n }'; }
 # a unit's flags (config/flags.tsv; the including file's for a file compiled inside another)
 flags_of() { awk -F'\t' -v u="$(host_of "$1")" '$1 == u { print $2; exit }' "$ROOT/config/flags.tsv"; }
 # readelf's symbol table of an ELF or object, one field per column: a processor-specific binding prints as three
@@ -35,7 +51,7 @@ body_hash() { # UNIT SYMBOL
   awk -v s="$2" '/^#ifdef NON_MATCHING \/\/ /{ x = $5; sub(/:$/, "", x); p = (x == s); next } p && /^#endif/{ exit } p' "src/$1" |
     md5sum | sed 's/ .*//; s/^d41d8cd98f00b204e9800998ecf8427e$//'
 }
-# record one compile of a function for the stall limit; prints the STALL notice and returns 3 when stalled
+# record one compile of a function for the stall limit (WORDS: its `distance`); prints the STALL notice and returns 3 when stalled
 stall_record() { # OBJ SYMBOL WORDS [BODY]
   [ -x tools/build/stall ] || return 0   # a fresh checkout before `make tools`: nothing to record
   if [ "$3" = 0 ]; then tools/build/stall clear "$2"; return 0; fi

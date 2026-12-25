@@ -39,10 +39,9 @@ STALE    := $(wildcard $(foreach m,$(basename $(MEMBERS)),build/obj/$(m).o build
 $(if $(STALE),$(shell rm -f $(STALE)))
 SRCS     := $(filter-out $(addprefix src/,$(MEMBERS)),$(shell find src -name '*.cpp' 2>/dev/null))
 # a unit the original tree names with an upper-case extension (source/sndSYS.CPP) keeps it
-USRCS    := $(shell find src -name '*.CPP' 2>/dev/null)
-CSRCS    := $(shell find src -name '*.c' 2>/dev/null)
-OBJS     := $(patsubst src/%.cpp,build/obj/%.o,$(SRCS)) $(patsubst src/%.CPP,build/obj/%.o,$(USRCS)) $(patsubst src/%.c,build/obj/%.o,$(CSRCS))
-TOOLS    := tools/build/dwarf1 tools/build/functable tools/build/fcheck tools/build/gate tools/build/rules tools/build/headergen tools/build/globals tools/build/lit tools/build/vptr tools/build/dump tools/build/progressmap tools/build/xcheck tools/build/figures tools/build/mwpatch tools/build/stall tools/build/clones tools/build/variants tools/build/align tools/build/put tools/build/lines
+SRCS     += $(shell find src -name '*.CPP' -o -name '*.c' 2>/dev/null)
+OBJS     := $(patsubst src/%,build/obj/%.o,$(basename $(SRCS)))
+TOOLS    := $(patsubst tools/src/%.c,tools/build/%,$(wildcard tools/src/*.c))
 
 .PHONY: all tools clean
 all: tools $(OBJS)
@@ -57,10 +56,21 @@ $(MWCC_EXE): $(CC_DIR)/mwccps2.exe $(UNINIT) $(shell find config/uninit -type d 
 $(HELPER_EXE): $(MWCC_EXE)
 	tools/build/mwpatch -m 0x30 $(CC_DIR)/mwccps2.exe $@ $(UNINIT)
 
-build/obj/%.o: src/%.cpp config/flags.tsv $(CC_DEPS) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
-	@mkdir -p $(dir $@)
-	@rm -f $@
-	$(call mwcc_for,$*.cpp) $(CFLAGS) $(call unitflags,$*.cpp) $(EXTRA) $< -o $@
+HEADERS := $(shell find include -name '*.h' 2>/dev/null)
+# one unit's two objects, by the extension the original tree gives it: build/obj/, and build/parked/ with the parked
+# (NON_MATCHING) bodies compiled in, kept apart so a check of unfinished work never leaves a stale default object
+# behind (`match -n`)
+# $(1) directory, $(2) its source tree, $(3) extension, $(4) language, $(5) extra define
+define unit_rule
+build/$(1)/%.o: $(2)/%.$(3) config/flags.tsv $$(CC_DEPS) $$(EXTRA_STAMP) $$(HEADERS)
+	@mkdir -p $$(dir $$@)
+	@rm -f $$@
+	$$(call mwcc_for,$$*.$(3)) $$(subst -lang c++,-lang $(4),$$(CFLAGS)) $$(call unitflags,$$*.$(3))$(5) $$(EXTRA) $$< -o $$@
+endef
+# mwUtils_PS2.c is the one C unit: its symbols are unmangled
+lang_of = $(if $(filter c,$(1)),c,c++)
+$(foreach e,cpp CPP c,$(eval $(call unit_rule,obj,src,$(e),$(call lang_of,$(e)))))
+$(foreach e,cpp CPP c,$(eval $(call unit_rule,parked,build/parked/src,$(e),$(call lang_of,$(e)), -DNON_MATCHING)))
 
 # a file that includes others is rebuilt when they change
 define group_dep
@@ -69,54 +79,18 @@ build/parked/$(basename $(2)).o: build/parked/src/$(1)
 endef
 $(foreach m,$(MEMBERS),$(eval $(call group_dep,$(m),$(shell awk -F'\t' -v m=$(m) '$$1 == m { print $$2 }' config/groups.tsv))))
 
-# mwUtils_PS2.c, the one C unit: its symbols are unmangled
-build/obj/%.o: src/%.c config/flags.tsv $(CC_DEPS) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
-	@mkdir -p $(dir $@)
-	@rm -f $@
-	$(call mwcc_for,$*.c) $(subst -lang c++,-lang c,$(CFLAGS)) $(call unitflags,$*.c) $(EXTRA) $< -o $@
-
 # the parked build's source: bodies nobody has written yet left out (tools/scripts/written)
 build/parked/src/%: src/% tools/scripts/written
 	@mkdir -p $(dir $@)
 	@tools/scripts/written $< > $@
 .PRECIOUS: build/parked/src/% $(addprefix build/parked/src/,$(MEMBERS))
 
-# the same units with their parked (NON_MATCHING) bodies compiled in, kept apart from build/obj so a check of
-# unfinished work never leaves a stale default object behind (`match -n`)
-build/parked/%.o: build/parked/src/%.cpp config/flags.tsv $(CC_DEPS) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
-	@mkdir -p $(dir $@)
-	@rm -f $@
-	$(call mwcc_for,$*.cpp) $(CFLAGS) $(call unitflags,$*.cpp) -DNON_MATCHING $(EXTRA) $< -o $@
-
-build/parked/%.o: build/parked/src/%.c config/flags.tsv $(CC_DEPS) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
-	@mkdir -p $(dir $@)
-	@rm -f $@
-	$(call mwcc_for,$*.c) $(subst -lang c++,-lang c,$(CFLAGS)) $(call unitflags,$*.c) -DNON_MATCHING $(EXTRA) $< -o $@
-
-build/obj/%.o: src/%.CPP config/flags.tsv $(CC_DEPS) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
-	@mkdir -p $(dir $@)
-	@rm -f $@
-	$(call mwcc_for,$*.CPP) $(CFLAGS) $(call unitflags,$*.CPP) $(EXTRA) $< -o $@
-
-build/parked/%.o: build/parked/src/%.CPP config/flags.tsv $(CC_DEPS) $(EXTRA_STAMP) $(shell find include -name '*.h' 2>/dev/null)
-	@mkdir -p $(dir $@)
-	@rm -f $@
-	$(call mwcc_for,$*.CPP) $(CFLAGS) $(call unitflags,$*.CPP) -DNON_MATCHING $(EXTRA) $< -o $@
-
 # these include dwarf1.c as a library
 tools/build/globals tools/build/headergen tools/build/vptr tools/build/dump: tools/src/dwarf1.c
 
 tools/build/%: tools/src/%.c
 	@mkdir -p tools/build
-	$(HOSTCC) $(HOSTFLAGS) -o $@ $<
+	$(HOSTCC) $(HOSTFLAGS) $(if $(filter %/dwarf1.c,$(filter-out $<,$^)),-Wno-unused-function) -o $@ $<
 
 clean:
 	rm -rf build/obj build/gate
-
-tools/build/headergen: tools/src/headergen.c tools/src/dwarf1.c
-	@mkdir -p tools/build
-	$(HOSTCC) $(HOSTFLAGS) -Wno-unused-function -o $@ $<
-
-tools/build/globals: tools/src/globals.c tools/src/dwarf1.c
-	@mkdir -p tools/build
-	$(HOSTCC) $(HOSTFLAGS) -Wno-unused-function -o $@ $<

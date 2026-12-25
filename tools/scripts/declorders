@@ -4,7 +4,7 @@
 # declaration away. For each written parked function (of the units named, or all) whose class is register/schedule, runs
 # `variants -d`, and with -w writes the best order into src/ and tries again from there while the count falls (ROUNDS at
 # most, default 6). Without -w it only lists what one round would give.
-# Results: build/declorders.tsv (unit, symbol, words before, words after, orders applied), one line per function, as they
+# Results: build/declorders.tsv (unit, symbol, unpaired words before and after, orders applied), one line per function, as they
 # come; a rerun skips a function whose count is still the one it ended on. Matches are left for `unpark -a` to confirm.
 # Run it in a lane's slot or with no lane running; it is not a round of the stall limit (nobody reads the counts).
 # VARIANTS_JOBS=N caps the parallel compiles.
@@ -21,7 +21,7 @@ while IFS=$'\t' read -r u s; do
   i=$((i + 1)); first=; now=; applied=
   for ((k = 0; k < rounds; k++)); do
     out=$(nice tools/scripts/variants -d "$u" "$s" < /dev/null 2>&1) || break
-    now=$(sed -nE 's/^source: DIFF +[^ ]+ +([0-9]+) of.*/\1/p' <<< "$out"); [ -n "$now" ] || break
+    now=$(sed -n 's/^source: //p' <<< "$out" | distance); [ -n "$now" ] || break
     [ -n "$first" ] || { first=$now; [ -z "$write" ] || ! grep -qP "^\Q$u\E\t\Q$s\E\t\d+\t$now\t" "$T" || { first=; break; }; }
     read -r best name _ < <(grep -E '^[0-9]+ ' <<< "$out" | grep -v '  breaks ' | head -1)
     [ -n "$best" ] && [ "$best" -lt "$now" ] || break

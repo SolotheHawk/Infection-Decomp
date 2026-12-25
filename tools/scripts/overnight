@@ -133,7 +133,7 @@ done < <(awk -F'\t' '$4 ~ /^register\/schedule/ && $5 !~ /MATCH-PENDING|`uninit`
 # prepared side by side, on half the CPUs
 if [ ${#todo[@]} -gt 0 ]; then
   make -s tools build/mwcc/mwccps2.exe build/mwcc/mwccps2-a0a1.exe || exit 1
-  printf '%s\n' "${todo[@]}" | xargs -P "$(( ($(nproc) + 1) / 2 ))" -L1 bash -c '
+  printf '%s\n' "${todo[@]}" | xargs -P "$HALF" -L1 bash -c '
     l=build/permute/$2.prepare.log
     tools/scripts/permute "$1" "$2" > "$l" 2>&1 || echo "permute: cannot prepare" >> "$l"' _
 fi

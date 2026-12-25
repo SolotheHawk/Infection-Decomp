@@ -25,9 +25,9 @@ while [ "${1#-}" != "$1" ]; do
   esac
 done
 u=${1:?usage: diff [-n] [-r | -p] [-a | -c N] UNIT SYMBOL}; s=${2:?usage: diff [-n] [-r | -p] [-a | -c N] UNIT SYMBOL}
-o=$(obj_of "$u"); o=${o/build\/obj\//build/$dir/}
+o=$(obj_of "$u"); [ $dir = obj ] || o=$(parked_obj_of "$u")
 make -s tools "$o" || exit 2
-row=$(awk -F'\t' -v s="$s" -v u="$u" '$7==s && ($4==u || $4=="?" || $4 ~ /\.h$/)' "$FT" | head -1)
+row=$(func_row "$u" "$s")
 [ -n "$row" ] || { echo "$s not in config/functions.tsv for $u"; exit 2; }
 IFS=$'\t' read -r ovl addr _ <<<"$row"
 L=$(mktemp); R=$(mktemp); V=$(mktemp); C0=$(mktemp); trap 'rm -f "$L" "$R" "$V" "$C0"' EXIT
@@ -36,7 +36,7 @@ compiled_text -p "$o" "$s" > "$R"
 tools/build/fcheck -v -u "$u" -s "$s" "$o" > "$V"
 # the stall limit (tools/src/stall.c): a function with too many changed rounds and no gain is not
 # shown, its count included
-w=$(head -1 "$V" | awk '$1 == "MATCH" { print 0 } $1 == "DIFF" { print $3 }')
+w=$(head -1 "$V" | distance)
 if [ -n "$w" ] && [ -z "$STALL_OFF" ]; then stall_record "$o" "$s" "$w" > "$C0" || { cat "$C0"; exit 3; }; fi
 if [ -n "$regs" ] || { [ -z "$byrow" ] && [ "$(grep -c '' "$L")" != "$(grep -c '' "$R")" ]; }; then
   compiled_text "$o" "$s" > "$R.rel"

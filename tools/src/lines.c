@@ -5,12 +5,6 @@
  *   lines obj    OBJECT SYMBOL                           the same for one function of an object we compiled
  *   lines unit   ELF FUNCTIONS.tsv UNIT                  a unit's functions in source order: first and last line,
  *                                                        lines that hold code, address, symbol
- *   lines dense  ELF FUNCTIONS.tsv [MIN]                 functions of 15 instructions or more where at least MIN
- *                                                        percent (default 80) of them start a line of their own
- *   lines survey ELF FUNCTIONS.tsv OBJECT...             every function an object holds at retail's size: symbol, then how
- *                                                        many retail lines hold several of ours (J), share one of ours
- *                                                        (S), and come in another order (O), and retail's line count.
- *                                                        Instructions pair by offset: read it for matched functions only
  *
  * One table per function: its length and the function's address (32 bits each), then 10-byte rows of line (32), column
  * (16, always 0xffff) and offset in the function (32), offsets rising. The last row has line 0 and the function's end.
@@ -343,142 +337,15 @@ static int UnitSpans( const char *unit )
     return 0;
 }
 
-static int Dense( int min )
-{
-    int i;
-
-    for ( i = 0; i < numFuncs; i++ )
-    {
-        const table_t *t = funcs[i].size < 60 ? NULL : TableAt( funcs[i].overlay, funcs[i].addr );
-
-        if ( t && t->num * 400 >= min * (int)funcs[i].size )
-        {
-            printf( "%3d%%  %-28s %s\n", (int)( t->num * 400 / funcs[i].size ), funcs[i].unit, funcs[i].symbol );
-        }
-    }
-    return 0;
-}
-
-/* the line of each of n instructions */
-static void Spread( const table_t *t, uint32_t *line, int n )
-{
-    int i, r = 0;
-
-    for ( i = 0; i < n; i++ )
-    {
-        while ( r + 1 < t->num && RowOffset( t, r + 1 ) <= (uint32_t)i * 4 )
-        {
-            r++;
-        }
-        line[i] = RowLine( t, r );
-    }
-}
-
-typedef struct
-{
-    uint32_t retail, ours;
-} pair_t;
-
-static int ByRetail( const void *a, const void *b )
-{
-    const pair_t *x = a, *y = b;
-
-    if ( x->retail != y->retail )
-    {
-        return x->retail < y->retail ? -1 : 1;
-    }
-    return x->ours < y->ours ? -1 : x->ours > y->ours;
-}
-
-static void SurveyFunction( const char *symbol, const table_t *retail, const table_t *ours, int n )
-{
-    uint32_t *a = malloc( n * sizeof( *a ) ), *b = malloc( n * sizeof( *b ) );
-    pair_t *p = malloc( n * sizeof( *p ) );
-    int i, j, k, m = 0, lines = 0, joined = 0, split = 0, order = 0;
-    uint32_t highest = 0;
-
-    Spread( retail, a, n );
-    Spread( ours, b, n );
-    for ( i = 0; i < n; i++ )
-    {
-        p[i].retail = a[i];
-        p[i].ours = b[i];
-    }
-    qsort( p, n, sizeof( *p ), ByRetail );
-    for ( i = 0; i < n; i++ )
-    {
-        if ( !m || ByRetail( &p[m - 1], &p[i] ) )
-        {
-            p[m++] = p[i];
-        }
-    }
-    for ( i = 0; i < m; i = j )
-    {
-        int shared = 0;
-
-        for ( j = i; j < m && p[j].retail == p[i].retail; j++ )
-        {
-            for ( k = 0; k < m; k++ )
-            {
-                shared |= p[k].ours == p[j].ours && p[k].retail != p[j].retail;
-            }
-        }
-        lines++;
-        joined += j - i > 1;
-        split += shared;
-        order += p[i].ours < highest;
-        highest = p[i].ours > highest ? p[i].ours : highest;
-    }
-    printf( "%s\t%d\t%d\t%d\t%d\n", symbol, joined, split, order, lines );
-    free( a );
-    free( b );
-    free( p );
-}
-
-static void Survey( const char *path )
-{
-    int i, f;
-
-    Load( path );
-    for ( i = 0; i < (int)U16( elf + 48 ); i++ )
-    {
-        const uint8_t *rel = Section( i ), *symtab, *entry, *line;
-        const char *symbol;
-        table_t t;
-
-        if ( strcmp( SectionName( i ), ".rel.line" ) || U32( rel + 20 ) < 8 )
-        {
-            continue;
-        }
-        symtab = Section( U32( rel + 24 ) );
-        entry = elf + U32( symtab + 16 ) + ( U32( elf + U32( rel + 16 ) + 4 ) >> 8 ) * 16;
-        symbol = (const char *)elf + U32( Section( U32( symtab + 24 ) ) + 16 ) + U32( entry );
-        line = Section( U32( rel + 28 ) );
-        ReadTable( elf + U32( line + 16 ), U32( line + 20 ), &t );
-        for ( f = 0; f < numFuncs; f++ )
-        {
-            const table_t *r;
-
-            if ( !strcmp( funcs[f].symbol, symbol ) && funcs[f].size == U32( entry + 8 ) &&
-                 ( r = TableAt( funcs[f].overlay, funcs[f].addr ) ) )
-            {
-                SurveyFunction( symbol, r, &t, funcs[f].size / 4 );
-                break;
-            }
-        }
-    }
-    free( elf );
-}
-
 int main( int argc, char **argv )
 {
     if ( argc == 4 && !strcmp( argv[1], "obj" ) )
     {
         return Object( argv[2], argv[3] );
     }
-    if ( argc < 4 || ( argc < 5 && strcmp( argv[1], "dense" ) ) )
+    if ( argc != 5 )
     {
-        Die( "usage: lines retail|unit ELF FUNCTIONS.tsv NAME | obj OBJECT SYMBOL | dense ELF FUNCTIONS.tsv [MIN] | survey ELF FUNCTIONS.tsv OBJECT...", NULL );
+        Die( "usage: lines retail|unit ELF FUNCTIONS.tsv NAME | obj OBJECT SYMBOL", NULL );
     }
     ReadRetail( argv[2] );
     ReadFunctions( argv[3] );
@@ -489,21 +356,6 @@ int main( int argc, char **argv )
     if ( !strcmp( argv[1], "unit" ) )
     {
         return UnitSpans( argv[4] );
-    }
-    if ( !strcmp( argv[1], "dense" ) )
-    {
-        return Dense( argc > 4 ? atoi( argv[4] ) : 80 );
-    }
-    if ( !strcmp( argv[1], "survey" ) )
-    {
-        int i;
-
-        /* the tables point into retail's image, which stays loaded */
-        for ( i = 4; i < argc; i++ )
-        {
-            Survey( argv[i] );
-        }
-        return 0;
     }
     Die( "no mode ", argv[1] );
     return 2;

@@ -11,10 +11,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include <sys/stat.h>
 
 #define MAXF 8192
-#define MAXU 512
 static char *rd(const char *p, long *n) {
     FILE *f = fopen(p, "rb"); if (!f) { perror(p); exit(1); }
     fseek(f, 0, SEEK_END); *n = ftell(f); rewind(f);
@@ -26,12 +24,10 @@ static int split(char *line, char **col, int max) {
     return n;
 }
 static struct { char sym[200], unit[100]; int size; } fn[MAXF]; static int nfn;
-static char *units[MAXU]; static int nunit;
 static void commas(long v, char *o) { char t[32]; sprintf(t, "%ld", v); int l = strlen(t), c = 0;
     for (int i = 0; i < l; i++) { if (i && (l - i) % 3 == 0) o[c++] = ','; o[c++] = t[i]; } o[c] = 0; }
 static const char *word(int n) { static const char *w[] = { "zero","one","two","three","four","five","six","seven","eight","nine" };
     static char b[16]; if (n < 10) return w[n]; sprintf(b, "%d", n); return b; }
-static int unit_idx(const char *u) { for (int i = 0; i < nunit; i++) if (!strcmp(units[i], u)) return i; return -1; }
 
 int main(int argc, char **argv) {
     if (argc != 11) { fprintf(stderr, "usage: figures README FUNCTIONS REPORT WALLS SRCDIR DATA PENDING_PARKED UNINIT HELPER PROVISIONAL\n"); return 2; }
@@ -42,7 +38,6 @@ int main(int argc, char **argv) {
         if (strcmp(col[4], "game") && strcmp(col[4], "inline")) continue;
         total++; bytes += atoi(col[2]);
         if (nfn < MAXF) { strncpy(fn[nfn].unit, col[3], 99); strncpy(fn[nfn].sym, col[6], 199); fn[nfn++].size = atoi(col[2]); }
-        if (unit_idx(col[3]) < 0 && nunit < MAXU) units[nunit++] = strdup(col[3]);
     }
     long ok = 0, okb = 0, pend = 0;
     char *rt = rd(argv[3], &n);
@@ -54,9 +49,6 @@ int main(int argc, char **argv) {
         if (!strcmp(col[2], "MATCH")) { ok++; okb += sz; }
         else if (!strcmp(col[2], "MATCH-PENDING")) pend++;
     }
-    int withsrc = 0;
-    for (int i = 0; i < nunit; i++) { char p[600]; struct stat st; snprintf(p, sizeof p, "%s/%s", argv[5], units[i]);
-        if (!stat(p, &st)) withsrc++; }
     /* walls: every parked function, and the empty bodies among them */
     long wtot = 0, unw = 0;
     char *wt = rd(argv[4], &n);
@@ -66,8 +58,10 @@ int main(int argc, char **argv) {
         if (strstr(col[3], "unwritten")) unw++;
     }
     long pp = atol(argv[7]), walls = wtot - unw - pp;
-    /* no source yet: the empty bodies, and every function of a unit that has no file */
+    /* the empty bodies, and what no unit emits yet (an inline whose only callers are parked): a row when there are some */
     long none = total - ok - pend - wtot + unw;
+    char left[100] = "";
+    if (none > 0) snprintf(left, sizeof left, "| not in the build yet: waits for a parked function | %ld |\n", none);
     char a[32], b[32], g[32];
     commas(total, a); commas(ok, b); commas(atol(argv[6]), g);
 
@@ -77,10 +71,10 @@ int main(int argc, char **argv) {
         "| **matched** | **%s of %s (%.2f%%)**, %.2f%% of the code bytes |\n"
         "| byte-exact, but held back by the code rules | %ld |\n"
         "| written, not matching yet | %ld |\n"
-        "| not written yet | %ld (%d of %d source files are still missing) |\n\n"
+        "%s\n"
         "With the matched code in place and retail's own bytes everywhere else, the rebuilt executable and its four overlays\n"
         "are identical to retail's. So are all %s data objects defined so far.\n",
-        b, a, 100.0 * ok / total, 100.0 * okb / bytes, pend + pp, walls, none, nunit - withsrc, nunit, g);
+        b, a, 100.0 * ok / total, 100.0 * okb / bytes, pend + pp, walls, left, g);
     snprintf(rs, sizeof rs, "Today %s matches rest on `config/uninit/`, %s on `config/helper-regs.tsv`, and %s are provisional.\n",
         argv[8], argv[9], word(atoi(argv[10])));
 
@@ -95,6 +89,6 @@ int main(int argc, char **argv) {
     }
     strcat(out, cur);
     FILE *w = fopen(argv[1], "wb"); if (!w) { perror(argv[1]); return 1; } fputs(out, w); fclose(w);
-    printf("figures: %ld of %ld (%.2f%%), %ld bytes; %d of %d units; %ld parked\n", ok, total, 100.0 * ok / total, okb, withsrc, nunit, wtot);
+    printf("figures: %ld of %ld (%.2f%%), %ld bytes; %ld parked\n", ok, total, 100.0 * ok / total, okb, wtot);
     return 0;
 }

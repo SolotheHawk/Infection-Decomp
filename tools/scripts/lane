@@ -42,8 +42,8 @@ start)
   for u in "$@"; do
     # a bare name (kyviaCore, kyviaCore.cpp) finds its unit under source/ or system/
     if ! awk -F'\t' -v u="$u" '$4==u{f=1} END{exit !f}' "$FT"; then
-      b=${u#source/}; b=${b#system/}; b=${b%.cpp}
-      for c in "source/$b.cpp" "system/$b.cpp" "source/$b.c" "system/$b.c"; do
+      b=${u#source/}; b=${b#system/}; b=${b%.*}
+      for c in {source,system}/"$b".{cpp,CPP,c}; do
         awk -F'\t' -v u="$c" '$4==u{f=1} END{exit !f}' "$FT" && { u=$c; break; }
       done
     fi
@@ -52,7 +52,7 @@ start)
       FILENAME==ARGV[1] { st[$1 SUBSEP $2]=$3; next }
       FILENAME==ARGV[2] { if (!(($1 SUBSEP $2) in st)) st[$1 SUBSEP $2]="parked:" $4; next }
       $4==u && ($5=="game"||$5=="inline") {
-        s=st[u SUBSEP $7]; if (s=="") s="unmatched"; ub=u; sub(/\.cpp$|\.c$/, "", ub)
+        s=st[u SUBSEP $7]; if (s=="") s="unmatched"; ub=u; sub(/\.[A-Za-z]+$/, "", ub)
         d=(system("test -e \047" dr "/" ub "/" $7 ".c\047")==0) ? "draft" : "nodraft"
         print u "\t" $2 "\t" $3 "\t" $7 "\t" s "\t" d }' build/report.tsv build/walls.tsv "$FT" >> "$S/build/lane-functions.tsv"
   done
