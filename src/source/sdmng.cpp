@@ -3405,7 +3405,7 @@ void ccSaveData::AddTradeCount( int charType, int id )
 ccSaveData::AddLvErosion
 ================
 */
-#ifdef NON_MATCHING // 001787a0 AddLvErosion__10ccSaveDataFif OPEN: 12 of 50 words, register/schedule: retail adds the product as a short (dsll32/dsra32) and works out n + 5 on its own, as an inline helper taking both would; the shapes tried are longer
+#ifdef NON_MATCHING // 001787a0 AddLvErosion__10ccSaveDataFif OPEN: 12 of 50 words, register/schedule: retail works out n + 5 on its own and sign-extends the converted product to a short before adding. `lines`: three retail lines, apparently the lookup, the multiply (into f) and the add; written as `f *= ...; erosion += (short)f;` it is 24 words (no extension), as helpers with the index or the added value as parameters longer
 void ccSaveData::AddLvErosion( int n, float f )
 {
     int erosionTbl[16] =
