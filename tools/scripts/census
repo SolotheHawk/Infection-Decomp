@@ -1,5 +1,5 @@
 #!/bin/bash
-# census [OBJ...]     each compiled function's locals (every scope, by type and name) against the ones retail's
+# census [UNIT | OBJ...]     each compiled function's locals (every scope, by type and name) against the ones retail's
 # debug info records for it: a local retail doesn't record is invented (a fakematch: MATCH-PENDING), one it
 # records that the source lacks is a merged or missing variable. Order and registers aren't compared.
 # Default: every object of the default build (matched functions only). Prints one line per difference and a
@@ -12,7 +12,14 @@ if [ "$1" = -p ]; then
   shift; [ $# -gt 0 ] || mapfile -t < <(cd src && ls */*.{cpp,CPP,c} 2>/dev/null) && [ $# -gt 0 ] || set -- "${MAPFILE[@]}"
   objs=(); for u in "$@"; do [ -f "src/$u" ] || { echo "no src/$u"; exit 2; }; o=$(obj_of "$u"); o=${o/build\/obj\//build/parked/}; [[ " ${objs[*]} " == *" $o "* ]] || objs+=("$o"); done
   make -s -j"$(nproc)" "${objs[@]}" > /dev/null || { echo "census: build failed"; exit 2; }
-else objs=("$@"); fi
+else
+  objs=()
+  for u in "$@"; do
+    if [ -f "src/$u" ]; then u=$(obj_of "$u"); make -s "$u" || exit 2; fi   # a unit's path does for its object
+    [ -f "$u" ] || { echo "census: no unit or object $u"; exit 2; }
+    [[ " ${objs[*]} " == *" $u "* ]] || objs+=("$u")
+  done
+fi
 if [ ${#objs[@]} -eq 0 ]; then
   make -s -j"$(nproc)" all >/dev/null || { echo "census: build failed"; exit 2; }   # never stale objects
   mapfile -t objs < <(find build/obj -name '*.o' | sort)

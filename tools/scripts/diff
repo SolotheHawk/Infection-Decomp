@@ -31,26 +31,15 @@ row=$(awk -F'\t' -v s="$s" -v u="$u" '$7==s && ($4==u || $4=="?" || $4 ~ /\.h$/)
 [ -n "$row" ] || { echo "$s not in config/functions.tsv for $u"; exit 2; }
 IFS=$'\t' read -r ovl addr _ <<<"$row"
 L=$(mktemp); R=$(mktemp); V=$(mktemp); C0=$(mktemp); trap 'rm -f "$L" "$R" "$V" "$C0"' EXIT
-# branch targets as an offset from the function's start on both sides (retail prints absolute addresses, the
-# object its own offsets), so a branch whose word matches reads the same
-tools/scripts/disasm "$s" "$ovl:$addr" | awk -v base=$((16#$addr)) '/^ +[0-9a-f]+:\t/{sub(/^ *[0-9a-f]+:\t[0-9a-f]+ \t/,"")
-    if (match($0, /(0x)?[0-9a-f]+ <[^>]*>|0x[0-9a-f]+$/)) { t = substr($0, RSTART, RLENGTH); sub(/ <.*/, "", t); sub(/^0x/, "", t)
-      v = strtonum("0x" t); if (v >= base && v < base + 0x100000) $0 = substr($0, 1, RSTART - 1) sprintf("+0x%x", v - base) substr($0, RSTART + RLENGTH) }
-    print}' > "$L"
-$OD -d -z --disassemble="$s" "$o" | awk '/^ +[0-9a-f]+:\t/{sub(/^ *[0-9a-f]+:\t[0-9a-f]+ \t/,"")
-    if (match($0, /[0-9a-f]+ <[^>+]*(\+0x[0-9a-f]+)?>/)) { t = substr($0, RSTART, RLENGTH); off = "+0x0"
-      if (match(t, /\+0x[0-9a-f]+/)) off = substr(t, RSTART, RLENGTH); m = $0; i = index(m, t)
-      if (t !~ /^0 </ || off != "+0x0") $0 = substr(m, 1, i - 1) off substr(m, i + length(t)) }
-    print}' > "$R"
+retail_text "$s" "$ovl" "$addr" > "$L"
+compiled_text -p "$o" "$s" > "$R"
 tools/build/fcheck -v -u "$u" -s "$s" "$o" > "$V"
 # the stall limit (tools/src/stall.c): a function with too many changed rounds and no gain is not
 # shown, its count included
 w=$(head -1 "$V" | awk '$1 == "MATCH" { print 0 } $1 == "DIFF" { print $3 }')
 if [ -n "$w" ] && [ -z "$STALL_OFF" ]; then stall_record "$o" "$s" "$w" > "$C0" || { cat "$C0"; exit 3; }; fi
 if [ -n "$regs" ] || { [ -z "$byrow" ] && [ "$(grep -c '' "$L")" != "$(grep -c '' "$R")" ]; }; then
-  # the compiled side again, with its relocations as disasm writes retail's
-  $OD -dr -z --disassemble="$s" "$o" | awk '/^\t+[0-9a-f]+: R_MIPS_/ { r[n] = r[n] "  <- " $2 " " $3; next } /^ +[0-9a-f]+:\t/ { n++ } END { for (i = 1; i <= n; i++) print r[i] }' |
-    paste -d'\0' "$R" - > "$R.rel"
+  compiled_text "$o" "$s" > "$R.rel"
   tools/build/align $regs -c "$ctx" "$L" "$R.rel"; rm -f "$R.rel"
 else
 # fcheck -v word lines: "  offset mark retail | compiled [symbol] [reason]"

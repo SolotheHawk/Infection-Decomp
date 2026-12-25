@@ -1,5 +1,5 @@
 /*
- * align [-r] [-c N] RETAIL COMPILED -- two disassemblies of one function side by side, lined up by content
+ * align [-r] [-c N] [-l RL CL SOURCE | -L RL CL] RETAIL COMPILED -- two disassemblies of one function side by side, lined up by content
  *
  * A row-by-row comparison is useless past the first inserted or missing instruction. This one finds the longest
  * common run of instructions first (tools/scripts/diff uses it when the sizes differ, and for -r).
@@ -10,6 +10,10 @@
  * and a branch by where its target was lined up, not by the offset.
  *   -r    ignore which register an operand is (sp, gp, ra and zero stay): what is left is structure
  *   -c N  rows of context (default 3; negative: every row)
+ *   -l RL CL SOURCE   instead of the rows, the original's statements (tools/scripts/lines): RL and CL are the two sides'
+ *         line tables ("offset<TAB>line" rows, tools/build/lines), SOURCE the file our lines are in. One row per retail
+ *         source line, in source order: the lines of ours whose code lines up with its code
+ *   -L RL CL          the rows, each with its two source lines
  * Marks: * the pair differs, < only in retail, > only in the compiled code, ~ a branch that lands elsewhere.
  * A reading aid: fcheck decides what matches.
  */
@@ -156,13 +160,190 @@ static insn_t *Load( const char *path, int *n )
     return v;
 }
 
+/* the source line of each of n instructions, from the rows of a line table */
+static int *LoadLines( const char *path, int n )
+{
+    FILE *f = fopen( path, "r" );
+    int *line = calloc( n + 1, sizeof *line );
+    unsigned int off, l;
+    int i = 0, cur = 0;
+
+    if ( !f || !line )
+    {
+        fprintf( stderr, "align: can't read %s\n", path );
+        exit( 2 );
+    }
+    while ( fscanf( f, "%x %u", &off, &l ) == 2 )
+    {
+        for ( ; i < n && i < (int)( off / 4 ); i++ )
+        {
+            line[i] = cur;
+        }
+        cur = l;
+    }
+    for ( ; i < n; i++ )
+    {
+        line[i] = cur;
+    }
+    fclose( f );
+    return line;
+}
+
+/* the text of line n of a file, without its indentation */
+static const char *SourceText( const char *path, int n )
+{
+    static char text[1024];
+    FILE *f = fopen( path, "r" );
+    char *p = text;
+
+    text[0] = 0;
+    while ( f && n-- > 0 && fgets( text, sizeof text, f ) )
+    {
+    }
+    if ( f )
+    {
+        fclose( f );
+    }
+    text[strcspn( text, "\r\n" )] = 0;
+    while ( *p == ' ' || *p == '\t' )
+    {
+        p++;
+    }
+    return p;
+}
+
+static int CompareInts( const void *a, const void *b )
+{
+    return *(const int *)a - *(const int *)b;
+}
+
+/* the different lines of a side, sorted */
+static int *Different( const int *line, int n, int *count )
+{
+    int *v = malloc( ( n + 1 ) * sizeof *v );
+    int i, k = 0;
+
+    memcpy( v, line, n * sizeof *v );
+    qsort( v, n, sizeof *v, CompareInts );
+    for ( i = 0; i < n; i++ )
+    {
+        if ( i == 0 || v[i] != v[i - 1] )
+        {
+            v[k++] = v[i];
+        }
+    }
+    *count = k;
+    return v;
+}
+
+/* one row per retail source line, in source order, beside the lines of ours whose instructions line up with its own */
+static void PrintStatements( const row_t *row, int n, int exact, const int *lineL, int nl, const int *lineR, int nr, const char *source )
+{
+    int numL, numR, i, j, r, joined = 0, split = 0, order = 0, alone = 0, extra = 0, prev = -1;
+    int *left = Different( lineL, nl, &numL ), *right = Different( lineR, nr, &numR );
+    int *votes = calloc( (size_t)numL * numR + 1, sizeof *votes );
+    int *owners = calloc( numR + 1, sizeof *owners );
+
+    for ( r = 0; r < n; r++ )
+    {
+        if ( row[r].l >= 0 && row[r].r >= 0 && row[r].mark != '*' )
+        {
+            i = (int *)bsearch( &lineL[row[r].l], left, numL, sizeof *left, CompareInts ) - left;
+            j = (int *)bsearch( &lineR[row[r].r], right, numR, sizeof *right, CompareInts ) - right;
+            votes[i * numR + j]++;
+        }
+    }
+    for ( i = 0; i < numL; i++ )
+    {
+        int best = 0;
+
+        for ( j = 0; j < numR; j++ )
+        {
+            best = votes[i * numR + j] > best ? votes[i * numR + j] : best;
+        }
+        for ( j = 0; j < numR; j++ )
+        {
+            /* where the code differs, a few instructions line up by chance */
+            if ( !exact && votes[i * numR + j] * 5 < best )
+            {
+                votes[i * numR + j] = 0;
+            }
+            owners[j] += votes[i * numR + j] > 0;
+        }
+    }
+    printf( "retail   from  words  ours\n" );
+    for ( i = 0; i < numL; i++ )
+    {
+        int words = 0, first = 0, rows = 0, shared = 0, top = -1;
+        char mark[4] = "   ";
+
+        for ( r = nl - 1; r >= 0; r-- )
+        {
+            if ( lineL[r] == left[i] )
+            {
+                first = r;
+                words++;
+            }
+        }
+        for ( j = 0; j < numR; j++ )
+        {
+            if ( votes[i * numR + j] )
+            {
+                rows++;
+                shared |= owners[j] > 1;
+                top = top < 0 || votes[i * numR + j] > votes[i * numR + top] ? j : top;
+            }
+        }
+        if ( rows > 1 )
+        {
+            mark[0] = 'J';
+            joined++;
+        }
+        if ( shared )
+        {
+            mark[1] = 'S';
+            split++;
+        }
+        if ( top >= 0 && top < prev )
+        {
+            mark[2] = 'O';
+            order++;
+        }
+        prev = top > prev ? top : prev;
+        printf( "%-6d  +%-5x %4d  %s", left[i], first * 4, words, mark );
+        if ( !rows )
+        {
+            printf( " -\n" );
+            alone++;
+        }
+        for ( j = 0, r = 0; j < numR; j++ )
+        {
+            if ( votes[i * numR + j] )
+            {
+                printf( "%*s %5d  %s\n", r++ ? 24 : 0, "", right[j], SourceText( source, right[j] ) );
+            }
+        }
+    }
+    for ( j = 0; j < numR; j++ )
+    {
+        if ( !owners[j] )
+        {
+            printf( "-                        %5d  %s\n", right[j], SourceText( source, right[j] ) );
+            extra++;
+        }
+    }
+    printf( "statements: retail %d lines, ours %d; J %d retail lines hold several of ours, S %d share one of ours, O %d out of order, "
+            "%d only in retail, %d only in ours\n", numL, numR, joined, split, order, alone, extra );
+}
+
 int main( int argc, char **argv )
 {
     insn_t *L, *R;
     int nl, nr, w, i, j, n = 0, ctx = 3, a = 1, hunks = 0, onlyL = 0, onlyR = 0, pairs = 0, moved = 0, skip = 0;
     unsigned short *t;
     row_t *row;
-    int *lineL, *lineR;
+    int *lineL, *lineR, *srcL = NULL, *srcR = NULL;
+    const char *tableL = NULL, *tableR = NULL, *source = NULL;
     char *show;
 
     for ( ; a < argc && argv[a][0] == '-'; a++ )
@@ -175,6 +356,14 @@ int main( int argc, char **argv )
         {
             ctx = atoi( argv[++a] );
         }
+        else if ( ( !strcmp( argv[a], "-L" ) && a + 2 < argc ) || ( !strcmp( argv[a], "-l" ) && a + 3 < argc ) )
+        {
+            int statements = argv[a][1] == 'l';
+
+            tableL = argv[++a];
+            tableR = argv[++a];
+            source = statements ? argv[++a] : NULL;
+        }
         else
         {
             break;
@@ -182,7 +371,7 @@ int main( int argc, char **argv )
     }
     if ( argc - a != 2 )
     {
-        fprintf( stderr, "usage: align [-r] [-c N] RETAIL COMPILED\n" );
+        fprintf( stderr, "usage: align [-r] [-c N] [-l RL CL SOURCE | -L RL CL] RETAIL COMPILED\n" );
         return 2;
     }
     L = Load( argv[a], &nl );
@@ -294,6 +483,16 @@ int main( int argc, char **argv )
             moved++;
         }
     }
+    if ( tableL )
+    {
+        srcL = LoadLines( tableL, nl );
+        srcR = LoadLines( tableR, nr );
+    }
+    if ( source )
+    {
+        PrintStatements( row, n, hunks == 0, srcL, nl, srcR, nr, source );
+        return 0;
+    }
     show = calloc( n + 1, 1 );
     for ( i = 0; i < n; i++ )
     {
@@ -325,6 +524,21 @@ int main( int argc, char **argv )
         if ( row[i].l >= 0 )
         {
             snprintf( off, sizeof off, "%x", row[i].l * 4 );
+        }
+        if ( srcL )
+        {
+            /* the line where its code begins or goes on after another's */
+            char a0[12] = "", b0[12] = "";
+
+            if ( row[i].l >= 0 && ( row[i].l == 0 || srcL[row[i].l] != srcL[row[i].l - 1] ) )
+            {
+                snprintf( a0, sizeof a0, "%d", srcL[row[i].l] );
+            }
+            if ( row[i].r >= 0 && ( row[i].r == 0 || srcR[row[i].r] != srcR[row[i].r - 1] ) )
+            {
+                snprintf( b0, sizeof b0, "%d", srcR[row[i].r] );
+            }
+            printf( "%5s %5s ", a0, b0 );
         }
         printf( "%4s %c %-46.46s | %s\n", off, row[i].mark, row[i].l < 0 ? "" : L[row[i].l].text,
                 row[i].r < 0 ? "" : R[row[i].r].text );

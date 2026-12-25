@@ -229,7 +229,8 @@ static void LoadFunctions( const char *path )
         g_fn = realloc( g_fn, ( g_nfn + 1 ) * sizeof( Fn ) );
         snprintf( g_fn[g_nfn].ovl, 16, "%s", fld[0] );
         snprintf( g_fn[g_nfn].unit, 200, "%s", fld[3] );
-        snprintf( g_fn[g_nfn].kind, 16, "%s", fld[4] );
+        /* a member function written in assembly is declared like any other */
+        snprintf( g_fn[g_nfn].kind, 16, "%s", strcmp( fld[4], "asm" ) ? fld[4] : "game" );
         snprintf( g_fn[g_nfn].name, 256, "%s", fld[5] );
         snprintf( g_fn[g_nfn].sym, 512, "%s", fld[6] );
         g_nfn++;

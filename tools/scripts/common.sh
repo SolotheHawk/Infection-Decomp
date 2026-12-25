@@ -44,3 +44,21 @@ stall_record() { # OBJ SYMBOL WORDS [BODY]
   [ $? = 3 ] && { tools/build/stall check "$2"; return 3; }
   return 0
 }
+# one function's instructions, one per line, for tools/build/align: "op<tab>operands", branch targets as an offset from
+# the function's start on both sides (retail's disassembly prints absolute addresses, an object's its own offsets), so a
+# branch whose word matches reads the same; a relocated one followed by "  <- TYPE symbol" (-p: not on the compiled side)
+retail_text() { # SYMBOL OVERLAY ADDR
+  tools/scripts/disasm "$1" "$2:$3" | awk -v base=$((16#$3)) '/^ +[0-9a-f]+:\t/{sub(/^ *[0-9a-f]+:\t[0-9a-f]+ \t/,"")
+    if (match($0, /(0x)?[0-9a-f]+ <[^>]*>|0x[0-9a-f]+$/)) { t = substr($0, RSTART, RLENGTH); sub(/ <.*/, "", t); sub(/^0x/, "", t)
+      v = strtonum("0x" t); if (v >= base && v < base + 0x100000) $0 = substr($0, 1, RSTART - 1) sprintf("+0x%x", v - base) substr($0, RSTART + RLENGTH) }
+    print}'
+}
+compiled_text() { # [-p] OBJ SYMBOL
+  local plain=; [ "$1" = -p ] && { plain=1; shift; }
+  $OD -d -z --disassemble="$2" "$1" | awk '/^ +[0-9a-f]+:\t/{sub(/^ *[0-9a-f]+:\t[0-9a-f]+ \t/,"")
+    if (match($0, /[0-9a-f]+ <[^>+]*(\+0x[0-9a-f]+)?>/)) { t = substr($0, RSTART, RLENGTH); off = "+0x0"
+      if (match(t, /\+0x[0-9a-f]+/)) off = substr(t, RSTART, RLENGTH); m = $0; i = index(m, t)
+      if (t !~ /^0 </ || off != "+0x0") $0 = substr(m, 1, i - 1) off substr(m, i + length(t)) }
+    print}' |
+    if [ -n "$plain" ]; then cat; else paste -d'\0' - <($OD -dr -z --disassemble="$2" "$1" | awk '/^\t+[0-9a-f]+: R_MIPS_/ { r[n] = r[n] "  <- " $2 " " $3; next } /^ +[0-9a-f]+:\t/ { n++ } END { for (i = 1; i <= n; i++) print r[i] }'); fi
+}

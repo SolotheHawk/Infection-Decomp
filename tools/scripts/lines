@@ -1,0 +1,32 @@
+#!/bin/bash
+# lines [-a] UNIT SYMBOL     the original's statements: retail's debug info gives the source line of each instruction, ours too
+# lines UNIT                 the unit's functions in source order, with their first and last line in the original file
+# One row per line of the original that holds code, in source order: its number, where its code starts, how many words, and
+# our lines whose code lines up with it. The numbers themselves differ (another layout); what compares is the grouping:
+#   J  one retail line holds several of our statements: an inline helper called there (its code is filed under the line that
+#      calls it), or an `if` written on one line
+#   S  several retail lines share one of our lines: a statement of ours was two or more, or an expression on several lines
+#   O  our statements are in another order than the original's
+# A row marked `-` on one side has no counterpart: a statement the other side lacks, or code that differs too much to pair.
+# Evidence about statements, not about the match: match and diff decide that. Matched functions work too.
+#   -a  every instruction, retail beside compiled, each side's line number where it changes (not for a stalled function)
+source "$(dirname "$0")/common.sh"
+all=; [ "$1" = -a ] && { all=1; shift; }
+u=${1:?usage: lines [-a] UNIT SYMBOL | lines UNIT}; s=$2
+make -s tools || exit 2
+L=$ROOT/tools/build/lines
+[ -n "$s" ] || exec "$L" unit iso/SLUS_202.67 "$FT" "$u"
+[ -f "src/$u" ] || { echo "no src/$u"; exit 2; }
+grep -qE "^#ifdef NON_MATCHING // [0-9a-f]+ $s( |:|$)" "src/$u" && dir=parked || dir=obj
+o=$(obj_of "$u"); o=${o/build\/obj\//build/$dir/}
+make -s "$o" || exit 2
+src=src/$u; [ $dir = obj ] || src=build/parked/src/$u
+row=$(awk -F'\t' -v s="$s" -v u="$u" '$7==s && ($4==u || $4=="?" || $4 ~ /\.h$/)' "$FT" | head -1)
+[ -n "$row" ] || { echo "$s not in config/functions.tsv for $u"; exit 2; }
+IFS=$'\t' read -r ovl addr _ <<<"$row"
+[ -z "$all" ] || tools/build/stall check "$s" || exit 3
+W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+"$L" retail iso/SLUS_202.67 "$FT" "$ovl:$addr" > "$W/rl" && "$L" obj "$o" "$s" > "$W/cl" || exit 2
+retail_text "$s" "$ovl" "$addr" > "$W/r"; compiled_text "$o" "$s" > "$W/c"
+if [ -n "$all" ]; then tools/build/align -c -1 -L "$W/rl" "$W/cl" "$W/r" "$W/c" | grep -v '^aligned'
+else tools/build/align -r -l "$W/rl" "$W/cl" "$src" "$W/r" "$W/c"; fi

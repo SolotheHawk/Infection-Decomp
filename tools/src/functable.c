@@ -1,7 +1,7 @@
 /*
  * functable.c -- build config/functions.tsv from the retail ELF and `dwarf1 units`.
  *
- *   functable ELF UNITS.tsv > config/functions.tsv
+ *   functable ELF UNITS.tsv config/original-asm.tsv > config/functions.tsv
  *
  * One row per function symbol: overlay, address, size, unit, kind, name, mangled symbol.
  *   overlay  main | gcmn | demo | desktop | toppage
@@ -10,7 +10,8 @@
  *   kind     game   CyberConnect2 code compiled by mwccps2: decompilation target
  *            msl    Metrowerks Standard Library: prebuilt, not a target
  *            sdk    SCE library code: prebuilt, not a target (AGENTS.md ruling)
- *            asm    hand-written assembly (ORIGINAL-ASM)
+ *            asm    hand-written assembly (ORIGINAL-ASM): an assembly file's functions, and the ones
+ *                   config/original-asm.tsv lists with their evidence
  *
  * Overlay membership comes from the symbol's section index; symbols with a
  * processor-specific index (MW-merged inline copies) take it from their debug unit's
@@ -110,6 +111,32 @@ static void LoadUnits( const char *path )
     fclose( f );
 }
 
+static char *g_asm; /* config/original-asm.tsv: symbol, unit, evidence */
+static int   g_asmUsed;
+
+static int IsOriginalAsm( const char *sym, const char *unit )
+{
+    char row[800];
+    const char *p;
+
+    snprintf( row, sizeof row, "\n%s\t%s\t", sym, unit );
+    p = strstr( g_asm, row );
+    return p && p[strlen( row )] != '\n' && p[strlen( row )] != 0; /* a row without evidence doesn't count */
+}
+
+static void LoadAsm( const char *path )
+{
+    FILE *f = fopen( path, "rb" );
+    long n;
+
+    if ( !f ) die( "cannot open the original-assembly table" );
+    fseek( f, 0, SEEK_END ); n = ftell( f ); rewind( f );
+    g_asm = calloc( n + 2, 1 );
+    g_asm[0] = '\n';
+    if ( fread( g_asm + 1, 1, n, f ) != (size_t)n ) die( "short read" );
+    fclose( f );
+}
+
 int main( int argc, char **argv )
 {
     FILE *f;
@@ -119,7 +146,8 @@ int main( int argc, char **argv )
     int secOvl[64];
     int missing = 0, sizeDiff = 0, rows = 0;
 
-    if ( argc != 3 ) { fprintf( stderr, "usage: functable ELF UNITS.tsv\n" ); return 2; }
+    if ( argc != 4 ) { fprintf( stderr, "usage: functable ELF UNITS.tsv ORIGINAL-ASM.tsv\n" ); return 2; }
+    LoadAsm( argv[3] );
     f = fopen( argv[1], "rb" );
     if ( !f ) die( "cannot open ELF" );
     fseek( f, 0, SEEK_END ); size = ftell( f ); fseek( f, 0, SEEK_SET );
@@ -196,6 +224,7 @@ int main( int argc, char **argv )
         if ( !u ) kind = "sdk";
         else if ( !strncmp( u->unit, "msl/", 4 ) || !strncmp( u->unit, "cw/", 3 ) ) kind = "msl";
         else if ( !strncmp( u->unit, "asm/", 4 ) ) kind = "asm";
+        else if ( IsOriginalAsm( sym, u->unit ) ) { kind = "asm"; g_asmUsed++; }
         else kind = "game";
         if ( u && !u->isRange && u->size != sz ) sizeDiff++;
         printf( "%s\t%08x\t%u\t%s\t%s\t%s\t%s\n", g_ovl[ovl], addr, sz, u ? u->unit : "sdk", kind,
@@ -204,6 +233,8 @@ int main( int argc, char **argv )
     }
     for ( i = 0; i < (uint32_t)g_nu; i++ )
         if ( !g_u[i].used && !g_u[i].isRange ) { missing++; fprintf( stderr, "debug-only (no symbol): %s %08x %s\n", g_u[i].ovl, g_u[i].addr, g_u[i].mangled ); }
+    for ( char *p = g_asm; ( p = strchr( p, '\n' ) ); p++ ) if ( p[1] && p[1] != '#' ) g_asmUsed--;
+    if ( g_asmUsed ) die( "a row of the original-assembly table names no function of its unit, or has no evidence" );
     fprintf( stderr, "%d rows, %d debug functions without symbol, %d size differences\n", rows, missing, sizeDiff );
     return 0;
 }

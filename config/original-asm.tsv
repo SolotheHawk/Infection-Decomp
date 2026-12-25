@@ -1,0 +1,3 @@
+# Functions the evidence shows were written in assembly (AGENTS.md, R18 ruling, original assembly): functable gives them kind
+# `asm`, so they count neither way. One row each: symbol, unit, evidence.
+_SetLWMatrix__7ccCoordFv	system/libcc3d.cpp	line table: every instruction has a source line of its own, in sequence, but the delay-slot nops, which share their branch's (a load and the branch that tests it are two lines, three times; the dead move t0,zero is one); this compiler numbers an asm function's instructions that way (probed); no local recorded where a C body needs three; the unsigned matCalcSW read with lb

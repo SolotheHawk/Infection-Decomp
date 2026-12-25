@@ -741,7 +741,7 @@ main	0010fec8	364	sdk	sdk	sceDevVu0PutCnd	sceDevVu0PutCnd
 gcmn	00508e50	424	source/rtownnpc.cpp	game	whatShop	whatShop__9ccRtownPCFv
 gcmn	004f4a20	740	source/effect2.cpp	game	EntryBat	EntryBat__20ccDarkSummonsElementFv
 gcmn	00442e10	32	source/enemyC.cpp	game	think	think__8ccEnemyCFv
-main	00138380	264	system/libcc3d.cpp	game	_SetLWMatrix	_SetLWMatrix__7ccCoordFv
+main	00138380	264	system/libcc3d.cpp	asm	_SetLWMatrix	_SetLWMatrix__7ccCoordFv
 gcmn	00591040	252	source/personal.cpp	game	ChatMessageAttributeFollow	ChatMessageAttributeFollow__4ccAIFi
 gcmn	0058e750	192	source/personal.cpp	game	ChatMessageUseOcarina	ChatMessageUseOcarina__4ccAIFv
 main	001a6690	300	source/message.cpp	game	CheckScope	CheckScope__9ccChatMsgFv

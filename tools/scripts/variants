@@ -9,9 +9,10 @@
 #      >>>>
 #      V
 # variants -d UNIT SYMBOL     the orders of the function's own local declarations: the debug info's, both reversed, the source's
-#                             with only its non-arrays reversed, and each local moved first or last (24 at most). For a register difference, before permute.
+#                             with only its non-arrays reversed, and each local moved first or last (24 at most). The locals are the first run of declarations, an inner block's if the function has none at its start. For a register difference, before permute.
 # variants -w NAME [-d] UNIT SYMBOL [SPEC]     write that one variant into src/ (refused if it doesn't compile or breaks a match;
-#                             a variant that changes a header is refused too: edit the header)
+#                             a header the variant changes is written too: a shared one reaches other units, so build them all and
+#                             compare `report`, and in a lane only write the headers the lane owns)
 # Each variant is compiled from a scratch copy, parked bodies in, side by side: only -w touches src/.
 # The format is in tools/src/variants.c (several replacements per variant, header variants, at most 24).
 # Prints each variant's differing words, fewest first, then the source's own count. `breaks` names functions of the
@@ -34,15 +35,23 @@ fi
 tools/build/stall check "$s" || exit 3
 # the script's own files start with +, which no variant's name can
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
-# the declarations: the lines from the body's opening brace to the first blank one
+# the declarations: the function's first run of two or more
 decl_spec() {
   { tools/build/dwarf1 func iso/SLUS_202.67 "$s" | sed -nE 's/^ +[^/]*[ *]([A-Za-z_][A-Za-z0-9_]*)(\[[^;]*\])*;.*/@\1/p'; cat "src/$u"; } | awk -v s="$s" '
     /^@/ && !src { want[++nw] = substr($0, 2); next }
     { src = 1 }
     /^#ifdef NON_MATCHING \/\/ / { x = $5; sub(/:$/, "", x); on = (x == s); next }
-    on && $0 == "{" { body = 1; next }
-    on && body && $0 == "" { exit }
-    on && body { if ($0 !~ /^    [A-Za-z_].*;/) exit; d[++n] = $0; t = $0; sub(/;.*/, "", t); sub(/ = .*/, "", t); gsub(/\[[^]]*\]/, "", t); sub(/.*[ *]/, "", t); name[n] = t }
+    on && /^#endif/ { exit }
+    !on { next }
+    # the first run of two or more declarations: at the start, after a local struct, or in an inner block. A lone one is
+    # skipped, as is anything inside the struct
+    /^ *(struct|union)( [A-Za-z_0-9]+)?$/ { instruct = 1; keep(); next }
+    instruct { if (/^ *};?/ && !/^        /) instruct = 0; next }
+    { ind = $0; sub(/[^ ].*/, "", ind); t = $0; sub(/^ +/, "", t)
+      if (t !~ /^((const|unsigned|signed|static|volatile|struct) )*[A-Za-z_][A-Za-z0-9_:]*( const)?( |( ?[*&])+ ?)+[A-Za-z_][A-Za-z0-9_]*(\[[^]]*\])*( = .*|\( .*\))?;/ || t ~ /^(return|delete|goto|else|case|new|throw|typedef) /) { keep(); next }
+      if (n && ind != ind0) keep()
+      ind0 = ind; d[++n] = $0; sub(/;.*/, "", t); sub(/ = .*/, "", t); sub(/\( .*/, "", t); gsub(/\[[^]]*\]/, "", t); sub(/.*[ *&]/, "", t); name[n] = t }
+    function keep() { if (n > 1) exit; n = 0 }
     function emit(label, o,   i, k) { k = ""; for (i = 1; i <= n; i++) k = k d[o[i]] "\n"
       if (k in seen || made >= 24) return; seen[k] = 1; made++
       printf "@@ %s\n<<<<\n%s====\n%s>>>>\n", label, old, k }
@@ -64,12 +73,11 @@ decl_spec() {
 }
 if [ -n "$decls" ]; then
   [ $dir = parked ] || { echo "variants: -d is for a parked function"; exit 2; }
-  decl_spec > "$W/+spec" || { echo "variants: $s has fewer than two locals declared at its start"; exit 2; }
+  decl_spec > "$W/+spec" || { echo "variants: $s has no two locals declared one after the other"; exit 2; }
 else cat "${3:-/dev/stdin}" > "$W/+spec" || exit 2; fi
 names=$(tools/build/variants "src/$u" "$s" "$W/+spec" "$W") || exit 2
 if [ -n "$write" ]; then
   grep -qxF -- "$write" <<< "$names" || { echo "variants: no variant $write"; exit 2; }
-  [ ! -d "$W/$write/include" ] || { echo "variants: $write changes a header: edit it in include/ and rebuild"; exit 2; }
   names=$write; cp "$W/$write.cpp" "$W/+write"
 fi
 cmd=$(make -n -W "src/$u" "$o" | grep -m1 '^tools/bin/wibo '); cmd=${cmd% -o *}
@@ -116,6 +124,9 @@ read -r best name _ < "$W/+all"
 if [ -n "$write" ]; then
   if [ "$best" -ge 99998 ] || grep -q '  breaks ' "$W/+all"; then echo "variants: $write not written"; exit 1; fi
   cat "$W/+write" > "src/$u"; echo "written: $write into src/$u"
+  if [ -d "$W/$write/include" ]; then
+    (cd "$W/$write" && find include -type f) | while read -r h; do cat "$W/$write/$h" > "$h"; echo "written: $h, which $(grep -rlF "\"${h#include/}\"" src include | grep -c .) files include: make, then report"; done
+  fi
 fi
 if [ $dir = parked ] && [ "$best" -gt 0 ] && [ "$best" -lt 99998 ]; then
   tools/build/stall batch "$s" "$best" "$(cat "$W/$name.hash")" || tools/build/stall check "$s"

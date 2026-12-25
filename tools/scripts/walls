@@ -6,6 +6,7 @@
 # is listed at the end (`note`): park notes are evidence and go stale when headers move codegen.
 # walls -w [UNIT...]  also writes today's word count into each stale note (`N of M words` with those two letters is filled in
 #                     too) and prints the line: read its reason again, the count may have moved for a new cause.
+# A function written in assembly (kind `asm`, config/original-asm.tsv) is not a wall: left out, counted on a line of its own.
 # diff's classes are kept in build/walls-cache/ by the object's bytes and the tools that judge it, so units that
 # didn't change cost nothing.
 source "$(dirname "$0")/common.sh"
@@ -20,7 +21,7 @@ parked_of() { local o; o=$(obj_of "$1"); echo "${o/build\/obj\//build/parked/}";
 make -s tools || exit 2
 objs=(); for u in "${units[@]}"; do objs+=("$(parked_of "$u")"); done
 make -s -k -j"$half" "${objs[@]}" >/dev/null 2>&1
-STAMP=$(cat tools/scripts/{walls,diff,disasm,common.sh} tools/build/{fcheck,align} config/functions.tsv | md5sum | cut -c1-32)
+STAMP=$(cat tools/scripts/{walls,diff,disasm,common.sh} tools/build/{fcheck,align} config/{functions,original-asm}.tsv | md5sum | cut -c1-32)
 # one unit's rows: unit, symbol, words, class (- : not known yet), cache key, reason
 rows() {
   local u=$1 o fc sz todo sym why w cls key
@@ -37,6 +38,7 @@ rows() {
   # one line per parked function; the reason goes last, as it is free text
   grep -E '^#ifdef NON_MATCHING // [0-9a-f]+ [A-Za-z0-9_]+' "src/$u" | while read -r _ _ _ _ sym why; do
     sym=${sym%:}
+    ! grep -qP "^\Q$sym\E\t\Q$u\E\t" config/original-asm.tsv || continue
     w=$(awk -v s="$sym" '$2 == s { if ($1 == "MATCH") print "exact"; else { for (i = 3; i <= NF; i++) if ($(i+1) == "of") { print $i "/" $(i+2); break } } }' <<< "$fc")
     cls=
     if grep -qxF "$sym" <<< "$todo"; then cls="unwritten (empty body)"
@@ -83,5 +85,5 @@ if [ -n "$write" ]; then
 fi
 awk -F'\t' '{ c[$4] = c[$4] sprintf("  %-28s %-48s %-9s %s\n", $1, $2, $3, substr($5, 1, 70)); n[$4]++ }
   END { for (k in c) { printf "%s  (%d)\n%s", k, n[k], c[k] } }' "$out"
-echo "walls: $(grep -c . "$out") parked functions ($out)"
+echo "walls: $(grep -c . "$out") parked functions ($out); original assembly, not targets: $(grep -vc '^#' config/original-asm.tsv)"
 awk -F'\t' '$6 != "ok" { printf "  note %-14s %s %s\n", $6, $1, $2 }' "$out"
