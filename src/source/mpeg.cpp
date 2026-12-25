@@ -363,27 +363,27 @@ int voBufIsFull( VoBuf *f )
 setImageTag
 ================
 */
-#ifdef NON_MATCHING // 0040a940 setImageTag__FPUiPviii OPEN: 101 of 253 words, register/schedule: saved registers allocate differently (index, image_w, image_h, mbx, dbp), retail scales image_w and image_h before sceGifPkEnd where ours does it at their use, and loads the 16 of TRXREG after the register number; lines: retail's two one-word lines before sceGifPkEnd are the two scalings
+#ifdef NON_MATCHING // 0040a940 setImageTag__FPUiPviii OPEN: 8 of 253 words, register/schedule: retail loads the 16 of TRXREG after the register number, and shifts dsay after dsax is widened; SCE_GS_SET_TRXREG/TRXPOS macros, inline helpers and literal arguments do not move it
 void setImageTag( unsigned int *tags, void *image, int index, int image_w, int image_h )
 {
-    int mby = image_h >> 4;                  // s0
-    sceGifPacket packet;                     // sp+144
+    unsigned int dbp;                        // s7
+    unsigned int dbw;                        // v0
+    unsigned int dpsm;                       // v0
+    unsigned int dir;                        // v0
+    unsigned int dsax;                       // v0
+    unsigned int dsay;                       // v0
+    unsigned int rrw;                        // v0
+    unsigned int rrh;                        // v0
+    unsigned int xdir;                       // v0
     int mbx = image_w >> 4;                  // s6
+    int mby = image_h >> 4;                  // s0
+    int i;                                   // s1
+    int j;                                   // s2
+    sceGifPacket packet;                     // sp+144
     unsigned long giftag[2] = { 0x1000000000000000, 0xe };      // sp+160
     unsigned long giftag_eop[2] = { 0x1000000000008000, 0xe };  // sp+176
-    int spos[4];                             // sp+192
     unsigned long *tag;                      // v0
-    int j;                                   // s2
-    int i;                                   // s1
-    unsigned int xdir;                       // v0
-    unsigned int rrh;                        // v0
-    unsigned int rrw;                        // v0
-    unsigned int dsay;                       // v0
-    unsigned int dsax;                       // v0
-    unsigned int dir;                        // v0
-    unsigned int dpsm;                       // v0
-    unsigned int dbw;                        // v0
-    unsigned int dbp;                        // s7
+    int spos[4];                             // sp+192
 
     sceGifPkInit( &packet, (u_long128 *)( (unsigned int)tags & 0x0fffffff | 0x20000000 ) );
     sceGifPkReset( &packet );
@@ -420,8 +420,8 @@ void setImageTag( unsigned int *tags, void *image, int index, int image_w, int i
             }
         }
     }
-    image_w *= 16;
-    image_h *= 16;
+    index = image_w << 4;
+    mby = image_h << 4;
     sceGifPkEnd( &packet, 0, 0, 0 );
     ccLayer::active->view->GetScreenClip( spos );
     sceGifPkOpenGifTag( &packet, *(u_long128 *)giftag_eop );
@@ -434,7 +434,7 @@ void setImageTag( unsigned int *tags, void *image, int index, int image_w, int i
     sceGifPkAddGsAD( &packet, 0, 0x116 );
     sceGifPkAddGsAD( &packet, 3, 0x80008 );
     sceGifPkAddGsAD( &packet, 5, (long)spos[0] | (long)spos[1] << 16 );
-    sceGifPkAddGsAD( &packet, 3, (long)( image_w + 8 ) | (long)( image_h + 8 ) << 16 );
+    sceGifPkAddGsAD( &packet, 3, (long)( index + 8 ) | (long)( mby + 8 ) << 16 );
     sceGifPkAddGsAD( &packet, 5, (long)spos[2] | (long)spos[3] << 16 );
     sceGifPkCloseGifTag( &packet );
     sceGifPkTerminate( &packet );
