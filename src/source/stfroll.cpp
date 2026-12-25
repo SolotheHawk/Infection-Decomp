@@ -543,15 +543,10 @@ void ccThStaffRollCtrl::_Fix()
     }
     maskBG = m_maskBG;
     maskBG->SetTransp( m_bgTransparency );
-    maskBG->wu = 0;
-    maskBG->wv = 0;
-    maskBG->wi = 1;
-    maskBG->sx = 512.0f;
-    maskBG->sy = 384.0f;
-    maskBG->su = 512;
-    maskBG->sv = 512;
-    maskBG->dx = -256.0f;
-    maskBG->dy = -192.0f;
+    maskBG->SetUV( 0, 0 );
+    maskBG->SetDrawSize( 512.0f, 384.0f );
+    maskBG->SetSrcSize( 512, 512 );
+    maskBG->SetPos( -256.0f, -192.0f );
     maskBG->MakePacket( 0, 1 );
     maskBG->SendPacket();
     if ( t == 0 && bgt == 1.0f )
@@ -581,7 +576,6 @@ void ccThStaffRollCtrl::_Fix()
 ccThStaffRollCtrl::_End
 ================
 */
-#ifdef NON_MATCHING // 00413410 _End__17ccThStaffRollCtrlFv OPEN: 145 of 159 words, size: retail has a nop at the entry label of the line loop that this build does not emit (every later word is offset), and loads SetFrame's arguments last to first
 void ccThStaffRollCtrl::_End()
 {
     ccMask *maskBG;
@@ -597,7 +591,7 @@ void ccThStaffRollCtrl::_End()
     switch ( m_proccess )
     {
     case 0:
-        m_layer->view->SetFrame( 0, 0, m_w, m_h, m_cx, m_cy, m_ax, m_ay );
+        setLayerFrame( m_layer, 0, 0, m_w, m_h, m_cx, m_cy, m_ax, m_ay );
         if ( m_count++ >= SR_BG_FIX_TIME )
         {
             m_ax -= 1.0f / SR_BG_FADEOUT_TIME;
@@ -626,10 +620,12 @@ void ccThStaffRollCtrl::_End()
         }
         break;
     }
-    for ( line = m_lineTbl; tblNum--; line++ )
+    line = m_lineTbl;
+    while ( tblNum-- )
     {
         line->m_transparency = t;
         line->DrawFix();
+        line++;
     }
     line = m_lineTbl;
     for ( i = 0; i < 19; i++ )
@@ -640,19 +636,13 @@ void ccThStaffRollCtrl::_End()
     }
     maskBG = m_maskBG;
     maskBG->SetTransp( m_bgTransparency );
-    maskBG->wu = 0;
-    maskBG->wv = 0;
-    maskBG->wi = 1;
-    maskBG->sx = 512.0f;
-    maskBG->sy = 384.0f;
-    maskBG->su = 512;
-    maskBG->sv = 512;
-    maskBG->dx = -256.0f;
-    maskBG->dy = -192.0f;
+    maskBG->SetUV( 0, 0 );
+    maskBG->SetDrawSize( 512.0f, 384.0f );
+    maskBG->SetSrcSize( 512, 512 );
+    maskBG->SetPos( -256.0f, -192.0f );
     maskBG->MakePacket( 0, 1 );
     maskBG->SendPacket();
 }
-#endif
 
 /*
 ================
