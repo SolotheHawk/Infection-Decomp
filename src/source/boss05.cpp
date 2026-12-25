@@ -1786,7 +1786,6 @@ int ccBoss05::EntrySlave( int sn, int on )
 ccBoss05::SendMessage
 ================
 */
-#ifdef NON_MATCHING // 0049b680 SendMessage__8ccBoss05FP15ccBoss05Brotheri MATCH-PENDING: census, retail records atype as short, but a short switch operand is re-extended (dsll32/dsra32) where retail compares the lh result directly; byte-exact with int
 void ccBoss05::SendMessage( ccBoss05Brother *br, int msg )
 {
     short shp;
@@ -1796,12 +1795,12 @@ void ccBoss05::SendMessage( ccBoss05Brother *br, int msg )
     short hp = br->HP;
     short mhp = br->maxHP;
     short p0 = br->affectParam[0];
-    int atype = br->affectType;
+    short atype = br->GetAffectType();
 
     switch ( msg )
     {
     case 0:
-        switch ( atype )
+        switch ( br->GetAffectType() )
         {
         case 1:
         case 3:
@@ -1996,7 +1995,6 @@ void ccBoss05::SendMessage( ccBoss05Brother *br, int msg )
         break;
     }
 }
-#endif
 
 /*
 ================
