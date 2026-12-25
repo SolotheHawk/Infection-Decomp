@@ -1928,10 +1928,10 @@ inline void ccSPC::LoadSpc( int listNum, int spcID )
 #ifdef NON_MATCHING // 005a08e0 inviteSpc__Fi OPEN: 331 of 412 words, inline/call set: matches only beside the parked bodies (it expands parked spc.cpp functions inline, which the default build calls: 13 calls against retail's 22)
 ccChar *inviteSpc( int spcID )
 {
-    ccAI *ap;
-    ccSpcChar *sw;
-    int angle;
     int listNum;
+    int angle;
+    ccSpcChar *sw;
+    ccAI *ap;
 
     listNum = ccSpcManager.CheckSpc( spcID );
     if ( listNum == -1 )
