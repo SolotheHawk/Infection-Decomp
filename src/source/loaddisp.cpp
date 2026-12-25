@@ -194,21 +194,15 @@ void ccLoadDisp::setupInit()
 ccLoadDisp::townSetup
 ================
 */
-#ifdef NON_MATCHING // 0019b620 townSetup__10ccLoadDispFv OPEN: 112 of 113 words, control flow: retail runs Init on the new ccKanji temporary and stores it after Init; the inline constructor here gives a larger frame
 void ccLoadDisp::townSetup()
 {
-    int towntype;                            // v0
-    int i;                                   // s0
-
+    int towntype;
+    int i;
     for ( i = 0; i < 2; i++ )
     {
-        kanji[i] = new ccKanji;
-        if ( kanji[i] )
-        {
-            kanji[i]->Init( 3, 10 );
-        }
-        kanji[i]->layer = loadLayer;
-        kanji[i]->kt = 2;
+        kanji[i] = new ccKanji( 3, 10 );
+        kanji[i]->SetLayer( loadLayer );
+        kanji[i]->SetKt( 2 );
     }
     towntype = worldman->GetTownType();
     strcpy( dest1, townNameTbl[towntype * 3] );
@@ -219,60 +213,46 @@ void ccLoadDisp::townSetup()
     y2 = 196.0f;
     loadType = 0;
 }
-#endif
 
 /*
 ================
 ccLoadDisp::serverSetup
 ================
 */
-#ifdef NON_MATCHING // 0019b7b0 serverSetup__10ccLoadDispFv OPEN: 76 of 76 words, control flow: retail runs Init on the new ccKanji temporary and stores it after Init; the inline constructor here gives a larger frame
 void ccLoadDisp::serverSetup()
 {
-    int i;                                   // s0
-
+    int i;
     for ( i = 3; i < 5; i++ )
     {
-        kanji[i] = new ccKanji;
-        if ( kanji[i] )
-        {
-            kanji[i]->Init( 3, 10 );
-        }
-        kanji[i]->layer = loadLayer;
-        kanji[i]->kt = 2;
+        kanji[i] = new ccKanji( 3, 10 );
+        kanji[i]->SetLayer( loadLayer );
+        kanji[i]->SetKt( 2 );
     }
     strcpy( svname1, serverNameTbl[game->server] );
     strcpy( svname2, "Server" );
-    sx = 365.0f;
+    sx = 364.0f;
     sy = 40.0f;
 }
-#endif
 
 /*
 ================
 ccLoadDisp::fieldSetup
 ================
 */
-#ifdef NON_MATCHING // 0019b8b0 fieldSetup__10ccLoadDispFv OPEN: 81 of 114 words, control flow: retail runs Init on the new ccKanji temporary and stores it after Init; the inline constructor here gives a larger frame
 void ccLoadDisp::fieldSetup()
 {
-    char *strC;                              // s3
-    WORDPARAM *paramC;                       // v0
-    char *strB;                              // s2
-    WORDPARAM *paramB;                       // v0
-    char *strA;                              // s0
-    WORDPARAM *paramA;                       // v0
-    int i;                                   // s0
-
+    int i;
+    WORDPARAM *paramA;
+    char *strA;
+    WORDPARAM *paramB;
+    char *strB;
+    WORDPARAM *paramC;
+    char *strC;
     for ( i = 0; i < 3; i++ )
     {
-        kanji[i] = new ccKanji;
-        if ( kanji[i] )
-        {
-            kanji[i]->Init( 3, 10 );
-        }
-        kanji[i]->layer = loadLayer;
-        kanji[i]->kt = 2;
+        kanji[i] = new ccKanji( 3, 10 );
+        kanji[i]->SetLayer( loadLayer );
+        kanji[i]->SetKt( 2 );
     }
     paramA = worldman->GetWordParamPtr( worldman->A );
     strA = paramA->word;
@@ -289,7 +269,6 @@ void ccLoadDisp::fieldSetup()
     y1 = 182.0f;
     loadType = 1;
 }
-#endif
 
 /*
 ================
