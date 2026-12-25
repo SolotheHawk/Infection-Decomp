@@ -1893,7 +1893,7 @@ static inline void ccAddModifyMaterial( ccAnmModifyMatAll *mma, ccMaterial *mate
                     return;
                 }
             }
-            tbl[mma->modifyMatTbl[i].substNum++] = material;
+            mma->modifyMatTbl[i].substTbl[mma->modifyMatTbl[i].substNum++] = material;
             return;
         }
     }
