@@ -342,7 +342,7 @@ static inline void ccEvCompPhase( int phase, ccEvPhase *eos, int &onum1 )
 ccEvent::CheckCurrentOpen
 ================
 */
-#ifdef NON_MATCHING // 001a7120 CheckCurrentOpen__7ccEventFi OPEN: 38 of 181 words, register/schedule: the member value (a3) and the game or save pointer (t0) swap registers
+#ifdef NON_MATCHING // 001a7120 CheckCurrentOpen__7ccEventFi OPEN: 20 of 181 words, register/schedule: in the scene test the scene pointer and the game values take other registers
 int ccEvent::CheckCurrentOpen( int grp )
 {
     int ret = 0;
@@ -385,7 +385,7 @@ int ccEvent::CheckCurrentOpen( int grp )
     if ( currentOpen.status.status >= 0 )
     {
         onum0++;
-        if ( game->status == currentOpen.status.status )
+        if ( game->GetStatus() == currentOpen.status.status )
         {
             onum1++;
         }
@@ -398,8 +398,8 @@ int ccEvent::CheckCurrentOpen( int grp )
     {
         onum0++;
         sc = &currentOpen.scene;
-        if ( sc->area == game->area && ( sc->town < 0 || sc->town == game->town )
-             && ( sc->field < 0 || sc->field == game->field ) && ( sc->dungeon < 0 || sc->dungeon == game->dungeon )
+        if ( sc->area == game->GetArea() && ( sc->town < 0 || sc->town == game->GetTown() )
+             && ( sc->field < 0 || sc->field == game->GetField() ) && ( sc->dungeon < 0 || sc->dungeon == game->GetDungeon() )
              && ( sc->floor < 0 || sc->floor == game->floor ) && ( sc->block < 0 || sc->block == game->block ) )
         {
             onum1++;
@@ -412,7 +412,7 @@ int ccEvent::CheckCurrentOpen( int grp )
     if ( currentOpen.flag.num >= 0 )
     {
         onum0++;
-        if ( saveData->eventFlag[grp] & ( (long)1 << currentOpen.flag.num ) )
+        if ( saveData->CheckEventFlag( grp, currentOpen.flag.num ) )
         {
             onum1++;
         }
@@ -424,7 +424,7 @@ int ccEvent::CheckCurrentOpen( int grp )
     if ( currentOpen.openStatus.index >= 0 )
     {
         onum0++;
-        num = saveData->eventStatus[currentOpen.openStatus.index];
+        num = saveData->GetEventStatus( currentOpen.openStatus.index );
         if ( !currentOpen.openStatusRangeFlag )
         {
             switch ( currentOpen.openStatus.comp )
