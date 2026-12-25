@@ -1,6 +1,8 @@
 #!/bin/bash
 # lines [-a] UNIT SYMBOL     the original's statements: retail's debug info gives the source line of each instruction, ours too
 # lines UNIT                 the unit's functions in source order, with their first and last line in the original file
+# lines -s [UNIT...]         every written parked function (of those units, or all), the strongest leads first: how many S, O,
+#                            one-sided and J rows it has (into build/lines.tsv too)
 # One row per line of the original that holds code, in source order: its number, where its code starts, how many words, and
 # our lines whose code lines up with it. The numbers themselves differ (another layout); what compares is the grouping:
 #   J  one retail line holds several of our statements: an inline helper called there (its code is filed under the line that
@@ -11,6 +13,18 @@
 # Evidence about statements, not about the match: match and diff decide that. Matched functions work too.
 #   -a  every instruction, retail beside compiled, each side's line number where it changes (not for a stalled function)
 source "$(dirname "$0")/common.sh"
+if [ "$1" = -s ]; then
+  shift; tools/scripts/walls "$@" > /dev/null || exit 2
+  one() { local t; t=$(tools/scripts/lines "$1" "$2" 2>&1 | sed -nE 's/^statements: retail ([0-9]+) .*ours ([0-9]+); J ([0-9]+).* S ([0-9]+) share.* O ([0-9]+) out.* ([0-9]+) only in retail, ([0-9]+) only.*/\4\t\5\t\6\t\7\t\3/p')
+    printf '%s\t%s\t%s\n' "$1" "$2" "${t:-?}"; }
+  export -f one
+  awk -F'\t' '$4 !~ /unwritten|fails/ && $3 ~ /\/|exact/ { print $1 "\n" $2 }' build/walls.tsv |
+    xargs -r -P "$(( ($(nproc) + 1) / 2 ))" -n2 bash -c 'one "$1" "$2"' _ > build/lines.new
+  awk -F'\t' -v OFS='\t' '{ print $3 + $4 + $5 + $6, $0 }' build/lines.new | sort -t$'\t' -k1,1nr -k2,3 | cut -f2- > build/lines.tsv; rm build/lines.new
+  awk -F'\t' 'BEGIN { print "   S   O  retail-only  ours-only   J" } { printf "%4s%4s%13s%11s%4s  %s %s\n", $3, $4, $5, $6, $7, $1, $2; n++; if ($3 + $4 + $5 + $6) k++ }
+    END { printf "lines: %d of %d parked functions have a statement the original wrote differently (S, O or one side only)\n", k, n }' build/lines.tsv
+  exit
+fi
 all=; [ "$1" = -a ] && { all=1; shift; }
 u=${1:?usage: lines [-a] UNIT SYMBOL | lines UNIT}; s=$2
 make -s tools || exit 2

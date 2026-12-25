@@ -60,7 +60,11 @@ start)
   # the relatives of the lane's functions (AGENTS.md, `clones`), so that no worker has to think of asking
   cp build/report.tsv "$S/build/report.tsv"
   tools/scripts/clones $(cut -f1 "$S/build/lane-functions.tsv" | sort -u) > "$S/build/lane-clones.txt"
+  # and where the original's statements differ from the parked bodies' (AGENTS.md, `lines`)
+  (cd "$S" && tools/scripts/lines -s $(cut -f1 build/lane-functions.tsv | sort -u)) > "$S/build/lane-lines.txt" ||
+    echo "lane: no statement survey (run tools/scripts/lines -s in the slot)" >&2
   echo "list: $S/build/lane-functions.tsv   relatives: $S/build/lane-clones.txt ($(grep -c . "$S/build/lane-clones.txt"))"
+  echo "statements: $S/build/lane-lines.txt ($(tail -1 "$S/build/lane-lines.txt"))"
   echo "branch: $br   stall limit: $stall"
   ;;
 merge)
