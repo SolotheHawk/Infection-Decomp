@@ -65,7 +65,7 @@ struct S
 
 /*
 ================
-ccSprite::GetPacket
+ccSprite::GetLayer
 ================
 */
 inline ccLayer *ccSprite::GetLayer()
@@ -80,6 +80,11 @@ inline ccLayer *ccSprite::GetLayer()
     return l;
 }
 
+/*
+================
+ccSprite::GetPacket
+================
+*/
 inline ccDma *ccSprite::GetPacket()
 {
     ccDma *p;
