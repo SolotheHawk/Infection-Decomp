@@ -1960,10 +1960,13 @@ int ccWordsPlay( int code, ccChar *cp )
 }
 
 // invented names: a queued skill call's speaker and skill (retail keeps both
-// across the string copy, and records no local for them)
+// across the string copy and records no local for them: a two-entry array the
+// compiler promotes to registers)
 static inline int ccSelWordsChar( int n )
 {
-    return ccSnd->selWordsBuf[n].charType;
+    SELECTSE &p = ccSnd->selWordsBuf[n];
+
+    return p.charType;
 }
 
 static inline int ccSelWordsSkill( int n )
@@ -1976,7 +1979,13 @@ static inline int ccSelWordsSkill( int n )
 skillVoicePlay
 ================
 */
-#ifdef NON_MATCHING // 0017e350 skillVoicePlay__Fv OPEN: 5 of 204 words, register/schedule: the skill type flag takes a0 and a1 in each other's place and one addu has its operands swapped; MATCH-PENDING: census, chr and skill are recorded in ours and not in retail
+// invented name: 0 for a skill with the flag set, 1 otherwise (retail takes the
+// flag as an argument, then narrows the result to a byte)
+static inline unsigned char ccSkillVoiceType( int f )
+{
+    return f ? 0 : 1;
+}
+
 void skillVoicePlay()
 {
     int playFlag;
@@ -2005,15 +2014,16 @@ void skillVoicePlay()
     {
         return;
     }
-    short chr = ccSelWordsChar( selNum );
-    short skill = ccSelWordsSkill( selNum );
+    short id[2];
+    id[0] = ccSelWordsChar( selNum );
+    id[1] = ccSelWordsSkill( selNum );
     if ( saveData->voice == 0 )
     {
-        openfile = spcVoiceData[chr];
+        openfile = spcVoiceData[id[0]];
     }
     else
     {
-        openfile = spcVoiceDataE[chr];
+        openfile = spcVoiceDataE[id[0]];
     }
     if ( !openfile )
     {
@@ -2022,25 +2032,25 @@ void skillVoicePlay()
     strcpy( vBank.fName, openfile );
     if ( !saveData->voice )
     {
-        vdata = voiceData[chr];
+        vdata = voiceData[id[0]];
     }
     else
     {
-        vdata = voiceDataE[chr];
+        vdata = voiceDataE[id[0]];
     }
-    skillType = ( ccGetSkillParam( skill )->type & 1 ) ? 0 : 1;
-    switch ( chr )
+    skillType = ccSkillVoiceType( ccGetSkillParam( id[1] )->type & 1 );
+    switch ( id[0] )
     {
     case 0:
     case 7:
     case 11:
         if ( !skillType )
         {
-            skillNum = skill - 6;
+            skillNum = id[1] - 6;
         }
         else
         {
-            skillNum = skill - 123;
+            skillNum = id[1] - 123;
         }
         break;
 
@@ -2051,11 +2061,11 @@ void skillVoicePlay()
     case 12:
         if ( !skillType )
         {
-            skillNum = skill - 33;
+            skillNum = id[1] - 33;
         }
         else
         {
-            skillNum = skill - 123;
+            skillNum = id[1] - 123;
         }
         break;
 
@@ -2063,11 +2073,11 @@ void skillVoicePlay()
     case 13:
         if ( !skillType )
         {
-            skillNum = skill - 123;
+            skillNum = id[1] - 123;
         }
         else
         {
-            skillNum = skill - 123;
+            skillNum = id[1] - 123;
         }
         break;
 
@@ -2075,11 +2085,11 @@ void skillVoicePlay()
     case 14:
         if ( !skillType )
         {
-            skillNum = skill - 96;
+            skillNum = id[1] - 96;
         }
         else
         {
-            skillNum = skill - 123;
+            skillNum = id[1] - 123;
         }
         break;
 
@@ -2087,11 +2097,11 @@ void skillVoicePlay()
     case 15:
         if ( !skillType )
         {
-            skillNum = skill - 60;
+            skillNum = id[1] - 60;
         }
         else
         {
-            skillNum = skill - 114;
+            skillNum = id[1] - 114;
         }
         break;
 
@@ -2105,12 +2115,12 @@ void skillVoicePlay()
         }
         else
         {
-            skillNum = skill - 150;
+            skillNum = id[1] - 150;
         }
         break;
 
     default:
-        skillNum = skill - 6;
+        skillNum = id[1] - 6;
         break;
     }
     vdata = &vdata[skillNum];
@@ -2129,7 +2139,6 @@ void skillVoicePlay()
     }
     ccSnd->skillVoiceNum = 0;
 }
-#endif
 
 /*
 ================
