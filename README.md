@@ -13,7 +13,7 @@ This repository holds no game data. To build or check anything you need your own
 <!-- figures:begin status -->
 | state | functions |
 |---|---|
-| **matched** | **4,202 of 4,466 (94.09%)**, 83.68% of the code bytes |
+| **matched** | **4,202 of 4,462 (94.09%)**, 83.68% of the code bytes |
 | byte-exact, but held back by the code rules | 34 |
 | written, not matching yet | 183 |
 | not written yet | 47 (11 of 198 source files are still missing) |

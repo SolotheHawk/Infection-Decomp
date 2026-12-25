@@ -15,6 +15,11 @@
  * of them in one variant): its copy goes to OUTDIR/NAME/include/, which the script puts before include/ on the search path. A replacement sees the
  * ones before it. Text matches exactly, indentation included.
  *
+ * `@@ *` first: its replacements go into every variant after it (and are no variant themselves).
+ * A line `...` alone in the old text stands for any lines up to the text after it, and each such line in the new text
+ * puts back what the one of the same number stood for: a long block needs only its first and last lines.
+ * `<<<< all` replaces every occurrence in the parked block (`<<<< all include/...`: in that header).
+ *
  * Writes OUTDIR/NAME.cpp and prints each NAME. Exit 2 with a message naming the variant when a text isn't found.
  */
 #include <ctype.h>
@@ -109,6 +114,123 @@ static const char *Only( const char *lo, const char *hi, const char *old, int *n
     return at;
 }
 
+/* where the text OLD, read as "piece, ..., piece", stands: pieces are cut at lines holding only `...`. The first piece
+   must occur once; each next one is the first occurrence after the one before. SKIP gets what each gap stood for */
+#define MAX_GAPS 8
+#define GAP "\n...\n"
+
+static const char *Gapped( const char *lo, const char *hi, char *old, int *n, const char **end, char **skip, int *gaps )
+{
+    char *piece = old, *next = strstr( old, GAP );
+    const char *at, *q;
+
+    *gaps = 0;
+    if ( next )
+    {
+        *next = 0;
+    }
+    at = Only( lo, hi, piece, n );
+    if ( next )
+    {
+        *next = '\n';
+    }
+    if ( *n != 1 )
+    {
+        return at;
+    }
+    q = at + ( next ? next - old : (long)strlen( old ) );
+    while ( next )
+    {
+        const char *e;
+        size_t len;
+
+        piece = next + strlen( GAP );
+        next = strstr( piece, GAP );
+        len = next ? (size_t)( next - piece ) : strlen( piece );
+        for ( e = q; e + len + 1 <= hi && ( *e != '\n' || strncmp( e + 1, piece, len ) ); e++ )
+        {
+        }
+        if ( e + len + 1 > hi || *gaps == MAX_GAPS )
+        {
+            *n = 0;
+            return NULL;
+        }
+        skip[*gaps] = e > q ? strndup( q + 1, e - q - 1 ) : strdup( "" );
+        ++*gaps;
+        q = e + 1 + len;
+    }
+    *end = q;
+    return at;
+}
+
+/* NEW with its k-th `...` line replaced by the k-th gap's text */
+static char *Fill( const char *name, const char *new, char **skip, int gaps )
+{
+    size_t n = strlen( new ) + 1;
+    char *out;
+    int i, k = 0;
+
+    for ( i = 0; i < gaps; i++ )
+    {
+        n += strlen( skip[i] );
+    }
+    out = calloc( n, 1 );
+    while ( *new )
+    {
+        const char *nl = strchr( new, '\n' );
+        size_t len = nl ? (size_t)( nl - new ) : strlen( new );
+
+        if ( gaps && len == 3 && !strncmp( new, "...", 3 ) )
+        {
+            if ( k == gaps )
+            {
+                Die( name, "more `...` lines in the new text than in the old", NULL );
+            }
+            strcat( out, skip[k++] );
+        }
+        else
+        {
+            strncat( out, new, len );
+        }
+        if ( !nl )
+        {
+            break;
+        }
+        strcat( out, "\n" );
+        new = nl + 1;
+    }
+    return out;
+}
+
+/* a text that isn't found: the line of it where the best try stops agreeing, which is where to look */
+static void NotFound( const char *name, const char *lo, const char *hi, const char *old )
+{
+    const char *p, *bad = old;
+    size_t best = 0, k;
+    char line[256];
+
+    for ( p = lo; p < hi; p++ )
+    {
+        for ( k = 0; p + k < hi && old[k] && p[k] == old[k]; k++ )
+        {
+        }
+        if ( k > best )
+        {
+            best = k;
+        }
+    }
+    for ( p = old; p < old + best; p++ )
+    {
+        if ( *p == '\n' )
+        {
+            bad = p + 1;
+        }
+    }
+    snprintf( line, sizeof line, "%.*s", (int)strcspn( bad, "\n" ), bad );
+    fprintf( stderr, "variants: %s: text not found; the closest place differs in or after its line: %s\n", name, line );
+    exit( 2 );
+}
+
 /* the text between the line after *p and the line that is exactly MARK (or starts with it); *p moves past it */
 static char *Part( char **p, const char *mark, const char *name )
 {
@@ -140,9 +262,9 @@ static char *Part( char **p, const char *mark, const char *name )
 
 int main( int argc, char **argv )
 {
-    char *spec, *unit, *p, *text = NULL, *header[MAX_HEADERS];
+    char *spec, *unit, *p, *text = NULL, *header[MAX_HEADERS], *common[MAX_HEADERS];
     char name[64] = "", hpath[MAX_HEADERS][512], path[1024];
-    int count = 0, headers = 0, h;
+    int count = 0, headers = 0, commons = 0, shared = 0, h;
 
     if ( argc != 5 )
     {
@@ -157,7 +279,14 @@ int main( int argc, char **argv )
 
         if ( end || !strncmp( p, "@@ ", 3 ) )
         {
-            if ( text )
+            if ( text && shared )
+            {
+                /* the shared replacements: what every later variant starts from */
+                unit = text;
+                commons = headers;
+                memcpy( common, header, sizeof common );
+            }
+            else if ( text )
             {
                 snprintf( path, sizeof path, "%s/%s.cpp", argv[4], name );
                 Spill( path, text );
@@ -172,28 +301,39 @@ int main( int argc, char **argv )
             {
                 break;
             }
-            if ( ++count > MAX_VARIANTS )
+            shared = p[3] == '*';
+            if ( shared && count )
+            {
+                Die( NULL, "`@@ *` comes before the first variant", NULL );
+            }
+            if ( shared )
+            {
+                strcpy( name, "*" );
+            }
+            else if ( ++count > MAX_VARIANTS )
             {
                 Die( NULL, "more than 24 variants in one batch", NULL );
             }
-            if ( sscanf( p + 3, "%60[A-Za-z0-9_.-]", name ) != 1 )
+            if ( !shared && sscanf( p + 3, "%60[A-Za-z0-9_.-]", name ) != 1 )
             {
                 Die( NULL, "a variant's name is letters, digits, _ . or -", NULL );
             }
             text = strdup( unit );
-            headers = 0;
+            headers = commons;
+            memcpy( header, common, sizeof header );
         }
         else if ( !strncmp( p, "<<<<", 4 ) )
         {
-            char file[512] = "", **buf = &text, *old, *new, *out;
-            const char *at = NULL, *lo, *hi;
-            int n = 0;
+            char file[512] = "", **buf = &text, *old, *new, *out, *skip[MAX_GAPS];
+            const char *at = NULL, *lo, *hi, *end = NULL;
+            int n = 0, gaps = 0, all, block;
 
             if ( !text )
             {
                 Die( NULL, "a replacement before the first `@@ NAME`", NULL );
             }
-            sscanf( p + 4, "%*[ ]%511[^\r\n]", file );
+            all = !strncmp( p + 4, " all", 4 ) && strchr( " \r\n", p[8] );
+            sscanf( p + ( all ? 8 : 4 ), "%*[ ]%511[^\r\n]", file );
             p = nl ? nl + 1 : p + strlen( p );
             old = Part( &p, "====", name );
             new = Part( &p, ">>>>", name );
@@ -221,22 +361,59 @@ int main( int argc, char **argv )
                 }
                 buf = &header[h];
             }
-            else if ( Block( text, argv[2], &lo, &hi ) )
+            block = !file[0] && Block( text, argv[2], &lo, &hi );
+            if ( all )
             {
-                at = Only( lo, hi, old, &n );
+                const char *q;
+                char *t;
+
+                if ( !file[0] && !block )
+                {
+                    Die( name, "`<<<< all` is for a parked function or a header", NULL );
+                }
+                if ( !block )
+                {
+                    lo = *buf;
+                    hi = lo + strlen( lo );
+                }
+                if ( !Only( lo, hi, old, &n ) )
+                {
+                    NotFound( name, lo, hi, old );
+                }
+                out = t = malloc( strlen( *buf ) + n * strlen( new ) + 1 );
+                memcpy( t, *buf, lo - *buf );
+                t += lo - *buf;
+                while ( ( q = strstr( lo, old ) ) && q + strlen( old ) <= hi )
+                {
+                    memcpy( t, lo, q - lo );
+                    t = stpcpy( t + ( q - lo ), new );
+                    lo = q + strlen( old );
+                }
+                strcpy( t, lo );
+                *buf = out;
+                continue;
+            }
+            if ( block )
+            {
+                at = Gapped( lo, hi, old, &n, &end, skip, &gaps );
             }
             if ( !n )
             {
-                at = Only( *buf, *buf + strlen( *buf ), old, &n );
+                at = Gapped( *buf, *buf + strlen( *buf ), old, &n, &end, skip, &gaps );
             }
-            if ( n != 1 )
+            if ( n > 1 )
             {
-                Die( name, n ? "text occurs more than once: " : "text not found: ", old );
+                Die( name, "text occurs more than once: ", old );
             }
+            if ( !n )
+            {
+                NotFound( name, block ? lo : *buf, block ? hi : *buf + strlen( *buf ), old );
+            }
+            new = Fill( name, new, skip, gaps );
             out = malloc( strlen( *buf ) + strlen( new ) + 1 );
             memcpy( out, *buf, at - *buf );
             strcpy( out + ( at - *buf ), new );
-            strcat( out, at + strlen( old ) );
+            strcat( out, end );
             *buf = out;
             continue;
         }

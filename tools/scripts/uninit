@@ -15,6 +15,9 @@
 #   uninit UNIT SYMBOL         search for the set of constants that, flagged, makes the body match
 #   uninit UNIT SYMBOL SET     flag exactly SET (comma-separated numbers; - for none) and check
 #   uninit -l UNIT SYMBOL      list the constants, their values and what the byte holds in an unpatched build
+#   uninit -t UNIT SYMBOL SET  write SET into the unit's table as a trial, match or not (- : take the row out again), so that
+#                              diff, variants and lines show what is left under it. `check` fails while a function that
+#                              doesn't match has a row
 # Options: -w writes a set that matches into the unit's table, config/uninit/<unit>.tsv (the patched compiler's
 # input, tools/src/mwpatch.c), replacing the function's row; -j N runs N compiles at once (default: half the CPUs).
 # The search compiles a slim copy of the unit where it can: the other functions' bodies blanked (all, or only the long
@@ -83,7 +86,12 @@ def write_row(unit, sym, flagged):
             '# symbol\tconstants, numbered as `uninit` numbers them\n']
     lines = open(path).readlines() if os.path.exists(path) else head
     keep = [l for l in lines if l.startswith('#') or l.split('\t')[0] != sym]
-    rows = sorted([l for l in keep if not l.startswith('#')] + ['%s\t%s\n' % (sym, flagged)])
+    rows = sorted([l for l in keep if not l.startswith('#')] + (['%s\t%s\n' % (sym, flagged)] if flagged else []))
+    if not rows:
+        if os.path.exists(path):
+            os.remove(path)
+        print('  no rows left: %s' % path)
+        return
     with open(path, 'w') as f:
         f.writelines([l for l in keep if l.startswith('#')] + rows)
     print('  written: %s' % path)
@@ -110,7 +118,7 @@ def slim(text, keep, longer):
 
 
 def main(argv):
-    listing = write = False
+    listing = write = trial = False
     jobs = max(1, (os.cpu_count() or 4) // 2)
     while argv and argv[0].startswith('-') and len(argv[0]) > 1:
         opt = argv.pop(0)
@@ -118,15 +126,22 @@ def main(argv):
             listing = True
         elif opt == '-w':
             write = True
+        elif opt == '-t':
+            trial = True
         elif opt == '-j' and argv:
             jobs = int(argv.pop(0))
         else:
             sys.exit('uninit: unknown option ' + opt)
     if len(argv) not in (2, 3):
-        sys.exit('usage: uninit [-l] [-w] [-j N] UNIT SYMBOL [SET]')
+        sys.exit('usage: uninit [-l] [-w] [-t] [-j N] UNIT SYMBOL [SET]')
     unit, sym = argv[0], argv[1]
     script = os.path.abspath(__file__)
     os.chdir(os.path.dirname(script) + '/../..')
+    if trial:
+        if len(argv) != 3:
+            sys.exit('usage: uninit -t UNIT SYMBOL SET (- : no row)')
+        write_row(unit, sym, '' if argv[2] == '-' else argv[2])
+        return 0
     work = 'build/uninit/' + sym
     os.makedirs(work, exist_ok=True)
 

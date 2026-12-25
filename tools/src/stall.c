@@ -20,10 +20,15 @@
  * and `match` marks it, until a new lead is logged with `stall lead`. The worker then parks the function with
  * its measured note and moves on.
  *
+ * A function with a row in config/uninit/ (a trial set of float constants, `uninit -t`) is tracked apart, as
+ * SYMBOL+uninit: under the set it differs in fewer words, and that count must not become the best the plain build is
+ * held to. Either name reaches the same record while the row is there.
+ *
  * State: build/stall.tsv (symbol, best, rounds since best, last hash, leads used, last body), per checkout; leads are
  * appended to build/stall-leads.tsv (symbol, words, reason) for the lane's report.
  * Exit: 0 normal, 3 stalled (or a lead refused), 2 usage.
  */
+#include <glob.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -157,6 +162,41 @@ static void Stalled( const Row *r )
             "another spelling) reopens it, once: tools/build/stall lead %s \"<the lead>\"\n", r->sym );
 }
 
+/* the name SYM is tracked under: SYM+uninit while a table of config/uninit/ holds a row for it */
+static char *Key( char *sym )
+{
+    static char key[512];
+    size_t n = strlen( sym );
+    char line[1024];
+    glob_t g;
+    size_t i;
+    int found = 0;
+
+    if ( strchr( sym, '+' ) || glob( "config/uninit/*/*.tsv", 0, NULL, &g ) )
+    {
+        return sym;
+    }
+    for ( i = 0; i < g.gl_pathc && !found; i++ )
+    {
+        FILE *f = fopen( g.gl_pathv[i], "r" );
+        while ( f && !found && fgets( line, sizeof line, f ) )
+        {
+            found = !strncmp( line, sym, n ) && line[n] == '\t';
+        }
+        if ( f )
+        {
+            fclose( f );
+        }
+    }
+    globfree( &g );
+    if ( !found )
+    {
+        return sym;
+    }
+    snprintf( key, sizeof key, "%s+uninit", sym );
+    return key;
+}
+
 int main( int argc, char **argv )
 {
     const char *cmd = argc > 1 ? argv[1] : "";
@@ -179,6 +219,7 @@ int main( int argc, char **argv )
                          "reopen SYMBOL REASON | clear SYMBOL | list\n" );
         return 2;
     }
+    argv[2] = Key( argv[2] );
     if ( ( !strcmp( cmd, "record" ) && ( argc == 5 || argc == 6 ) ) || ( !strcmp( cmd, "batch" ) && argc == 5 ) )
     {
         int words = atoi( argv[3] );
@@ -232,10 +273,19 @@ int main( int argc, char **argv )
     }
     if ( !strcmp( cmd, "clear" ) )
     {
-        if ( ( r = Find( argv[2], 0 ) ) )
+        char both[512];
+        int i;
+
+        /* a match ends both records: the plain build's and the trial set's */
+        snprintf( both, sizeof both, "%.*s", (int)strcspn( argv[2], "+" ), argv[2] );
+        for ( i = 0; i < 2; i++ )
         {
-            r->sym[0] = 0;
-            Save();
+            if ( ( r = Find( both, 0 ) ) )
+            {
+                r->sym[0] = 0;
+                Save();
+            }
+            strncat( both, "+uninit", sizeof both - strlen( both ) - 1 );
         }
         return 0;
     }

@@ -51,6 +51,10 @@ nn=$(awk -F'\t' '$6 != "ok"' build/walls.tsv | grep -c .)
 echo "park notes: $nn missing or stale (tools/scripts/walls; -w writes the counts)"
 awk -F'\t' '$6 != "ok" { print "  " $1 "  " $2 "  " $6 }' build/walls.tsv
 
+# a row of config/uninit/ for a parked function that doesn't match: a trial set left behind (uninit -t UNIT SYMBOL -)
+tr=$(cat $(find config/uninit -name '*.tsv') | awk -F'\t' 'NR == FNR { if ($3 != "exact") open[$2] = $1; next } $1 in open { print "  " open[$1] "  " $1 }' build/walls.tsv -)
+[ -z "$tr" ] || { echo "uninit rows of functions that don't match (uninit -t UNIT SYMBOL - takes one out):"; echo "$tr"; fail=1; }
+
 # the units compiled with the runtime helpers' registers recorded: every row must still show it
 # (side by side: both only read the parked sources made above)
 hsf=$(mktemp); tools/scripts/helperregs -s > "$hsf" & hsp=$!
@@ -69,6 +73,14 @@ if echo "$g" | grep -qE '^GATE OK'; then echo "$g" | grep -E '^GATE OK'
 else echo "$g" | grep -qE '^GATE' && echo "$g" | grep -E '^GATE' || echo "$g" | tail -5; fail=1; fi
 rp=$(tools/scripts/report | grep -E '^(matched|bytes|provisional|uninit|helper|MATCH)')
 echo "$rp"
+# a target no unit writes, matched or parked: a lost stub, or an inline member the headers only declare. One that comes out
+# only with a parked function (its caller, or the key function of its class's vtable) is in the parked objects
+lost=$(awk -F'\t' '{ if (FILENAME == ARGV[3]) { if (($5 == "game" || $5 == "inline") && !($7 in have)) print $7 "\t" $4 } else have[$2] = 1 }' build/report.tsv build/walls.tsv "$FT")
+if [ -n "$lost" ]; then
+  em=$(find build/parked -name '*.o' | xargs tools/build/fcheck -U | awk -F'\t' '{ split($2, w, " "); print w[2] "\t" w[1] }' | sort -u)
+  echo "targets no unit writes: $(grep -c . <<< "$lost")"
+  awk -F'\t' 'NR == FNR { e[$1] = $2; next } { print "  " $2 "  " $1 (($1 in e) ? "  (waits for a parked function: " e[$1] " in its unit'"'"'s parked build)" : "  in no object") }' <(echo "$em") <(echo "$lost")
+fi
 # the independent check (shares no code with fcheck): every compiled function must agree with retail, and the count
 # of those must equal the byte-matched count (a difference is a tool bug)
 xo=$(tools/build/xcheck -v iso/SLUS_202.67 $(find build/obj -name '*.o' | sort))

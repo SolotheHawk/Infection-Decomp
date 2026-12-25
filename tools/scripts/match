@@ -29,7 +29,7 @@ while IFS= read -r l; do
   case "$1" in
     DIFF) stall_record "$o" "$2" "$3" ${whole:+"$(body_hash "$u" "$2")"} > /dev/null ||
             { l="STALL $2  best $(tools/build/stall best "$2") words; park it with its measured note (its count now: walls $u)"; hide=1; };;
-    MATCH) [ -f build/stall.tsv ] && grep -q "^$2	" build/stall.tsv && tools/build/stall clear "$2"
+    MATCH) [ -f build/stall.tsv ] && grep -q "^$2[+	]" build/stall.tsv && tools/build/stall clear "$2"
            case "$parked" in *" $2 "*) [ $dir = parked ] && l="$l  (parked: unpark it)";; *) [ -n "$all" ] || continue;; esac;;
   esac
   printf '%s\n' "$l"
