@@ -3641,7 +3641,7 @@ static inline void ToleranceRoll( int tol, int &ret )
 ccCheckConditionSkillSuccess
 ================
 */
-#ifdef NON_MATCHING // 00571830 ccCheckConditionSkillSuccess__FP6ccChari OPEN: 7 of 116 words, register/schedule: tot takes s0 where retail has s2, and the first tolerance s2 where retail has s0; retail also records a local ccSkillParam *sk this body lacks; ToleranceRoll is an invented stand-in helper
+#ifdef NON_MATCHING // 00571830 ccCheckConditionSkillSuccess__FP6ccChari MATCH-PENDING: ToleranceRoll is an invented stand-in helper; OPEN: 7 of 116 words, register: tot and the rolled tolerance swap s0/s2. `lines`: retail has the roll written out on four lines in the function itself, yet keeps the tolerance in s0 across rand, with no local recorded for it (written out from tot->body it reloads: 88 words); retail also records a ccSkillParam *sk nothing visible uses
 int ccCheckConditionSkillSuccess( ccChar *t, int s )
 {
     ccTolerance *tot;

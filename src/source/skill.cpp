@@ -520,13 +520,16 @@ ccSkill::ccSkill( int snum )
 ccSkill::~ccSkill
 ================
 */
-#ifdef NON_MATCHING // 005730f0 __dt__7ccSkillFv OPEN: 14 of 55 words, control flow: retail tests nTrack before the ccAnm destructor call; adding the test moves the list-walk loop (35 words)
 ccSkill::~ccSkill()
 {
     ccSkill *sp;
 
-    delete nTrack;
-    if ( SkillEntryTop == this )
+    if ( nTrack )
+    {
+        delete nTrack;
+    }
+    sp = SkillEntryTop;
+    if ( sp == this )
     {
         SkillEntryTop = next;
         if ( next == 0 )
@@ -536,8 +539,10 @@ ccSkill::~ccSkill()
     }
     else
     {
-        for ( sp = SkillEntryTop; sp->next != this; sp = sp->next )
-            ;
+        while ( sp->next != this )
+        {
+            sp = sp->next;
+        }
         sp->next = next;
         if ( SkillEntryTail == this )
         {
@@ -546,7 +551,6 @@ ccSkill::~ccSkill()
     }
     SkillEntryNum--;
 }
-#endif
 
 /*
 ================
