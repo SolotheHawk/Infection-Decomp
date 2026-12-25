@@ -267,58 +267,6 @@ inline int ccModel::CheckBoundingBox( float (*lwMatrix)[4] )
 
 /*
 ================
-ccObj::DuplicateModel
-================
-*/
-inline void ccObj::DuplicateModel( unsigned int dup )
-{
-    ccModel *old;
-
-    if ( model )
-    {
-        old = model;
-        if ( dup & CC_DUP_MODELS )
-        {
-            model = new ccModel( *model );
-            if ( dupModel )
-            {
-                ccASSERT( 0 );
-                delete old;
-            }
-            dupModel = 1;
-        }
-        model->Duplicate( dup );
-    }
-}
-
-/*
-================
-ccObj::DuplicateShadow
-================
-*/
-inline void ccObj::DuplicateShadow( unsigned int dup )
-{
-    ccShadowModel *old;
-
-    if ( shadow )
-    {
-        old = shadow;
-        if ( dup & CC_DUP_MODELS )
-        {
-            shadow = new ccShadowModel( *shadow );
-            if ( dupShadow )
-            {
-                ccASSERT( 0 );
-                delete old;
-            }
-            dupShadow = 1;
-        }
-        shadow->Duplicate( dup );
-    }
-}
-
-/*
-================
 ccModel::SetBoneObjTbl
 ================
 */
@@ -328,6 +276,19 @@ inline void ccModel::SetBoneObjTbl( ccCoord * *tbl, unsigned int num )
     {
         objTbl = tbl;
         objNum = num;
+    }
+}
+
+/*
+================
+ccObj::SetBoneObjTbl
+================
+*/
+inline void ccObj::SetBoneObjTbl( ccCoord * *tbl, unsigned int num )
+{
+    if ( model )
+    {
+        model->SetBoneObjTbl( tbl, num );
     }
 }
 
@@ -2633,8 +2594,36 @@ ccObj::Duplicate
 */
 void ccObj::Duplicate( unsigned int dup )
 {
-    DuplicateModel( dup );
-    DuplicateShadow( dup );
+    if ( model )
+    {
+        ccModel *old = GetModel();
+        if ( dup & CC_DUP_MODELS )
+        {
+            model = new ccModel( *model );
+            if ( dupModel )
+            {
+                ccASSERT( 0 );
+                delete old;
+            }
+            dupModel = 1;
+        }
+        model->Duplicate( dup );
+    }
+    if ( shadow )
+    {
+        ccShadowModel *old = GetShadow();
+        if ( dup & CC_DUP_MODELS )
+        {
+            shadow = new ccShadowModel( *shadow );
+            if ( dupShadow )
+            {
+                ccASSERT( 0 );
+                delete old;
+            }
+            dupShadow = 1;
+        }
+        shadow->Duplicate( dup );
+    }
 }
 
 /*
@@ -3168,7 +3157,6 @@ ccClump::~ccClump()
 ccClump::Duplicate
 ================
 */
-#ifdef NON_MATCHING // 0013cb30 Duplicate__7ccClumpFUi OPEN: 250 of 405 words, inline/call set: retail leaves ccObj::Duplicate a call (kept out of line, with that the body is 2 words off: retail loads objNum a branch earlier); this build expands it
 void ccClump::Duplicate( unsigned int dup )
 {
     ccCoord * *oldObjTbl;
@@ -3212,10 +3200,7 @@ void ccClump::Duplicate( unsigned int dup )
             {
             case CC_CCS_OBJECT:
                 ( (ccObj *)objTbl[i] )->Duplicate( dup );
-                if ( ( (ccObj *)objTbl[i] )->model )
-                {
-                    ( (ccObj *)objTbl[i] )->model->SetBoneObjTbl( objTbl, objNum );
-                }
+                ( (ccObj *)objTbl[i] )->SetBoneObjTbl( objTbl, objNum );
                 break;
             case CC_CCS_EFFECT:
                 ccASSERT( 0 );
@@ -3227,7 +3212,6 @@ void ccClump::Duplicate( unsigned int dup )
         }
     }
 }
-#endif
 
 /*
 ================

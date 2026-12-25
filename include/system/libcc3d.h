@@ -427,9 +427,13 @@ public:
     ccObj( ccCoordChunk *own, ccObjChunk *chunk, ccCoord **boneObjTbl, unsigned int boneObjNum );
     void Init( ccObjChunk *chunk, ccCoord * *boneObjTbl, unsigned int boneObjNum );
     int CheckBoundingBox();
-    // invented names: the two halves of Duplicate (retail inlines both, holding the old model without a local)
-    void DuplicateModel( unsigned int dup );
-    void DuplicateShadow( unsigned int dup );
+    // invented names: Duplicate holds the old model and shadow in what these
+    // return (retail records no local for either)
+    ccModel *GetModel() { return model; }
+    ccShadowModel *GetShadow() { return shadow; }
+    // invented name: hands a clump's object table to the model (retail loads the table's size before the
+    // model is tested, as a parameter is)
+    void SetBoneObjTbl( ccCoord * *tbl, unsigned int num );
     ~ccObj();
     void SetModel( ccModel *model );
     void Duplicate( unsigned int dup );
