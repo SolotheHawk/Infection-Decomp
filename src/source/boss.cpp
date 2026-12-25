@@ -123,6 +123,13 @@ static inline void ccCopyVector4( float *d, float *s )
     d[3] = w;
 }
 
+// invented name: ties an after-image to its manager (ccBoss's constructor, which expands the manager's,
+// adds the manager first in the store's address, as a helper's argument)
+static inline void SetManager( ccBossAfterImageEx *img, ccBossAfterImageManager *m )
+{
+    img->m_mngr = m;
+}
+
 /*
 ================
 ccBossAfterImageManager::ccBossAfterImageManager
@@ -137,7 +144,7 @@ ccBossAfterImageManager::ccBossAfterImageManager()
     m_setPreDrawCB = 0;
     for ( i = 0; i < 256; i++ )
     {
-        afterImgs[i].m_mngr = this;
+        SetManager( &afterImgs[i], this );
     }
 }
 
@@ -408,7 +415,6 @@ int ccBossAfterImageEx::Draw()
 ccBoss::ccBoss
 ================
 */
-#ifdef NON_MATCHING // 0045bcf0 __ct__6ccBossFv OPEN: 1 of 243 words, register/schedule: the inlined ccBossAfterImageManager loop adds its base as addu v0,s0,v0 where the out-of-line copy has addu v0,v0,s0
 ccBoss::ccBoss()
 {
     int i;
@@ -467,7 +473,6 @@ ccBoss::ccBoss()
     bReserveForbidMenu = 0;
     bReserveForbidChatExcept = 0;
 }
-#endif
 
 /*
 ================
