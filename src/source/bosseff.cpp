@@ -4491,7 +4491,6 @@ ccBossEffThunderStorm::~ccBossEffThunderStorm()
 ccBossEffThunderStorm::Draw
 ================
 */
-#ifdef NON_MATCHING // 0046db60 Draw__21ccBossEffThunderStormFv OPEN: 64 of 137 words, control flow: retail reloads m_actCount after the post-increment compares, ours reuses the old value
 void ccBossEffThunderStorm::Draw()
 {
     THUNDER_T *tbl;
@@ -4533,7 +4532,7 @@ void ccBossEffThunderStorm::Draw()
                 tbl->status = -1;
                 if ( i == 0 )
                 {
-                    ccBossEffMagicSquareCreate( m_pos, 0 );
+                    ccBossEffMagicSquareCreate( m_pos, 1 );
                     m_actProccess++;
                 }
             }
@@ -4542,18 +4541,25 @@ void ccBossEffThunderStorm::Draw()
     }
     if ( m_tbl->status == -1 )
     {
-        if ( m_actCount++ == 57 || m_actCount == 48 || m_actCount == 39 || m_actCount == 23 || m_actCount == 4 )
+        switch ( m_actCount++ )
         {
+        case 4:
+        case 23:
+        case 39:
+        case 48:
+        case 57:
             m_actProccess++;
             ccSeOnNote( 68, 63 - abs( ccRand() & 7 ) );
-        }
-        else if ( bAll && m_actCount > 84 )
-        {
-            m_bEnabled = 0;
+            break;
+        default:
+            if ( bAll && m_actCount >= 85 )
+            {
+                m_bEnabled = 0;
+            }
+            break;
         }
     }
 }
-#endif
 
 /*
 ================
