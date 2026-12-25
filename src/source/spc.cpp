@@ -1661,11 +1661,7 @@ inline ccSpcChar *ccSPC::BootRegistry( int listNum, int spcID )
 }
 #endif
 
-// OPEN: 54 of 125 words, register/schedule: retail forms &registry[i].charPtr
-// in s3 before the clearing stores, ours keeps the i * 44 offset. Tried the
-// body without a helper (130 words), BootRegistry taking a pointer or a
-// reference (130), a local registry pointer (54, kept).
-#ifdef NON_MATCHING // 005a00d0 Reboot__5ccSPCFv OPEN: 51 of 125 words, register/order: retail keeps the address of the 28 member in s3 (addiu s3,s2,28) where this build keeps the scaled index
+#ifdef NON_MATCHING // 005a00d0 Reboot__5ccSPCFv OPEN: 51 of 125 words, register/order: retail keeps the address of the 28 member in s3 (addiu s3,s2,28) where this build keeps the scaled index; `lines`: retail has the loop body as plain statements, not a helper (written so: 130 words, ours also keeps the addresses of body and weapon)
 void ccSPC::Reboot()
 {
     int i;
