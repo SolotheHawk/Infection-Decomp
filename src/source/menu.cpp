@@ -19736,12 +19736,19 @@ void ccMenuCtrl::TradeMenuDisp()
                 if ( i < 3 )
                 {
                     il = &tsil[i * 4];
-                    if ( il->category >= 0 && il->category != 15
-                         && il->id >= 0
-                         && ccGetTradeSW( saveData, base->id - 66, i ) )
+                    if ( il->category >= 0 )
                     {
-                        ts[tsn] = i;
-                        tsn++;
+                        if ( il->category != 15 )
+                        {
+                            if ( il->id >= 0 )
+                            {
+                                if ( ccGetTradeSW( saveData, base->id - 66, i ) )
+                                {
+                                    ts[tsn] = i;
+                                    tsn++;
+                                }
+                            }
+                        }
                     }
                 }
             }
@@ -19939,21 +19946,19 @@ void ccMenuCtrl::TradeMenuDisp()
                 if ( il[i].category < 0 || il[i].id < 0 || il[i].num <= 0 )
                 {
                     n++;
+                    continue;
                 }
-                else
+                for ( int j = 0; j < 3; j++ )
                 {
-                    for ( int j = 0; j < 3; j++ )
-                    {
-                        int ca = drainItem[j + 1] >> 16;
-                        int id = drainItem[j + 1] & 0xffff;
+                    int ca = drainItem[j + 1] >> 16;
+                    int id = drainItem[j + 1] & 0xffff;
 
-                        if ( ca == il[i].category && id == il[i].id
-                             && temp[j + 1] >= il[i].num )
-                        {
-                            n++;
-                            pr0++;
-                            break;
-                        }
+                    if ( ca == il[i].category && id == il[i].id
+                         && temp[j + 1] >= il[i].num )
+                    {
+                        n++;
+                        pr0++;
+                        break;
                     }
                 }
             }
@@ -20223,12 +20228,16 @@ void ccMenuCtrl::TradeMenuDisp()
                 {
                     ccKanjiStrcat( str, 0, 16 );
                 }
-                if ( my == temp[4] - temp[5] && exceptionDisp == 1 )
+                if ( my == temp[4] - temp[5] )
                 {
-                    menuWindow->DispSelectCursol( 24.0f, 144.0f + my * 20, 12,
-                                                  my, alpha, 3 );
+                    if ( exceptionDisp == 1 )
+                    {
+                        menuWindow->DispSelectCursol( 24.0f, 144.0f + my * 20, 12,
+                                                      my, alpha, 3 );
+                    }
                 }
-                if ( ++my > 7 )
+                my++;
+                if ( my > 7 )
                 {
                     break;
                 }
@@ -20297,12 +20306,16 @@ void ccMenuCtrl::TradeMenuDisp()
                 {
                     ccKanjiStrcat( str, 0, 16 );
                 }
-                if ( my == temp[6] - temp[7] && exceptionDisp == 2 )
+                if ( my == temp[6] - temp[7] )
                 {
-                    menuWindow->DispSelectCursol( 278.0f, 144.0f + my * 20,
-                                                  12, my, alpha, 3 );
+                    if ( exceptionDisp == 2 )
+                    {
+                        menuWindow->DispSelectCursol( 278.0f, 144.0f + my * 20,
+                                                      12, my, alpha, 3 );
+                    }
                 }
-                if ( ++my > 7 )
+                my++;
+                if ( my > 7 )
                 {
                     break;
                 }
