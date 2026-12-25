@@ -210,27 +210,51 @@ void ccDrawEnv::SetFog( float fogNear, float fogFar, unsigned int color )
     fogColor = color & 0xffffff;
 }
 
+// invented name: puts a light of priority pri into the table of the three lights
+// with the highest priorities, and returns the matrix column it takes (retail
+// records neither value as a local)
+static inline int ccEnterLight( SetLightMatrixWork *s, signed char pri )
+{
+    signed char num = s->ptbl[2].item.num;
+
+    if ( pri > s->ptbl[1].item.pri )
+    {
+        if ( pri > s->ptbl[0].item.pri )
+        {
+            s->ptbl[2].value = s->ptbl[1].value;
+            s->ptbl[1].value = s->ptbl[0].value;
+            s->ptbl[0].item.pri = pri;
+            s->ptbl[0].item.num = num;
+            return num;
+        }
+        else
+        {
+            s->ptbl[2].value = s->ptbl[1].value;
+            s->ptbl[1].item.pri = pri;
+            s->ptbl[1].item.num = num;
+            return num;
+        }
+    }
+    else
+    {
+        s->ptbl[2].item.pri = pri;
+        s->ptbl[2].item.num = num;
+        return num;
+    }
+}
+
 /*
 ================
 ccDrawEnv::SetLightMatrix
 ================
 */
-// open: parked pending ccLight::CheckRange's return type (libcc3d.h declares it void; retail tests the
-// result) and the sceVu0 declarations. With those, this body is close but not exact: retail keeps the
-// scratchpad size unfolded (( 80 + 15 ) & ~15: an inline allocator?) and tests each light loop at the
-// bottom; register assignment differs from the parameters on
-#ifdef NON_MATCHING // 00105900 SetLightMatrix__9ccDrawEnvFPA4_fPA4_fPf OPEN: 180 of 183 words, 15 words short: retail opens with an aligned scratchpad allocation ((80 + 15) & -16, an inline helper) that this body lacks; branch 2 of 17 lands in another block
+#ifdef NON_MATCHING // 00105900 SetLightMatrix__9ccDrawEnvFPA4_fPA4_fPf OPEN: 179 of 183 words, control flow: retail rounds the scratch-pad size at run time (li 80, addiu 15, and -16) where the call of ccSpadAlloc folds here, and enters each light loop at its test where ours copies the test in front; the parameters take other saved registers
 void ccDrawEnv::SetLightMatrix( float (*lightNormal)[4], float (*lightColor)[4], float *checkPos )
 {
     SetLightMatrixWork *s;
     ccLight *light;
-    signed char pri;
-    signed char num;
-    unsigned int size;
 
-    size = sizeof( SetLightMatrixWork );
-    s = (SetLightMatrixWork *)ccSys->spadAdrs;
-    ccSys->spadAdrs = (unsigned int)s + ( ( size + 15 ) & ~15 );
+    s = (SetLightMatrixWork *)ccSpadAlloc( sizeof( SetLightMatrixWork ) );
     s->lightNormalPtr = (float (*)[4][4])lightNormal;
     s->lightColorPtr = (float (*)[4][4])lightColor;
     sceVu0UnitMatrix( lightNormal );
@@ -246,31 +270,10 @@ void ccDrawEnv::SetLightMatrix( float (*lightNormal)[4], float (*lightColor)[4],
     {
         for ( light = localLightGrp->begin; light; light = light->next )
         {
-            if ( s->ptbl[2].item.pri < light->priority && light->CheckRange( &s->lightInfo, checkPos ) )
+            if ( light->priority > s->ptbl[2].item.pri && light->CheckRange( &s->lightInfo, checkPos ) )
             {
-                pri = light->priority;
-                num = s->ptbl[2].item.num;
-                if ( s->ptbl[1].item.pri < pri )
-                {
-                    if ( s->ptbl[0].item.pri < pri )
-                    {
-                        s->ptbl[2] = s->ptbl[1];
-                        s->ptbl[1] = s->ptbl[0];
-                        s->ptbl[0].item.pri = pri;
-                        s->ptbl[0].item.num = num;
-                    }
-                    else
-                    {
-                        s->ptbl[2] = s->ptbl[1];
-                        s->ptbl[1].item.pri = pri;
-                        s->ptbl[1].item.num = num;
-                    }
-                }
-                else
-                {
-                    s->ptbl[2].item.pri = pri;
-                    s->ptbl[2].item.num = num;
-                }
+                signed char num = ccEnterLight( s, light->priority );
+
                 s->lightInfo.normal[3] = 1.0f;
                 s->lightInfo.color[3] = 0.0f;
                 sceVu0CopyVector( ( *s->lightNormalPtr )[num], s->lightInfo.normal );
@@ -280,31 +283,10 @@ void ccDrawEnv::SetLightMatrix( float (*lightNormal)[4], float (*lightColor)[4],
     }
     for ( light = lightGrp.begin; light; light = light->next )
     {
-        if ( s->ptbl[2].item.pri < light->priority && light->CheckRange( &s->lightInfo, checkPos ) )
+        if ( light->priority > s->ptbl[2].item.pri && light->CheckRange( &s->lightInfo, checkPos ) )
         {
-            pri = light->priority;
-            num = s->ptbl[2].item.num;
-            if ( s->ptbl[1].item.pri < pri )
-            {
-                if ( s->ptbl[0].item.pri < pri )
-                {
-                    s->ptbl[2] = s->ptbl[1];
-                    s->ptbl[1] = s->ptbl[0];
-                    s->ptbl[0].item.pri = pri;
-                    s->ptbl[0].item.num = num;
-                }
-                else
-                {
-                    s->ptbl[2] = s->ptbl[1];
-                    s->ptbl[1].item.pri = pri;
-                    s->ptbl[1].item.num = num;
-                }
-            }
-            else
-            {
-                s->ptbl[2].item.pri = pri;
-                s->ptbl[2].item.num = num;
-            }
+            signed char num = ccEnterLight( s, light->priority );
+
             s->lightInfo.normal[3] = 1.0f;
             s->lightInfo.color[3] = 0.0f;
             sceVu0CopyVector( ( *s->lightNormalPtr )[num], s->lightInfo.normal );
