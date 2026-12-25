@@ -535,7 +535,7 @@ static inline void ccViewScreenClipF( ccView *view, float *pos )
 ccBufferSampling::MakePacket
 ================
 */
-#ifdef NON_MATCHING // 00106dd0 MakePacket__16ccBufferSamplingFP7ccLayer OPEN: 244 of 1228 words, register: schedule and allocation of the scratch-pad pointer, the mask constants and the tag values
+#ifdef NON_MATCHING // 00106dd0 MakePacket__16ccBufferSamplingFP7ccLayer OPEN: 212 of 1228 words, register: schedule and allocation of the scratch-pad pointer, the mask constants and the tag values
 void ccBufferSampling::MakePacket( ccLayer *layer )
 {
     ccView *view;
