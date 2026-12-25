@@ -26281,39 +26281,27 @@ void ccMenuCtrl::GateMenuT()
     }
 }
 
-// invented names: an event message's three lines in the help window, opened
-// or changed, at the event's place on the screen
-static inline void ccOpenEvHelp( ccEvMsgData *m )
-{
-    ccOpenHelp( ccKanjiStrSeparate( m->str, 0 ),
-                ccKanjiStrSeparate( m->str, 1 ),
-                ccKanjiStrSeparate( m->str, 2 ) );
-    ccSetHelpPos( ccMsg, 39.0f, 444.0f );
-}
-
-static inline void ccChangeEvHelp( ccEvMsgData *m )
-{
-    ccChangeHelp( ccKanjiStrSeparate( m->str, 0 ),
-                  ccKanjiStrSeparate( m->str, 1 ),
-                  ccKanjiStrSeparate( m->str, 2 ) );
-    ccSetHelpPos( ccMsg, 39.0f, 444.0f );
-}
-
 /*
 ================
 ccMenuCtrl::GtNewMenuT
 ================
 */
-#ifdef NON_MATCHING // 00568350 GtNewMenuT__10ccMenuCtrlFv OPEN: 141 of 1098 words, register/schedule: the message table's and the loop counter's saved registers trade places (s2, s3)
 void ccMenuCtrl::GtNewMenuT()
 {
-    ccSpcChar *spc;
-    ccEvMsgData *em;
     ccMenuList *ml;
+    ccEvMsgData *em;
     int i;
+    ccSpcChar *spc;
 
     ml = &menuList[menu];
-    em = ccGetEvTable( 2 );
+    if ( saveData->parodyFlag )
+    {
+        em = evMsgTblM1p[2];
+    }
+    else
+    {
+        em = evMsgTblM1[2];
+    }
     switch ( proccess )
     {
     case 0:
@@ -26336,16 +26324,23 @@ void ccMenuCtrl::GtNewMenuT()
         ml->my = 0;
         for ( i = 0; i < 480; i++ )
         {
-            if ( ccCheckWord( saveData, i ) &&
-                 !worldman->GetWordParamPart( i ) &&
-                 worldman->GetWordParamPtr( i ) )
+            if ( ccCheckWord( saveData, i ) )
             {
-                ml->my++;
+                if ( !worldman->GetWordParamPart( i ) )
+                {
+                    if ( worldman->GetWordParamPtr( i ) )
+                    {
+                        ml->my++;
+                    }
+                }
             }
         }
         reverseHead = 254;
         waitCount = 0;
-        ccOpenEvHelp( &em[35] );
+        ccOpenHelp( ccKanjiStrSeparate( em[35].str, 0 ),
+                    ccKanjiStrSeparate( em[35].str, 1 ),
+                    ccKanjiStrSeparate( em[35].str, 2 ) );
+        ccSetHelpPos( ccMsg, 39.0f, 444.0f );
         ccEvVoiceRequest( 2, 35 );
         proccess++;
         break;
@@ -26358,26 +26353,37 @@ void ccMenuCtrl::GtNewMenuT()
             }
             else
             {
-                ccChangeEvHelp( &em[waitCount + 35] );
+                em += waitCount + 35;
+                ccChangeHelp( ccKanjiStrSeparate( em->str, 0 ),
+                              ccKanjiStrSeparate( em->str, 1 ),
+                              ccKanjiStrSeparate( em->str, 2 ) );
+                ccSetHelpPos( ccMsg, 39.0f, 444.0f );
                 ccEvVoiceRequest( 2, waitCount + 35 );
             }
         }
         break;
     case 2:
-        ccChangeEvHelp( &em[40] );
+        ccChangeHelp( ccKanjiStrSeparate( em[40].str, 0 ),
+                      ccKanjiStrSeparate( em[40].str, 1 ),
+                      ccKanjiStrSeparate( em[40].str, 2 ) );
+        ccSetHelpPos( ccMsg, 39.0f, 444.0f );
         ccEvVoiceRequest( 2, 40 );
         ml->my = 0;
         for ( i = 0; i < 480; i++ )
         {
-            if ( ccCheckWord( saveData, i ) &&
-                 ml->index == worldman->GetWordParamPart( i ) &&
-                 worldman->GetWordParamPtr( i ) )
+            if ( ccCheckWord( saveData, i ) )
             {
-                if ( temp[ml->index] == i )
+                if ( ml->index == worldman->GetWordParamPart( i ) )
                 {
-                    ml->select = ml->my;
+                    if ( worldman->GetWordParamPtr( i ) )
+                    {
+                        if ( temp[ml->index] == i )
+                        {
+                            ml->select = ml->my;
+                        }
+                        ml->my++;
+                    }
                 }
-                ml->my++;
             }
         }
         proccess++;
@@ -26394,17 +26400,21 @@ void ccMenuCtrl::GtNewMenuT()
 
                 for ( i = 0; i < 480; i++ )
                 {
-                    if ( ccCheckWord( saveData, i ) &&
-                         ml->index == worldman->GetWordParamPart( i ) &&
-                         worldman->GetWordParamPtr( i ) )
+                    if ( ccCheckWord( saveData, i ) )
                     {
-                        if ( my == ml->select )
+                        if ( ml->index == worldman->GetWordParamPart( i ) )
                         {
-                            temp[ml->index] = i;
-                            temp[ml->index + 3] = ml->dy;
-                            break;
+                            if ( worldman->GetWordParamPtr( i ) )
+                            {
+                                if ( my == ml->select )
+                                {
+                                    temp[ml->index] = i;
+                                    temp[ml->index + 3] = ml->dy;
+                                    break;
+                                }
+                                my++;
+                            }
                         }
-                        my++;
                     }
                 }
                 proccess++;
@@ -26424,7 +26434,10 @@ void ccMenuCtrl::GtNewMenuT()
         }
         break;
     case 4:
-        ccChangeEvHelp( &em[41] );
+        ccChangeHelp( ccKanjiStrSeparate( em[41].str, 0 ),
+                      ccKanjiStrSeparate( em[41].str, 1 ),
+                      ccKanjiStrSeparate( em[41].str, 2 ) );
+        ccSetHelpPos( ccMsg, 39.0f, 444.0f );
         ccEvVoiceRequest( 2, 41 );
         exceptionDisp = 2;
         ml->index = 1;
@@ -26435,15 +26448,19 @@ void ccMenuCtrl::GtNewMenuT()
         reverseHead = 254;
         for ( i = 0; i < 480; i++ )
         {
-            if ( ccCheckWord( saveData, i ) &&
-                 ml->index == worldman->GetWordParamPart( i ) &&
-                 worldman->GetWordParamPtr( i ) )
+            if ( ccCheckWord( saveData, i ) )
             {
-                if ( temp[ml->index] == i )
+                if ( ml->index == worldman->GetWordParamPart( i ) )
                 {
-                    ml->select = ml->my;
+                    if ( worldman->GetWordParamPtr( i ) )
+                    {
+                        if ( temp[ml->index] == i )
+                        {
+                            ml->select = ml->my;
+                        }
+                        ml->my++;
+                    }
                 }
-                ml->my++;
             }
         }
         proccess++;
@@ -26460,17 +26477,21 @@ void ccMenuCtrl::GtNewMenuT()
 
                 for ( i = 0; i < 480; i++ )
                 {
-                    if ( ccCheckWord( saveData, i ) &&
-                         ml->index == worldman->GetWordParamPart( i ) &&
-                         worldman->GetWordParamPtr( i ) )
+                    if ( ccCheckWord( saveData, i ) )
                     {
-                        if ( my == ml->select )
+                        if ( ml->index == worldman->GetWordParamPart( i ) )
                         {
-                            temp[ml->index] = i;
-                            temp[ml->index + 3] = ml->dy;
-                            break;
+                            if ( worldman->GetWordParamPtr( i ) )
+                            {
+                                if ( my == ml->select )
+                                {
+                                    temp[ml->index] = i;
+                                    temp[ml->index + 3] = ml->dy;
+                                    break;
+                                }
+                                my++;
+                            }
                         }
-                        my++;
                     }
                 }
                 proccess++;
@@ -26490,7 +26511,10 @@ void ccMenuCtrl::GtNewMenuT()
         }
         break;
     case 6:
-        ccChangeEvHelp( &em[42] );
+        ccChangeHelp( ccKanjiStrSeparate( em[42].str, 0 ),
+                      ccKanjiStrSeparate( em[42].str, 1 ),
+                      ccKanjiStrSeparate( em[42].str, 2 ) );
+        ccSetHelpPos( ccMsg, 39.0f, 444.0f );
         ccEvVoiceRequest( 2, 42 );
         exceptionDisp = 3;
         ml->index = 2;
@@ -26501,15 +26525,19 @@ void ccMenuCtrl::GtNewMenuT()
         reverseHead = 254;
         for ( i = 0; i < 480; i++ )
         {
-            if ( ccCheckWord( saveData, i ) &&
-                 ml->index == worldman->GetWordParamPart( i ) &&
-                 worldman->GetWordParamPtr( i ) )
+            if ( ccCheckWord( saveData, i ) )
             {
-                if ( temp[ml->index] == i )
+                if ( ml->index == worldman->GetWordParamPart( i ) )
                 {
-                    ml->select = ml->my;
+                    if ( worldman->GetWordParamPtr( i ) )
+                    {
+                        if ( temp[ml->index] == i )
+                        {
+                            ml->select = ml->my;
+                        }
+                        ml->my++;
+                    }
                 }
-                ml->my++;
             }
         }
         proccess++;
@@ -26526,17 +26554,21 @@ void ccMenuCtrl::GtNewMenuT()
 
                 for ( i = 0; i < 480; i++ )
                 {
-                    if ( ccCheckWord( saveData, i ) &&
-                         ml->index == worldman->GetWordParamPart( i ) &&
-                         worldman->GetWordParamPtr( i ) )
+                    if ( ccCheckWord( saveData, i ) )
                     {
-                        if ( my == ml->select )
+                        if ( ml->index == worldman->GetWordParamPart( i ) )
                         {
-                            temp[ml->index] = i;
-                            temp[ml->index + 3] = ml->dy;
-                            break;
+                            if ( worldman->GetWordParamPtr( i ) )
+                            {
+                                if ( my == ml->select )
+                                {
+                                    temp[ml->index] = i;
+                                    temp[ml->index + 3] = ml->dy;
+                                    break;
+                                }
+                                my++;
+                            }
                         }
-                        my++;
                     }
                 }
                 proccess++;
@@ -26562,7 +26594,10 @@ void ccMenuCtrl::GtNewMenuT()
         reverseHead = 2;
         worldman->SimGenerateCode( temp[0], temp[1], temp[2] );
         waitCount = 0;
-        ccChangeEvHelp( &em[43] );
+        ccChangeHelp( ccKanjiStrSeparate( em[43].str, 0 ),
+                      ccKanjiStrSeparate( em[43].str, 1 ),
+                      ccKanjiStrSeparate( em[43].str, 2 ) );
+        ccSetHelpPos( ccMsg, 39.0f, 444.0f );
         ccEvVoiceRequest( 2, 43 );
         proccess++;
         break;
@@ -26575,13 +26610,20 @@ void ccMenuCtrl::GtNewMenuT()
             }
             else
             {
-                ccChangeEvHelp( &em[waitCount + 43] );
+                em += waitCount + 43;
+                ccChangeHelp( ccKanjiStrSeparate( em->str, 0 ),
+                              ccKanjiStrSeparate( em->str, 1 ),
+                              ccKanjiStrSeparate( em->str, 2 ) );
+                ccSetHelpPos( ccMsg, 39.0f, 444.0f );
                 ccEvVoiceRequest( 2, waitCount + 43 );
             }
         }
         break;
     case 10:
-        ccChangeEvHelp( &em[56] );
+        ccChangeHelp( ccKanjiStrSeparate( em[56].str, 0 ),
+                      ccKanjiStrSeparate( em[56].str, 1 ),
+                      ccKanjiStrSeparate( em[56].str, 2 ) );
+        ccSetHelpPos( ccMsg, 39.0f, 444.0f );
         ccEvVoiceRequest( 2, 56 );
         waitCount = 0;
         proccess++;
@@ -26641,7 +26683,6 @@ void ccMenuCtrl::GtNewMenuT()
         break;
     }
 }
-#endif
 
 /*
 ================
