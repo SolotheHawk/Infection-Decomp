@@ -777,14 +777,14 @@ static void NoteGlobal( const char *name, const char *obj )
     g_ngdef++;
 }
 
-/* an object's unit without its extension, from its path (build/obj/source/area03.o: source/area03); 0 if the
-   path isn't under an obj/ directory */
+/* an object's unit without its extension, from its path (build/obj/source/area03.o, build/parked/source/area03.o:
+   source/area03); 0 if the path isn't under an obj/ or parked/ directory */
 static int ObjStem( const char *objPath, char *u, size_t cap )
 {
-    const char *p = strstr( objPath, "obj/" );
+    const char *p = strstr( objPath, "obj/" ), *q = strstr( objPath, "parked/" );
     size_t n;
-    if ( !p ) return 0;
-    snprintf( u, cap, "%s", p + 4 );
+    if ( !p && !q ) return 0;
+    snprintf( u, cap, "%s", p ? p + 4 : q + 7 );
     n = strlen( u );
     if ( n < 2 || strcmp( u + n - 2, ".o" ) ) return 0;
     u[n - 2] = 0;

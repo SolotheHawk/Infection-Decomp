@@ -24,7 +24,7 @@ W=$(mktemp -d); trap 'rm -rf "$W"' EXIT; export W
 one() { # UNIT: "unit symbol without with" for each function
   local u=$1 n=${1//\//_} o cmd m
   o=build/parked/${u%.*}.o
-  make -s "build/parked/src/$u" || return 1
+  make -s $(group_of "$u" | sed 's|^|build/parked/src/|') || return 1
   cmd=$(make -n -W "src/$u" "$o" 2>/dev/null | grep -m1 '^tools/bin/wibo ')
   [ -n "$cmd" ] || { echo "helperregs: no compile command for $u" >&2; return 1; }
   cmd=${cmd% -o *}; cmd=${cmd#tools/bin/wibo * }
@@ -37,7 +37,7 @@ one() { # UNIT: "unit symbol without with" for each function
   done
   join -t $'\t' "$W/$n.mwccps2" "$W/$n.mwccps2-a0a1" | tr '|' '\t'
 }
-export -f one
+export -f one group_of host_of; export ROOT
 # half the CPUs: a lane may be building beside this
 printf '%s\n' $units | xargs -P $(( ($(nproc) + 1) / 2 )) -I{} bash -c 'one "$1" > "$W/$(echo "$1" | tr / _).out" || touch "$W/failed"' _ {}
 cat "$W"/*.out | sort > "$W/all"

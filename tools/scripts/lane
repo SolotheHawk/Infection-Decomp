@@ -44,6 +44,7 @@ start)
         awk -F'\t' -v u="$c" '$4==u{f=1} END{exit !f}' "$FT" && { u=$c; break; }
       done
     fi
+    [ "$(group_of "$u")" = "$u" ] || echo "note: $u is compiled together with $(echo $(group_of "$u" | grep -vxF "$u")): the lane owns the whole group (config/groups.tsv)"
     awk -F'\t' -v u="$u" -v dr="$ROOT/build/drafts" '
       FILENAME==ARGV[1] { st[$1 SUBSEP $2]=$3; next }
       FILENAME==ARGV[2] { if (!(($1 SUBSEP $2) in st)) st[$1 SUBSEP $2]="parked:" $4; next }
@@ -56,7 +57,11 @@ start)
   awk -F'\t' -v name="$name" '{ n++; b+=$3; st[$5]++; if ($6=="nodraft") nd++ }
     END { printf "lane %s: %d functions, %d bytes;", name, n, b; for (k in st) printf " %s %d,", k, st[k]
           printf " %d without a draft\n", nd+0 }' "$S/build/lane-functions.tsv"
-  echo "list: $S/build/lane-functions.tsv   branch: $br   stall limit: $stall"
+  # the relatives of the lane's functions (AGENTS.md, `clones`), so that no worker has to think of asking
+  cp build/report.tsv "$S/build/report.tsv"
+  tools/scripts/clones $(cut -f1 "$S/build/lane-functions.tsv" | sort -u) > "$S/build/lane-clones.txt"
+  echo "list: $S/build/lane-functions.tsv   relatives: $S/build/lane-clones.txt ($(grep -c . "$S/build/lane-clones.txt"))"
+  echo "branch: $br   stall limit: $stall"
   ;;
 merge)
   [ $# -ge 1 ] || die "usage: lane merge SLOT [--accept SYMBOL...]"
@@ -78,7 +83,7 @@ merge)
   fi
   # what the lane changed outside its own units: their source, header and float table, and their rows of flags.tsv
   if [ -s "$S/build/lane-functions.tsv" ]; then
-    units=$(cut -f1 "$S/build/lane-functions.tsv" | sort -u)
+    units=$(for u in $(cut -f1 "$S/build/lane-functions.tsv" | sort -u); do group_of "$u"; done | sort -u)
     own=$(for u in $units; do echo "src/$u"; echo "include/${u%.*}.h"; echo "config/uninit/${u%.*}.tsv"; done)
     fl=$(git diff main "$br" -- config/flags.tsv | sed -nE 's/^[-+]([a-z]+\/[^\t]*)\t.*/\1/p' | sort -u | grep -vxF "$units")
     [ -z "$fl" ] || die "the lane changed other units' rows of config/flags.tsv: $(echo $fl)"

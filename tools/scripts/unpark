@@ -42,8 +42,9 @@ keep_if_default_matches() {
     if ! make -s "$o" >/dev/null 2>&1; then
       echo "$u: not moved (the default build fails with them unparked): $todo"; todo=; break
     fi
-    res=$(tools/build/fcheck -u "$u" "$o")
-    bad=$(echo "$res" | awk '$1=="DIFF"{print $2}')
+    # every function of the object: the other files of a group too (config/groups.tsv)
+    res=$(tools/build/fcheck -U "$o")
+    bad=$(echo "$res" | awk -F'\t' '$2 ~ /^DIFF/ { split($2, w, " "); print w[2] }')
     [ -n "$bad" ] || break
     drop=$(comm -12 <(tr ' ' '\n' <<<"$todo" | sort) <(echo "$bad" | sort))
     if [ -z "$drop" ]; then

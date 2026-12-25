@@ -70,5 +70,5 @@ for pass in 1 2 3 4 5 6 7 8; do
   done
   [ "$added" = 1 ] || break
 done
-rm -f "build/parked/${u%.cpp}.o" "build/parked/src/$u"
+p=$(obj_of "$u"); rm -f "${p/build\/obj\//build/parked/}" "build/parked/src/$u"
 echo "wrote $out: $(grep -c '^#ifdef NON_MATCHING' "$out") functions parked"
