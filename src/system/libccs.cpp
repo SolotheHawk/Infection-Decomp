@@ -952,13 +952,13 @@ static void ConvALCNum_FsetMatCtrl( ccStreamReader *readPtr, unsigned char * &da
 
 // invented names: the object, material and light animation controllers a local controller number selects
 // (retail inlines them into ConvLCNum2ALCNum, none of which records a local)
-static inline void ccAnmConvObjCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int frameMax, unsigned int key )
+static inline void ccAnmConvObjCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int frameMax )
 {
     ccAnmObjCtrl *ctrl;
     unsigned int idx;
     unsigned int flag;
 
-    idx = ccAnmFindCntIndex( tbl, num, key );
+    idx = ccAnmFindCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1 );
     flag = readPtr->GetU32();
     ctrl = (ccAnmObjCtrl *)operator new( 24 );
     ctrl->ccstag = 0x102;
@@ -1043,18 +1043,6 @@ static inline void ccAnmConvOmniLightCtrl( ccStreamReader *readPtr, unsigned cha
 }
 
 // invented names: the pieces of ConvLCNum2ALCNum retail expands in place
-static inline unsigned short ccAnmConvHeader( ccStreamReader *readPtr, unsigned char * &dataPtr )
-{
-    unsigned short type;
-
-    type = readPtr->GetU16();
-    ccAnmPutU16( dataPtr, type );
-    readPtr->ReadPadding( 4 );
-    dataPtr = (unsigned char *)( ( (unsigned int)dataPtr + 3 ) & ~3 );
-    ccAnmPutU32( dataPtr, readPtr->GetU32() );
-    return type;
-}
-
 static inline void ccAnmConvKeyList( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
     unsigned int i;
@@ -1107,6 +1095,44 @@ static inline void ccAnmConvFlagRecord( ccStreamReader *readPtr, unsigned char *
     }
 }
 
+static inline void ccAnmConvDirectionalLightFrame( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
+{
+    ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
+    ccAnmPutU32( dataPtr, readPtr->GetU32() );
+    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    ccAnmPutU32( dataPtr, readPtr->GetU32() );
+    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+}
+
+static inline void ccAnmConvOmniLightFrame( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
+{
+    ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
+    ccAnmPutU32( dataPtr, readPtr->GetU32() );
+    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    ccAnmPutU32( dataPtr, readPtr->GetU32() );
+    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+    ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+}
+
+static inline void ccAnmConvObjColorFrame( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
+{
+    ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
+    ccAnmPutU32( dataPtr, readPtr->GetU32() );
+    ccAnmPutU32( dataPtr, readPtr->GetU32() );
+}
+
 static inline void ccAnmConvMatFlags( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
     unsigned int flag;
@@ -1132,11 +1158,17 @@ ccAnmChunk::ConvLCNum2ALCNum
 void ccAnmChunk::ConvLCNum2ALCNum( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned short  )
 {
     unsigned int frame;                      // v0
+    unsigned short type;
 
     frame = 0;
     do
     {
-        switch ( ccAnmConvHeader( readPtr, dataPtr ) )
+        type = readPtr->GetU16();
+        ccAnmPutU16( dataPtr, type );
+        readPtr->ReadPadding( 4 );
+        dataPtr = (unsigned char *)( ( (unsigned int)dataPtr + 3 ) & ~3 );
+        ccAnmPutU32( dataPtr, readPtr->GetU32() );
+        switch ( type )
         {
         case 0x1901:
             ccAnmConvKeyList( readPtr, dataPtr, tbl, num );
@@ -1160,62 +1192,26 @@ void ccAnmChunk::ConvLCNum2ALCNum( ccStreamReader *readPtr, unsigned char * &dat
             ccAnmConvFlagRecord( readPtr, dataPtr, tbl, num );
             break;
         case 0x604:
-            ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
-            ccAnmPutU32( dataPtr, readPtr->GetU32() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutU32( dataPtr, readPtr->GetU32() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmConvDirectionalLightFrame( readPtr, dataPtr, tbl, num );
             break;
         case 0x606:
-            ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
-            ccAnmPutU32( dataPtr, readPtr->GetU32() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutU32( dataPtr, readPtr->GetU32() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmConvDirectionalLightFrame( readPtr, dataPtr, tbl, num );
             break;
         case 0x608:
-            ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
-            ccAnmPutU32( dataPtr, readPtr->GetU32() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutU32( dataPtr, readPtr->GetU32() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
-            ccAnmPutFloat( dataPtr, readPtr->GetFloat() );
+            ccAnmConvOmniLightFrame( readPtr, dataPtr, tbl, num );
             break;
         case 0xff01:
-            frame = ccAnmPutU32( dataPtr, readPtr->GetU32() );
+            ccAnmPutU32( dataPtr, frame = readPtr->GetU32() );
             if ( frame == 1 )
             {
                 data = (unsigned int *)dataPtr;
             }
             break;
         case 0x108:
-            ccAnmPutCntIndex( tbl, num, ( readPtr->GetU32() << 2 ) + 1, dataPtr );
-            ccAnmPutU32( dataPtr, readPtr->GetU32() );
-            ccAnmPutU32( dataPtr, readPtr->GetU32() );
+            ccAnmConvObjColorFrame( readPtr, dataPtr, tbl, num );
             break;
         case 0x102:
-            ccAnmConvObjCtrl( readPtr, dataPtr, tbl, num, frameMax, ( readPtr->GetU32() << 2 ) + 1 );
+            ccAnmConvObjCtrl( readPtr, dataPtr, tbl, num, frameMax );
             break;
         case 0x202:
             ConvALCNum_FsetMatCtrl( readPtr, dataPtr, tbl, num, frameMax );
