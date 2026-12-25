@@ -974,16 +974,15 @@ void ccThStaffRollLine::DrawFix()
 ccThStaffRollLine::Except
 ================
 */
-#ifdef NON_MATCHING // 00414100 Except__17ccThStaffRollLineFv OPEN: 4 of 66 words, register/schedule: retail keeps viewBuffer in s2 and index in s0, ours other saved registers
 void ccThStaffRollLine::Except()
 {
     int index;
-    char *viewBuffer;
     ccSRData *data;
     int bytes;
     int i;
     char *orgnStrBuffer;
     unsigned char *a;
+    char *viewBuffer;
     LINKELEMENT_T *link;
 
     viewBuffer = m_viewBuffer;
@@ -1012,7 +1011,6 @@ void ccThStaffRollLine::Except()
         link = link->next;
     }
 }
-#endif
 
 /*
 ================
