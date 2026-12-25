@@ -224,7 +224,7 @@ static void WakeThread( ccTscb * )
 initAll
 ================
 */
-#ifdef NON_MATCHING // 0040a340 initAll__FPc OPEN: 188 of 205 words, size/frame: retail keeps seven saved registers (frame 176 against 80), reads D_CTRL/D_STAT through lui at/-8192 addresses and keeps mpegWorkSize in a register
+#ifdef NON_MATCHING // 0040a340 initAll__FPc OPEN: 189 of 205 words, size/frame: exact once ccGetGP (system.h) is a plain asm instead of asm __volatile__, which ends common subexpressions here; lines: same statements
 static void initAll( char *bsfilename )
 {
     ThreadParam th_param;                    // sp+128
@@ -251,8 +251,7 @@ static void initAll( char *bsfilename )
     }
     voBuf = (VoBuf *)ccMemalign( 128, sizeof( VoBuf ) );
     voBufCreate( voBuf, 2 );
-    wakeTesb = ccStartThread( (void (*)( void * ))WakeThread, 3, 2048 );
-    wakeTesb->SetName( "MPEG WAKE" );
+    ( wakeTesb = ccStartThread( (void (*)( void * ))WakeThread, 3, 2048 ) )->SetName( "MPEG WAKE" );
     defMainStack = (char *)ccMalloc( 0x4000 );
     th_param.entry = (void *)defMain;
     th_param.stack = defMainStack;
