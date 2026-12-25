@@ -77,7 +77,8 @@ echo "$rp"
 # only with a parked function (its caller, or the key function of its class's vtable) is in the parked objects
 lost=$(awk -F'\t' '{ if (FILENAME == ARGV[3]) { if (($5 == "game" || $5 == "inline") && !($7 in have)) print $7 "\t" $4 } else have[$2] = 1 }' build/report.tsv build/walls.tsv "$FT")
 if [ -n "$lost" ]; then
-  em=$(find build/parked -name '*.o' | xargs tools/build/fcheck -U | awk -F'\t' '{ split($2, w, " "); print w[2] "\t" w[1] }' | sort -u)
+  # (only of units that park something now: build/parked keeps the objects of ones that no longer do)
+  em=$(parked_units | while read -r u; do parked_obj_of "$u"; done | sort -u | xargs tools/build/fcheck -U | awk -F'\t' '{ split($2, w, " "); print w[2] "\t" w[1] }' | sort -u)
   echo "targets no unit writes: $(grep -c . <<< "$lost")"
   awk -F'\t' 'NR == FNR { e[$1] = $2; next } { print "  " $2 "  " $1 (($1 in e) ? "  (waits for a parked function: " e[$1] " in its unit'"'"'s parked build)" : "  in no object") }' <(echo "$em") <(echo "$lost")
 fi
