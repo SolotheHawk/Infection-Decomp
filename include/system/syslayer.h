@@ -69,7 +69,8 @@ public:
     // invented name: adds a packet to the active layer's sort list (retail evaluates z before reading active,
     // as a call through a static helper does)
     static void AddActive( float z, _sceDmaTag *headTag, _sceDmaTag *tailTag ) { active->sort.Add( z, headTag, tailTag ); }
-    // invented forwarder: the layer's packet controller takes the packet
+    // invented name: adds a packet ahead of the layer's others. ccModel::DrawBoneType is one instruction longer
+    // without it; ccScFade::SendPacket calls the packet controller itself, and is longer with it
     void AddPacketFront( _sceDmaTag *headTag, _sceDmaTag *tailTag ) { packetCtrl.AddPacketFront( headTag, tailTag ); }
     static ccLayer *root;
 

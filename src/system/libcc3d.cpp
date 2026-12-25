@@ -1221,7 +1221,7 @@ void ccCoord::SetMatrix_PosRotZYX( float *pos, float *rot )
 ccCoord::_SetLWMatrix
 ================
 */
-#ifdef NON_MATCHING // 00138380 _SetLWMatrix__7ccCoordFv OPEN: 20 of 66 words, register/schedule: every VU0 word matches, but retail keeps the flag, parent pointer and loop test in t0, reads the unsigned flag with lb, has a `move t0,zero` nothing here explains and records no local where a C body needs three: the evidence is that the original was written in assembly
+#ifdef NON_MATCHING // 00138380 _SetLWMatrix__7ccCoordFv OPEN: 20 of 66 words, register/schedule: original assembly by retail's line table: every instruction but the branch-delay ones has a source line of its own, in sequence, a dead `move t0,zero` among them; it also records no local, and reads the unsigned flag with lb
 void ccCoord::_SetLWMatrix()
 {
     ccCoord *c;
