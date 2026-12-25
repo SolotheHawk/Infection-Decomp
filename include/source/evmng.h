@@ -71,6 +71,7 @@ public:
     void SetEnablePhase( int ph ) { enablePhase = ph; }
     // invented name: retail loads the manager again for it (ccThEvHold)
     int GetBossEntry() { return bossEntry; }
+    void SetBossEntry( int n ) { bossEntry = n; }
     // invented name: retail loads the manager and the fade before the counts
     int GetFadeNum() { return fadeNum; }
     // invented name: retail loads the manager before the value (ccRegisterRandomNpc)
@@ -79,6 +80,7 @@ public:
     ccEvEntry *GetEntry( int n ) { return &entry[n]; }
     ccEvEntryMc *GetEntryMc( int n ) { return &entryMc[n]; }
     ccEvPos *GetEvPos( int n ) { return &evPos[n]; }
+    ccEvTarget *GetTarget( int n ) { return &target[n]; }
     void DelEntry( int n ) { entry[n].type = -1; }
     void DelEntryMc( int n ) { entryMc[n].type = -1; }
     // invented name: retail loads the manager before the count (ccRegisterEventMng)

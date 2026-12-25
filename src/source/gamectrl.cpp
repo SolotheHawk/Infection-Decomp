@@ -70,18 +70,6 @@ static inline void ccSetMapMode( ccSaveData *save, int n, int mode )
     save->mapMode[n] = mode;
 }
 
-// invented name: notes that the menu has asked the player to attack (retail loads the menu before the constant)
-static inline void ccSetPlAttack( ccMenuCtrl *menu, int f )
-{
-    menu->plAttack = f;
-}
-
-// invented name: stops or restarts the game's play (retail loads the game before the constant)
-static inline void ccSetPause( ccGame *g, int f )
-{
-    g->pauseFlag = f;
-}
-
 // invented name: ends the battle state (retail loads the game once for the two stores)
 static inline void ccClearInBattle( ccGame *g )
 {
@@ -93,15 +81,6 @@ static inline void ccClearInBattle( ccGame *g )
 static inline float ccGetInBattleDist( ccGame *g )
 {
     return g->inBattleDist;
-}
-
-// invented name: asks the menu to open a menu; mode 1 opens it as a talk or a trade does (retail loads the menu
-// once for the three stores)
-static inline void ccRequestMenu( ccMenuCtrl *menu, int num, int mode )
-{
-    menu->openReqNum = num;
-    menu->mode = mode;
-    menu->firstTime = 1;
 }
 
 /*
@@ -163,7 +142,7 @@ void ccThGameCtrl( ccTscb *tsm )
         if ( checkPartyAnnihilation() || compulsionGameOver )
         {
             compulsionGameOver = 1;
-            ccSetPause( game, 1 );
+            game->SetPauseFlag( 1 );
             ccMenu->SetForbid( 1 );
             ccMenu->SetPanelStatus( 3 );
             ccMenu->SetMapStatus( 3 );
@@ -360,20 +339,20 @@ void ccThGameCtrl( ccTscb *tsm )
                     && eventMng->CheckOperate( 10, 0 ) )
                 {
                     cmndNum = 2;
-                    ccRequestMenu( ccMenu, 3, 0 );
+                    ccMenu->OpenRequest( 3, 0 );
                 }
                 break;
             }
             if ( ( ccSys->pad[0].push & saveData->assignPADchat ) && eventMng->CheckOperate( 10, 0 ) )
             {
                 cmndNum = 2;
-                ccRequestMenu( ccMenu, 3, 0 );
+                ccMenu->OpenRequest( 3, 0 );
                 break;
             }
             if ( ( ccSys->pad[0].push & saveData->assignPADoption ) && eventMng->CheckOperate( 12, 0 ) )
             {
                 cmndNum = 3;
-                ccRequestMenu( ccMenu, 12, 0 );
+                ccMenu->OpenRequest( 12, 0 );
                 break;
             }
             con = &pl->condition;
@@ -420,7 +399,7 @@ void ccThGameCtrl( ccTscb *tsm )
                     }
                     break;
                 }
-                ccRequestMenu( ccMenu, i, 0 );
+                ccMenu->OpenRequest( i, 0 );
                 break;
             }
             if ( con->dead )
@@ -447,132 +426,132 @@ void ccThGameCtrl( ccTscb *tsm )
                 {
                     if ( !game->area )
                     {
-                        ccRequestMenu( ccMenu, 21, 1 );
+                        ccMenu->OpenRequest( 21, 1 );
                     }
                     else
                     {
-                        ccRequestMenu( ccMenu, 21, 0 );
+                        ccMenu->OpenRequest( 21, 0 );
                     }
                     pl->pauseSW = 1;
                     cmndNum = 5;
                 }
                 else if ( ct & 0x8 )
                 {
-                    ccRequestMenu( ccMenu, 22, 1 );
+                    ccMenu->OpenRequest( 22, 1 );
                     pl->pauseSW = 1;
                     cmndNum = 5;
                 }
                 else if ( ct & 0x10 )
                 {
-                    ccRequestMenu( ccMenu, 23, 1 );
+                    ccMenu->OpenRequest( 23, 1 );
                     pl->pauseSW = 1;
                     cmndNum = 5;
                 }
                 else if ( ct & 0xd00 )
                 {
-                    ccRequestMenu( ccMenu, 24, 1 );
+                    ccMenu->OpenRequest( 24, 1 );
                     pl->pauseSW = 1;
                     cmndNum = 5;
                 }
                 else if ( ct & 0x200 )
                 {
-                    ccRequestMenu( ccMenu, 26, 1 );
+                    ccMenu->OpenRequest( 26, 1 );
                     pl->pauseSW = 1;
                     cmndNum = 5;
                 }
                 else if ( ct & 0x1000 )
                 {
-                    ccRequestMenu( ccMenu, 25, 1 );
+                    ccMenu->OpenRequest( 25, 1 );
                     pl->pauseSW = 1;
                     cmndNum = 5;
                 }
                 else if ( ct & 0x08000000 )
                 {
-                    ccRequestMenu( ccMenu, 27, 1 );
+                    ccMenu->OpenRequest( 27, 1 );
                     pl->pauseSW = 1;
                     cmndNum = 5;
                 }
                 else if ( ct & 0x2000 )
                 {
-                    ccRequestMenu( ccMenu, 28, 1 );
+                    ccMenu->OpenRequest( 28, 1 );
                     pl->pauseSW = 1;
                     cmndNum = 5;
                 }
                 else if ( ct & 0x4000 )
                 {
-                    ccRequestMenu( ccMenu, 4128, 1 );
+                    ccMenu->OpenRequest( 4128, 1 );
                     pl->pauseSW = 1;
                     cmndNum = 5;
                 }
                 else if ( ct & 0x8000 )
                 {
-                    ccRequestMenu( ccMenu, 4129, 1 );
+                    ccMenu->OpenRequest( 4129, 1 );
                     pl->pauseSW = 1;
                     cmndNum = 5;
                 }
                 else if ( ct & 0x10000 )
                 {
-                    ccRequestMenu( ccMenu, 4130, 1 );
+                    ccMenu->OpenRequest( 4130, 1 );
                     pl->pauseSW = 1;
                     cmndNum = 5;
                 }
                 else if ( ct & 0x20000 )
                 {
-                    ccRequestMenu( ccMenu, 4131, 1 );
+                    ccMenu->OpenRequest( 4131, 1 );
                     pl->pauseSW = 1;
                     cmndNum = 5;
                 }
                 else if ( ct & 0x40000 )
                 {
-                    ccRequestMenu( ccMenu, 4132, 1 );
+                    ccMenu->OpenRequest( 4132, 1 );
                     pl->pauseSW = 1;
                     cmndNum = 5;
                 }
                 else if ( ct & 0x80000 )
                 {
-                    ccRequestMenu( ccMenu, 4133, 1 );
+                    ccMenu->OpenRequest( 4133, 1 );
                     pl->pauseSW = 1;
                     cmndNum = 5;
                 }
                 else if ( ct & 0x100000 )
                 {
-                    ccRequestMenu( ccMenu, 4134, 1 );
+                    ccMenu->OpenRequest( 4134, 1 );
                     pl->pauseSW = 1;
                     cmndNum = 5;
                 }
                 else if ( ct & 0x200000 )
                 {
-                    ccRequestMenu( ccMenu, 4135, 1 );
+                    ccMenu->OpenRequest( 4135, 1 );
                     pl->pauseSW = 1;
                     cmndNum = 5;
                 }
                 else if ( ct & 0x400000 )
                 {
-                    ccRequestMenu( ccMenu, 40, 0 );
+                    ccMenu->OpenRequest( 40, 0 );
                     pl->pauseSW = 1;
                     cmndNum = 5;
                 }
                 else if ( ct & 0x800000 )
                 {
-                    ccRequestMenu( ccMenu, 4139, 1 );
+                    ccMenu->OpenRequest( 4139, 1 );
                     pl->pauseSW = 1;
                     cmndNum = 5;
                 }
                 else if ( ct & 0x04000000 )
                 {
-                    ccRequestMenu( ccMenu, 44, 1 );
+                    ccMenu->OpenRequest( 44, 1 );
                     pl->pauseSW = 1;
                     cmndNum = 5;
                 }
                 else if ( ct & 0x02000000 )
                 {
-                    ccRequestMenu( ccMenu, 45, 1 );
+                    ccMenu->OpenRequest( 45, 1 );
                     pl->pauseSW = 1;
                     cmndNum = 5;
                 }
                 else if ( ct & 0x01000000 )
                 {
-                    ccRequestMenu( ccMenu, 46, 1 );
+                    ccMenu->OpenRequest( 46, 1 );
                     pl->pauseSW = 1;
                     cmndNum = 5;
                 }
@@ -581,7 +560,7 @@ void ccThGameCtrl( ccTscb *tsm )
                         if ( !ccSkillCheck( pl ) )
                         {
                             ccSkillRequest( pl, cmndTarget, 1 );
-                            ccSetPlAttack( ccMenu, 1 );
+                            ccMenu->SetPlAttack( 1 );
                             cmndTargetFix = 1;
                         }
                         cmndNum = 0;

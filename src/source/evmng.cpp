@@ -342,7 +342,6 @@ static inline void ccEvCompPhase( int phase, ccEvPhase *eos, int &onum1 )
 ccEvent::CheckCurrentOpen
 ================
 */
-#ifdef NON_MATCHING // 001a7120 CheckCurrentOpen__7ccEventFi OPEN: 20 of 181 words, register/schedule: in the scene test the scene pointer and the game values take other registers
 int ccEvent::CheckCurrentOpen( int grp )
 {
     int ret = 0;
@@ -400,7 +399,7 @@ int ccEvent::CheckCurrentOpen( int grp )
         sc = &currentOpen.scene;
         if ( sc->area == game->GetArea() && ( sc->town < 0 || sc->town == game->GetTown() )
              && ( sc->field < 0 || sc->field == game->GetField() ) && ( sc->dungeon < 0 || sc->dungeon == game->GetDungeon() )
-             && ( sc->floor < 0 || sc->floor == game->floor ) && ( sc->block < 0 || sc->block == game->block ) )
+             && ( sc->floor < 0 || sc->floor == game->GetFloor() ) && ( sc->block < 0 || sc->block == game->GetBlock() ) )
         {
             onum1++;
         }
@@ -471,14 +470,13 @@ int ccEvent::CheckCurrentOpen( int grp )
     }
     return ret;
 }
-#endif
 
 /*
 ================
 ccEvent::CheckOpen
 ================
 */
-#ifdef NON_MATCHING // 001a7400 CheckOpen__7ccEventFRPsiii OPEN: 230 of 1606 words, register/schedule: eos pointers, loop counters and item locals take other registers; retail masks ccCheckActiveObject to 8 bits, ours does not
+#ifdef NON_MATCHING // 001a7400 CheckOpen__7ccEventFRPsiii OPEN: 202 of 1606 words, register/schedule: eos pointers, loop counters and item locals take other registers; the instructions agree
 int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
 {
     int ret = 0;
@@ -561,7 +559,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    if ( game->status == eos->status )
+                    if ( game->GetStatus() == eos->status )
                     {
                         onum1++;
                     }
@@ -621,7 +619,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    if ( game->area == 0 && eos->town == game->GetTown() )
+                    if ( game->GetArea() == 0 && eos->town == game->GetTown() )
                     {
                         onum1++;
                     }
@@ -638,7 +636,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    if ( game->area == 1 && eos->town == game->GetTown() && eos->field == game->GetField() )
+                    if ( game->GetArea() == 1 && eos->town == game->GetTown() && eos->field == game->GetField() )
                     {
                         onum1++;
                     }
@@ -655,7 +653,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                 if ( onum0 == onum1 )
                 {
                     onum0++;
-                    if ( game->area == 2 && eos->town == game->GetTown() && eos->field == game->GetField() && eos->dungeon == game->GetDungeon() )
+                    if ( game->GetArea() == 2 && eos->town == game->GetTown() && eos->field == game->GetField() && eos->dungeon == game->GetDungeon() )
                     {
                         onum1++;
                     }
@@ -862,7 +860,7 @@ int ccEvent::CheckOpen( short * &eot, int grp, int ev, int lv )
                     float posPl[4];
                     float dist;
                     float bounds;
-                    switch ( game->area )
+                    switch ( game->GetArea() )
                     {
                     case 0:
                     {
@@ -6478,7 +6476,7 @@ void ccEvent::DelAreaCode( ccEvAreaCode *e )
 ccEvent::CheckAreaCode
 ================
 */
-#ifdef NON_MATCHING // 001b3100 CheckAreaCode__7ccEventFsss OPEN: 12 of 123 words, register/schedule: the four word codes take a0, a2, a3, t0 in another order
+#ifdef NON_MATCHING // 001b3100 CheckAreaCode__7ccEventFsss OPEN: 8 of 123 words, register/schedule: two of the four word codes trade registers (retail ac a0, bc a2, cc a3, sv t0); every declaration order tried with a chained -1
 int ccEvent::CheckAreaCode( short c0, short c1, short c2 )
 {
     int ret;
@@ -6490,10 +6488,9 @@ int ccEvent::CheckAreaCode( short c0, short c1, short c2 )
     for ( int i = 0; i < 16; i++ )
     {
         ccEvAreaCode *t = &areaCode[i];
-        int sv = -1;
-        int cc = -1;
-        int bc = -1;
-        int ac = -1;
+        int ac, sv, cc, bc;
+
+        sv = cc = bc = ac = -1;
         if ( t->code >= 0 )
         {
             EVENTAREA_INFO *info = worldman->GetEventAreaInfo( t->code );
@@ -6529,7 +6526,6 @@ int ccEvent::CheckAreaCode( short c0, short c1, short c2 )
 ccEvent::CheckOperate
 ================
 */
-#ifdef NON_MATCHING // 001b32f0 CheckOperate__7ccEventFii OPEN: 5 of 56 words, register/schedule: the base parameters (a3) and the target (t0) swap registers
 int ccEvent::CheckOperate( int num, int flag )
 {
     int ret = 1;
@@ -6550,7 +6546,7 @@ int ccEvent::CheckOperate( int num, int flag )
             ccCharBaseParam *b = operateTarget->GetBaseParam();
             for ( int i = 0; i < 16; i++ )
             {
-                ccEvTarget *t = &target[i];
+                ccEvTarget *t = GetTarget( i );
                 if ( ( b->type & ( 1 << t->type ) ) && b->id == t->code )
                 {
                     ret = 0;
@@ -6561,7 +6557,6 @@ int ccEvent::CheckOperate( int num, int flag )
     }
     return ret;
 }
-#endif
 
 /*
 ================
@@ -7913,7 +7908,6 @@ static inline void ccCloseDungeonDoor( int dn, int floor, int block )
 ccEntryEventMng
 ================
 */
-#ifdef NON_MATCHING // 001b62e0 ccEntryEventMng__Fv OPEN: 314 of 646 words, register/schedule: retail passes ccSetRtownPC no marker (a1 already 0 from the party loop counter), ours sets a1
 void ccEntryEventMng()
 {
     float pos[4];
@@ -8048,7 +8042,7 @@ void ccEntryEventMng()
             {
                 ccTscb *tscb = ccBossEntryStart( ent->code );
                 eventMng->bossTscb = tscb;
-                eventMng->bossEntry = ent->code;
+                eventMng->SetBossEntry( ent->code );
             }
             else if ( t & 0x18 )
             {
@@ -8059,7 +8053,7 @@ void ccEntryEventMng()
                 }
                 else
                 {
-                    ch = ccSetRtownPC( ent->code, 0 );
+                    ch = ccSetRtownPC( ent->code, -1 );
                 }
                 if ( ch )
                 {
@@ -8147,9 +8141,9 @@ void ccEntryEventMng()
                 }
                 param.type = 1;
                 param.id = 15;
-                param.area = game->area;
-                param.floor = game->floor;
-                param.block = game->block;
+                param.area = game->GetArea();
+                param.floor = game->GetFloor();
+                param.block = game->GetBlock();
                 param.entRoot = 0;
                 param.x = (int)( param.pos[0] / 600.0f );
                 param.y = (int)( param.pos[1] / 600.0f );
@@ -8201,7 +8195,6 @@ void ccEntryEventMng()
         }
     }
 }
-#endif
 
 /*
 ================
