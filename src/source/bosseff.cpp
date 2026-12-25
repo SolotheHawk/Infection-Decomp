@@ -4275,13 +4275,11 @@ ccBossEffThunder2::~ccBossEffThunder2()
 ccBossEffThunder2::Draw
 ================
 */
-#ifdef NON_MATCHING // 0046d230 Draw__17ccBossEffThunder2Fv MATCH-PENDING: R1 census, byte-exact but the second loop counter j is invented (retail lists two i; block-scoped or for-scoped i locals shift the s-registers, 35 of 310 words)
 void ccBossEffThunder2::Draw()
 {
     CONNECTION_T *co;
     CONNECTION_T *nco;
     int i;
-    int j;
     float pv[4];
     float rotz;
     float mat[4][4];
@@ -4300,7 +4298,7 @@ void ccBossEffThunder2::Draw()
     anmIndex = m_anmIndex;
     sceVu0CopyVector( spos, m_connection[0].pos );
     co = &m_connection[1];
-    for ( i = 0; i < 8; i++ )
+    for ( int i = 0; i < 8; i++ )
     {
         pv[0] = ccRandF( 100.0f );
         pv[1] = 0.0f;
@@ -4315,8 +4313,7 @@ void ccBossEffThunder2::Draw()
     }
     co = m_connection;
     nco = co + 1;
-    {
-    for ( j = 0; j < anmIndex; j++ )
+    for ( i = 0; i < anmIndex; i++ )
     {
         ccTransPosW2P( posP, co->pos );
         ccTransPosW2P( tposP, nco->pos );
@@ -4363,7 +4360,6 @@ void ccBossEffThunder2::Draw()
         co++;
         nco++;
     }
-    }
     if ( anmIndex != 9 )
     {
         anmIndex++;
@@ -4394,7 +4390,6 @@ void ccBossEffThunder2::Draw()
     }
     m_anmIndex = anmIndex;
 }
-#endif
 
 /*
 ================
