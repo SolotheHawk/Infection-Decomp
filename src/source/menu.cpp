@@ -25326,7 +25326,8 @@ void ccHackMenu::Draw()
     if ( crystal )
     {
         crystalAnm->Animate();
-        p2 = -PI / 2 * select + selectCnt * ( -PI / 2 ) / 10.0f;
+        p2 = -PI / 2;
+        p2 = p2 * select + selectCnt * p2 / 10.0f;
         if ( p2 > PI )
         {
             p2 = p2 - PI - PI;
@@ -25342,7 +25343,7 @@ void ccHackMenu::Draw()
         obj->matCalcSW = 1;
         for ( s = 0; s < 4; s++ )
         {
-            for ( i = 0; i < 4; i++ )
+            for ( int i = 0; i < 4; i++ )
             {
                 ix = i + s * 4;
                 if ( i >= info->protect[s * 2 + 1] )
@@ -25419,7 +25420,8 @@ void ccHackMenu::Draw()
             for ( l = 0; l < 13; l++ )
             {
                 i = c * 13 + l;
-                num1 = num0 = saveData->GetItemNum( 0, 15, i );
+                num0 = saveData->GetItemNum( 0, 15, i );
+                num1 = num0;
                 req = 0;
                 if ( info->protect[1] && info->protect[0] == i )
                 {
@@ -25489,10 +25491,10 @@ void ccHackMenu::Draw()
         sc = info->protect[sn * 2 + 1];
         if ( sc > 0 )
         {
-            sc -= setNum[sn];
+            n = sc - setNum[sn];
             hackMask->SetPos( 180.0f, 272.0f );
-            hackMask->MakePacket( sc / 10 + 26, 1 );
-            hackMask->MakePacket( sc % 10 + 26, 1 );
+            hackMask->MakePacket( n / 10 + 26, 1 );
+            hackMask->MakePacket( n % 10 + 26, 1 );
             hackMask->SetPos( 116.0f, 272.0f );
             hackMask->MakePacket( info->protect[sn * 2], 1 );
         }
