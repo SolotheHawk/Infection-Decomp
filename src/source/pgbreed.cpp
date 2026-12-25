@@ -1477,7 +1477,7 @@ void ccPGuso::evoActChibi2()
 ccPGuso::evoActPon1
 ================
 */
-#ifdef NON_MATCHING // 0050cbb0 evoActPon1__7ccPGusoFv OPEN: 460 of 634 words, register/schedule: retail keeps deg in a saved register and computes deg - 512 again for each use, passing it to DEG2RAD without the extension; ours keeps the difference
+#ifdef NON_MATCHING // 0050cbb0 evoActPon1__7ccPGusoFv OPEN: 460 of 634 words, register/schedule: retail keeps deg in a saved register and computes deg - 512 again for each use, passing it to DEG2RAD without the extension; ours keeps the difference. Casts and spellings of the argument and inline wrappers of DEG2RAD all extend it
 void ccPGuso::evoActPon1()
 {
     short deg;
