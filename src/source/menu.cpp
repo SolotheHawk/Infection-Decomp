@@ -21389,88 +21389,33 @@ void ccMenuCtrl::BuyMenu()
     }
 }
 
-// invented name: the price of the number asked for, in the warning colour when
-// it can't be bought, up to the most money a character shows
-inline void ccMenuCtrl::DispTotalPrice( int gold, int x, int y )
-{
-    if ( gold > plw.pw->base->gold || waitCount == 0 )
-    {
-        SetFontColor( font, 23 );
-    }
-    else
-    {
-        SetFontColor( font, 22 );
-    }
-    if ( gold > 9999999 )
-    {
-        gold = 9999999;
-    }
-    font->SetAlpha( alpha );
-    font->SetPosInt( x, y );
-    font->MakeNum( 0, 7, gold );
-    font->MakePacketStr( (char *)"GP", 0 );
-}
-
-// invented name: a row of the shop's list: the price, the icon and the name
-inline void ccMenuCtrl::DispShopLine( int *item, int line )
-{
-    if ( *item < 0 )
-    {
-        return;
-    }
-    if ( exceptionDisp == 2 )
-    {
-        SetFontColor( font, 0 );
-        SetSpriteColor( itemIcon, 0 );
-        SetSpriteColor( settingKanji[0], 0 );
-    }
-    else
-    {
-        SetFontColor( font, 7 );
-        SetSpriteColor( itemIcon, 7 );
-        SetSpriteColor( settingKanji[0], 7 );
-    }
-    font->SetAlpha( alpha );
-    font->SetPos( 187.0f, line * 20 + 112 );
-    font->MakeNum( 0, 7, ccGetItemPrice( *item >> 16, *item & 0xffff ) );
-    font->MakePacketStr( (char *)"GP", 0 );
-    itemIcon->SetAlpha( alpha );
-    itemIcon->SetPos( 51.0f, line * 20 + 110 );
-    itemIcon->MakePacket( ccGetItemIcon( *item >> 16, *item & 0xffff ), 1 );
-    settingKanji[0]->SetAlpha( alpha );
-    settingKanji[0]->SetPos( 67.0f, line * 20 + 112 );
-    settingKanji[0]->MakePacket( line, 1 );
-}
-
 /*
 ================
 ccMenuCtrl::BuyMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 005572e0 BuyMenuDisp__10ccMenuCtrlFv OPEN: 94 of 992 words, register/schedule: the count loops' and string loop's registers, the cursor height's float load order, the price's registers
 void ccMenuCtrl::BuyMenuDisp()
 {
-    int df;                                  // v0
-    int x;                                   // v0
-    int n1;                                  // s3
-    int n0;                                  // s2
-    char *strI;                              // v0
-    int y;                                   // s2
-    char str[177];                           // sp+128
-    int *il;                                 // s6
-    int ins;                                 // v1
-    ccItemList *il1;                         // v0
-    int in;                                  // v1
-    ccMenuList *mlPrev;                      // s3
-    ccMenuList *ml;                          // s0
-
+    ccMenuList *ml;
+    ccMenuList *mlPrev;
+    int in;
+    ccItemList *il1;
+    int ins;
+    int *il;
+    char str[177];
+    int y;
+    char *strI;
+    int n0;
+    int n1;
+    int x;
+    int df;
     ml = &menuList[menu];
     mlPrev = &menuList[ml->prev];
     font->SetType( 1 );
     SetFontColor( font, 7 );
     font->SetAlpha( alpha );
     ins = 0;
-    il1 = saveData->itemList[0];
+    il1 = saveData->GetItemList( 0 );
     for ( int i = 0; i < 40; i++ )
     {
         if ( il1->category >= 0 && il1->id >= 0 && il1->num > 0 )
@@ -21511,7 +21456,8 @@ void ccMenuCtrl::BuyMenuDisp()
     }
     str[0] = 0;
     int i;
-    for ( i = ml->dy, y = 0; i < ml->my; i++ )
+    y = 0;
+    for ( i = ml->dy; i < ml->my; i++ )
     {
         if ( il[i] < 0 )
         {
@@ -21585,7 +21531,33 @@ void ccMenuCtrl::BuyMenuDisp()
     settingKanji[0]->SetClm( 16, 0, 0, 1 );
     for ( i = 0; i < ml->y; i++ )
     {
-        DispShopLine( &il[i + ml->dy], i );
+        y = i + ml->dy;
+        if ( il[y] < 0 )
+        {
+            continue;
+        }
+        if ( exceptionDisp == 2 )
+        {
+            SetFontColor( font, 0 );
+            SetSpriteColor( itemIcon, 0 );
+            SetSpriteColor( settingKanji[0], 0 );
+        }
+        else
+        {
+            SetFontColor( font, 7 );
+            SetSpriteColor( itemIcon, 7 );
+            SetSpriteColor( settingKanji[0], 7 );
+        }
+        font->SetAlpha( alpha );
+        font->SetPos( 187.0f, i * 20 + 112 );
+        font->MakeNum( 0, 7, ccGetItemPrice( il[y] >> 16, il[y] & 0xffff ) );
+        font->MakePacketStr( (char *)"GP", 0 );
+        itemIcon->SetAlpha( alpha );
+        itemIcon->SetPos( 51.0f, i * 20 + 110 );
+        itemIcon->MakePacket( ccGetItemIcon( il[y] >> 16, il[y] & 0xffff ), 1 );
+        settingKanji[0]->SetAlpha( alpha );
+        settingKanji[0]->SetPos( 67.0f, i * 20 + 112 );
+        settingKanji[0]->MakePacket( i, 1 );
     }
     SetSpriteColor( menuWindow, 7 );
     menuWindow->SetAlpha( alpha );
@@ -21612,9 +21584,24 @@ void ccMenuCtrl::BuyMenuDisp()
         menuWindowPr->SetPosInt( n0, n1 - 16 );
         menuWindowPr->DispSquareW2( 7, 2, 1, 0 );
         menuWindowPr->DispSelectCursol( n0, n1, 10, ml->select, alpha, 6 );
-        DispTotalPrice( waitCount * ccGetItemPrice( il[ml->select] >> 16,
-                                                    il[ml->select] & 0xffff ),
-                        n0 + 8, n1 );
+        i = waitCount * ccGetItemPrice( il[ml->select] >> 16,
+                                        il[ml->select] & 0xffff );
+        if ( i > plw.pw->base->gold || waitCount == 0 )
+        {
+            SetFontColor( font, 23 );
+        }
+        else
+        {
+            SetFontColor( font, 22 );
+        }
+        if ( i > 9999999 )
+        {
+            i = 9999999;
+        }
+        font->SetAlpha( alpha );
+        font->SetPosInt( n0 + 8, n1 );
+        font->MakeNum( 0, 7, i );
+        font->MakePacketStr( (char *)"GP", 0 );
         font->SetPosInt( n0 + 134, n1 );
         font->MakeNum( 0, 2, waitCount );
         menuWindow->SetPosInt( n0, n1 + 32 );
@@ -21629,7 +21616,6 @@ void ccMenuCtrl::BuyMenuDisp()
                                              il[ml->select] & 0xffff ) );
     }
 }
-#endif
 
 // invented name: the memory card slot last saved to
 static inline int ccGetSavePort()

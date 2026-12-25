@@ -181,10 +181,6 @@ public:
     // invented name: draws the current list's entries as the choices (defined
     // in menu.cpp)
     void ExtractChoices();
-    // invented name: draws what a number of an item costs (defined in menu.cpp)
-    void DispTotalPrice( int gold, int x, int y );
-    // invented name: draws a row of the shop's list (defined in menu.cpp)
-    void DispShopLine( int *item, int line );
     void SetFountainCamera();
     // invented name: goes back to the menu that opened this one (defined in
     // menu.cpp)
