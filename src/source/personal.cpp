@@ -6866,7 +6866,7 @@ retry:
 ccAISystem::SendMessage
 ================
 */
-#ifdef NON_MATCHING // 0058c0b0 SendMessage__10ccAISystemFP10ccAISysMsg MATCH-PENDING: R17, the debug info records no local for the sender's id, which retail loads into a2 before the test of the time
+#ifdef NON_MATCHING // 0058c0b0 SendMessage__10ccAISystemFP10ccAISysMsg MATCH-PENDING: R17, the debug info records no local for the sender's id, which retail loads into a2 before the test of the time; a local set from an accessor matches too, but our compiler records it, so it is not one either
 int ccAISystem::SendMessage( ccAISysMsg *m )
 {
     int i;
