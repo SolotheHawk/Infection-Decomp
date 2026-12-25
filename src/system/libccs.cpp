@@ -197,21 +197,7 @@ ccStream *ccStream::GetCCSAdrs( ccStream *check )
 // invented name: whether a chunk index entry belongs to the stream's own table
 static inline int IsInChunkIndex( ccStream *stream, ccChunkIndex *p )
 {
-    if ( p >= stream->chunkIndex )
-    {
-        if ( p >= stream->chunkIndex + stream->chunkIndexNum )
-        {
-            return 0;
-        }
-        else
-        {
-            return 1;
-        }
-    }
-    else
-    {
-        return 0;
-    }
+    return p >= stream->chunkIndex && p < stream->chunkIndex + stream->chunkIndexNum ? 1 : 0;
 }
 
 /*
@@ -219,16 +205,15 @@ static inline int IsInChunkIndex( ccStream *stream, ccChunkIndex *p )
 ccStream::~ccStream
 ================
 */
-#ifdef NON_MATCHING // 00143b60 __dt__8ccStreamFv OPEN: 8 of 434 words, control flow: the range test's true path (IsInChunkIndex) fills the bnez delay slot with li where ours leaves a nop; the camera case's doubled subst test stands for delete (ccCam *)subst with an inline empty ~ccCam in libcc3d.h
+#ifdef NON_MATCHING // 00143b60 __dt__8ccStreamFv OPEN: 222 of 434 words, inline/call set: exact once libcc3d.h defines the empty ~ccCam (delete (ccCam *)subst then expands to the second null test alone); retail's merged copy of ~ccCam is unscheduled because retail's headers were precompiled at -O2, which this build can't express in a header
 ccStream::~ccStream()
 {
-    ccStream *now;                           // v0
-    void *subst;                             // v0
-    void *chunk;                             // s0
-    ccChunkIndex *index;                     // t3
-    int i;                                   // a2
-    ccStream *ccs;                           // v0
-
+    ccStream *now;
+    void *subst;
+    void *chunk;
+    ccChunkIndex *index;
+    int i;
+    ccStream *ccs;
     for ( ccs = ccscRoot; ccs != this; ccs = ccs->next )
     {
         if ( ccs == 0 )
@@ -259,12 +244,17 @@ ccStream::~ccStream()
                 for ( i = 0; i < ccs->chunkIndexNum; i++ )
                 {
                     index = &ccs->chunkIndex[ i ];
-                    if ( index->path[ 0 ] == '#' && index->chunk != 0 && index->chunk != (ccChunkBasis *)4
-                        && IsInChunkIndex( this, *(ccChunkIndex **)index->chunk ) )
+                    if ( index->path[ 0 ] == '#' )
                     {
-                        index->chunk = (ccChunkBasis *)4;
-                        index->ccstag = 0;
-                        chunkFlag = 1;
+                        if ( index->chunk != 0 && index->chunk != (ccChunkBasis *)4 )
+                        {
+                            if ( IsInChunkIndex( this, *(ccChunkIndex **)index->chunk ) )
+                            {
+                                index->chunk = (ccChunkBasis *)4;
+                                index->ccstag = 0;
+                                chunkFlag = 1;
+                            }
+                        }
                     }
                 }
                 ccs->chunkFlag = ccs->chunkFlag | chunkFlag;
@@ -304,10 +294,7 @@ ccStream::~ccStream()
                 case 0x0500:
                     if ( subst != 0 )
                     {
-                        if ( subst != 0 )
-                        {
-                            ::operator delete( subst );
-                        }
+                        delete (ccCam *)subst;
                     }
                     if ( chunk != 0 )
                     {
@@ -1283,8 +1270,7 @@ void ccStream::MakeAnimeIndex( ccAnmChunk *anmChunk )
             break;
         }
         anmChunk->parentTbl[ i ] = -1;
-next:
-        ;
+next:;
     }
 }
 
