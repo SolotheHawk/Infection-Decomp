@@ -18786,7 +18786,8 @@ void ccMenuCtrl::TradeSubMenu()
         is[i] = -1;
         if ( il->category >= 0 && il->category != 15 && il->id >= 0 )
         {
-            is[isn++] = i;
+            is[isn] = i;
+            isn++;
         }
         il++;
     }
@@ -18832,7 +18833,8 @@ void ccMenuCtrl::TradeSubMenu()
                 ts[i] = -1;
                 if ( il->category >= 0 && il->category != 15 && il->id >= 0 )
                 {
-                    ts[tsn++] = i;
+                    ts[tsn] = i;
+                    tsn++;
                 }
                 il++;
             }
@@ -18849,7 +18851,8 @@ void ccMenuCtrl::TradeSubMenu()
                          && il->id >= 0
                          && ccGetTradeSW( saveData, base->id - 66, i ) )
                     {
-                        ts[tsn++] = i;
+                        ts[tsn] = i;
+                        tsn++;
                     }
                 }
             }
@@ -18923,7 +18926,16 @@ void ccMenuCtrl::TradeSubMenu()
             break;
         }
 
-        int in = ccGetRepeat();
+        int in = 0;
+
+        if ( ccSys->pad[0].repeat & saveData->assignPADcancel )
+        {
+            in = saveData->assignPADcancel;
+        }
+        if ( ccSys->pad[0].repeat & saveData->assignPADok )
+        {
+            in = saveData->assignPADok;
+        }
 
         if ( in == saveData->assignPADcancel )
         {
@@ -19036,7 +19048,10 @@ void ccMenuCtrl::TradeSubMenu()
                 int pr2;
                 int pr3;
 
-                rate3 = rate2 = rate1 = rate0 = 10;
+                rate0 = 10;
+                rate1 = 10;
+                rate2 = 10;
+                rate3 = 10;
                 pr0 = ccGetItemPrice( drainItem[0] >> 16,
                                       drainItem[0] & 0xffff ) * temp[0];
                 pr1 = 0;
@@ -19392,7 +19407,7 @@ void ccMenuCtrl::TradeSubMenu()
                     AddSpcItem( cmndTargetPrev, ca, in, temp[i], 1 );
                     strcpy( str, cmndTargetPrev->base->name );
                     strcat( str,
-                            ccKanjiStrSeparate( presentMenuHelp[1], 0 ) );
+                            ccKanjiStrSeparate( presentMenuHelp[5], 0 ) );
                     strcat( str, "#G" );
                     strcat( str, ccGetItemName( drainItem[i] >> 16,
                                                 drainItem[i] & 0xffff ) );
@@ -19453,7 +19468,7 @@ void ccMenuCtrl::TradeSubMenu()
                 char str[64];
 
                 strcpy( str, cmndTargetPrev->base->name );
-                strcat( str, ccKanjiStrSeparate( presentMenuHelp[0], 0 ) );
+                strcat( str, ccKanjiStrSeparate( presentMenuHelp[4], 0 ) );
                 strcat( str, "#G" );
                 strcat( str, ccGetItemName( drainItem[ix] >> 16,
                                             drainItem[ix] & 0xffff ) );
