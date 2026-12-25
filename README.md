@@ -13,10 +13,10 @@ This repository holds no game data. To build or check anything you need your own
 <!-- figures:begin status -->
 | state | functions |
 |---|---|
-| **matched** | **4,273 of 4,462 (95.76%)**, 85.22% of the code bytes |
-| byte-exact, but held back by the code rules | 35 |
-| written, not matching yet | 152 |
-| not written yet | 2 (11 of 198 source files are still missing) |
+| **matched** | **4,293 of 4,462 (96.21%)**, 85.86% of the code bytes |
+| byte-exact, but held back by the code rules | 32 |
+| written, not matching yet | 136 |
+| not written yet | 1 (11 of 198 source files are still missing) |
 
 With the matched code in place and retail's own bytes everywhere else, the rebuilt executable and its four overlays
 are identical to retail's. So are all 2,296 data objects defined so far.
