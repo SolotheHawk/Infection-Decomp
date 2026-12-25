@@ -534,7 +534,7 @@ void ccSystem::SetScreenMode( unsigned short w, unsigned short h, unsigned int h
 ccSystem::SetScreenModeMain
 ================
 */
-#ifdef NON_MATCHING // 0010ad40 SetScreenModeMain__8ccSystemFv OPEN: 537 of 569 words, control flow: the buffer-address running sum (retail stores zbuffAdrs after the depth buffer's size is worked out, so w/64 is reused), interMode's sign extension and the inlined SwapDoubleBuffer's env choice
+#ifdef NON_MATCHING // 0010ad40 SetScreenModeMain__8ccSystemFv OPEN: 532 of 569 words, control flow: the buffer-address running sum (retail stores zbuffAdrs after the depth buffer's size is worked out, so w/64 is reused), interMode's sign extension and the inlined SwapDoubleBuffer's env choice
 void ccSystem::SetScreenModeMain()
 {
     sceGsLoadImage gs_limage;
@@ -553,19 +553,12 @@ void ccSystem::SetScreenModeMain()
     harfMode = hf;
     screenW = changeScreen_w;
     screenH = changeScreen_h;
-    if ( changeScreen_h <= 256 )
-    {
-        fh = 256;
-    }
-    else
-    {
-        fh = 512;
-    }
+    fh = changeScreen_h <= 256 ? 256 : 512;
     displayH = fh;
     if ( hf )
     {
-        fh >>= 1;
-        screenH >>= 1;
+        fh /= 2;
+        screenH /= 2;
     }
     screenAspect = 1.3333334f * screenH / screenW;
 
