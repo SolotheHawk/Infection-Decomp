@@ -8333,7 +8333,6 @@ void ccMenuCtrl::ThrowItemMenuDisp()
 ccMenuCtrl::TargetMenu
 ================
 */
-#ifdef NON_MATCHING // 00531af0 TargetMenu__10ccMenuCtrlFv OPEN: 333 of 1017 words, size/frame: retail keeps two jumps after the OK branch that ours threads away (the rest shifts), and one distance compare loads the distance before the width; lines: 2 jumps only in retail
 void ccMenuCtrl::TargetMenu()
 {
     ccMenuList *ml;
@@ -8668,17 +8667,15 @@ void ccMenuCtrl::TargetMenu()
                 ccChangeCmndTarget( 0 );
                 drainStatus = 3;
                 ReturnMenu();
-                break;
             }
             else if ( i == saveData->assignPADok )
             {
                 drainStatus = 3;
+                goto execute; // past the return that ends the chain
             }
-            else
-            {
-                break;
-            }
+            return;
         }
+    execute:
         switch ( ml->prev )
         {
         case 4:
@@ -8693,7 +8690,8 @@ void ccMenuCtrl::TargetMenu()
                     }
                 }
                 ccMenu->plAttack = 0;
-                int sp = plw.pw->SP - spm->cost;
+                int sp = plw.pw->SP;
+                sp -= spm->cost;
                 if ( sp < 0 )
                 {
                     sp = 0;
@@ -8731,7 +8729,9 @@ void ccMenuCtrl::TargetMenu()
             }
             break;
         case 5:
-            il = &itlist[mlPrev->select];
+        {
+            ccItemList *il = &itlist[mlPrev->select];
+
             saveData->DelItem( 0, il->category, il->id, 1 );
             menuStatus = 3;
             ccUseItemRequest( plw.pw, cmndTarget,
@@ -8761,6 +8761,7 @@ void ccMenuCtrl::TargetMenu()
             CloseMenu();
             break;
         }
+        }
         break;
     case 2:
         if ( ccMsg->Check( 0 ) )
@@ -8771,7 +8772,6 @@ void ccMenuCtrl::TargetMenu()
         break;
     }
 }
-#endif
 
 // the item a data drain yields, by the erosion level and a roll of 16
 static int dataDrainErosionTbl[5][16] = {
