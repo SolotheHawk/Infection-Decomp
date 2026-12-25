@@ -396,9 +396,10 @@ void ccThStaffRollCtrl::BuildPage( int page )
     }
 }
 
-// invented name: fills a line buffer with random printable characters, '#' and '%' replaced
-static inline void _MakeRandomString( char *buffer )
+// invented name: fills a line with random printable characters, '#' and '%' replaced, read back as unsigned bytes
+static inline void _MakeRandomString( char *str )
 {
+    unsigned char *buffer = (unsigned char *)str;
     int i;
 
     for ( i = 0; i < 44; i++ )
@@ -413,7 +414,6 @@ static inline void _MakeRandomString( char *buffer )
             buffer[i] = '&';
         }
     }
-    buffer[44] = 0;
 }
 
 /*
@@ -421,7 +421,6 @@ static inline void _MakeRandomString( char *buffer )
 ccThStaffRollCtrl::_Random
 ================
 */
-#ifdef NON_MATCHING // 00412e50 _Random__17ccThStaffRollCtrlFv OPEN: OPEN: 177 of 240 words, register/schedule: retail masks the inlined all-stopped test with andi 0xff and keeps the line buffer in s4 and loads SetFrame's constants after m_layer, size differs by 4 words
 void ccThStaffRollCtrl::_Random()
 {
     ccThStaffRollLine *line;
@@ -464,10 +463,11 @@ void ccThStaffRollCtrl::_Random()
         t = 1.0f;
     }
     m_transparency = t;
-    m_layer->view->SetFrame( 0, 0, w, h, cx, cy, ax, ay );
+    setLayerFrame( m_layer, 0, 0, w, h, cx, cy, ax, ay );
     for ( i = 0; i < 19; i++ )
     {
         _MakeRandomString( lineBuffer );
+        lineBuffer[44] = 0;
         line->m_transparency = t;
         line->Draw( lineBuffer );
         line++;
@@ -480,7 +480,7 @@ void ccThStaffRollCtrl::_Random()
         line = m_lineTbl;
         for ( i = 0; i < 19; i++ )
         {
-            if ( !line->IsAllStopped() )
+            if ( line->IsAllStopped() == false )
             {
                 allStop = 0;
                 line->StopChar( stopNum );
@@ -493,7 +493,7 @@ void ccThStaffRollCtrl::_Random()
         line = m_lineTbl;
         for ( i = 0; i < 19; i++ )
         {
-            if ( !line->IsAllStopped() )
+            if ( line->IsAllStopped() == false )
             {
                 line->StopChar( 44 );
             }
@@ -513,7 +513,6 @@ void ccThStaffRollCtrl::_Random()
         }
     }
 }
-#endif
 
 /*
 ================
