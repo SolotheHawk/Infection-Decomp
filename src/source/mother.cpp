@@ -776,7 +776,7 @@ static void ccSetupNewGame()
 ccSetupGameCtrl
 ================
 */
-#ifdef NON_MATCHING // 00168960 ccSetupGameCtrl__Fv OPEN: 543 of 784 words, register/schedule: one word shifts the rest; retail loads game after the EntryFade float arguments (a nop fills the mtc1 hazard slot), ours fills it with the load; every other word agrees
+#ifdef NON_MATCHING // 00168960 ccSetupGameCtrl__Fv OPEN: 543 of 784 words, register/schedule: one word shifts the rest; retail loads game after the EntryFade float arguments (a nop fills the mtc1 hazard slot), ours fills it with the load; every other word agrees. Fade helpers, accessors of game or its fade, a local fade pointer and the screen-size macros keep or move the load earlier
 static void ccSetupGameCtrl()
 {
     EVENTAREA_INFO *info;
