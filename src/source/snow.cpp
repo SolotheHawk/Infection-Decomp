@@ -5,7 +5,19 @@
 #include "system/libccs2.h"
 #include "source/world_man.h"
 #include "source/calc.h"
+#include "source/player.h"
 #include "system/system.h"
+#include "system/sysdrawenv.h"
+#include "system/sysview.h"
+#include <math.h>
+
+// the scratchpad frame LEAF::Draw builds its draw parameters in (unit-private, as the debug info
+// records it)
+struct S
+{
+    float local_world[4][4];
+    ccDrawModelParam param;
+};
 
 /*
 ================
@@ -275,24 +287,101 @@ void CLOUD::SetPos()
 CLOUD::Init
 ================
 */
-#ifdef NON_MATCHING // 00504860 Init__5CLOUDFP8ccStreami
 void CLOUD::Init( ccStream *ccs, int t )
 {
-    // TODO
+    type = t;
+    patNum = 0;
+    rotSpeed = 0.25f;
+    switch ( type )
+    {
+    case 0:
+    case 3:
+        eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_srzsmo1", 0 ), 1 );
+        break;
+    case 1:
+        eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_srzsmo1", 0 ), 1 );
+        break;
+    case 2:
+        rotSpeed = 5.0f;
+        eff = new ccEff( (ccEffChunk *)ccs->GetChunkAdrsF( "EFF_sfsmo1", 0 ), 1 );
+        break;
+    }
+    eff->SetRenderState( S_ZENABLE, 0 );
+    eff->SetFogSw( 0 );
+    SetPos();
 }
-#endif
 
 /*
 ================
 CLOUD::Move
 ================
 */
-#ifdef NON_MATCHING // 00504a10 Move__5CLOUDFv
+#ifdef NON_MATCHING // 00504a10 Move__5CLOUDFv MATCH-PENDING: byte-exact only with DegToRad's short volatile (R17): retail sends the converted angle through a stack slot (sh/lh 62(sp)); the same short round trip as calc.cpp RAD2DEG/DEG2RAD and anmctrl ccAnmCtrlRot_SetCtrl
+// degrees to radians through a 16-bit angle, as anmctrl.cpp's (invented name: retail inlines it; its
+// short leaves no debug-info entry)
+static inline float DegToRad( float deg )
+{
+    volatile short t;
+
+    t = (short)( deg * ( 32768.0f / 180.0f ) );
+    return t * ( PI / 32768.0f );
+}
+
 void CLOUD::Move()
 {
-    float l;                                 // sp+64
-    float lp[4];                             // sp+32
-    // TODO
+    float l;
+    float lp[4];
+
+    patNum++;
+    if ( patNum == eff->patNum )
+    {
+        patNum = 0;
+    }
+    rot += rotSpeed;
+    if ( rot == 360.0f )
+    {
+        rot = 0.0f;
+    }
+    eff->rotate = DegToRad( rot );
+    switch ( type )
+    {
+    case 0:
+        pos[0] += speed;
+        ccTransPosW2P( lp, pos );
+        l = sqrt( lp[0] * lp[0] + lp[1] * lp[1] );
+        if ( l > 5000.0f )
+        {
+            SetPos();
+        }
+        break;
+    case 1:
+        pos[1] -= speed;
+        if ( pos[1] < -25000.0f )
+        {
+            SetPos();
+        }
+        break;
+    case 2:
+        pos[0] -= speed;
+        pos[1] -= speed;
+        ccTransPosW2P( lp, pos );
+        ccTransPosP2W( pos, lp );
+        pos[2] = worldman->GetHeight( pos[0], pos[1] );
+        if ( pos[2] < 0.0f )
+        {
+            pos[2] = 0.0f;
+        }
+        break;
+    case 3:
+        pos[0] += speed;
+        ccTransPosW2P( lp, pos );
+        l = sqrt( lp[0] * lp[0] + lp[1] * lp[1] );
+        if ( l > 3000.0f )
+        {
+            SetPos();
+        }
+        break;
+    }
 }
 #endif
 
@@ -301,14 +390,21 @@ void CLOUD::Move()
 CLOUD::Draw
 ================
 */
-#ifdef NON_MATCHING // 00504ce0 Draw__5CLOUDFv
 void CLOUD::Draw()
 {
-    float l;                                 // sp+48
-    float lp[4];                             // sp+32
-    // TODO
+    float l;
+    float lp[4];
+
+    if ( ccCheckCameraDeg( pos, 12288 ) == 1 )
+    {
+        ccTransPosW2P( lp, pos );
+        l = sqrt( lp[0] * lp[0] + lp[1] * lp[1] );
+        if ( l < 7000.0f )
+        {
+            eff->Draw( pos, patNum );
+        }
+    }
 }
-#endif
 
 /*
 ================
@@ -377,14 +473,43 @@ LEAF::~LEAF()
 LEAF::Draw
 ================
 */
-#ifdef NON_MATCHING // 005051f0 Draw__4LEAFFv
 void LEAF::Draw()
 {
-    S *s;                                    // v0
-    float p[4];                              // sp+48
-    // TODO
+    S *s;
+    float p[4];
+
+    s = (S *)ccSys->spadAdrs;
+    ccSys->spadAdrs = (unsigned int)( s + 1 );
+    sceVu0AddVector( p, base, pos );
+    sceVu0UnitMatrix( s->local_world );
+    sceVu0RotMatrixZ( s->local_world, s->local_world, roll );
+    sceVu0RotMatrixX( s->local_world, s->local_world, pitch );
+    sceVu0TransMatrix( s->local_world, s->local_world, p );
+    roll += rollspeed;
+    cnt--;
+    if ( cnt == 0 )
+    {
+        cnt = fieldrand( 20 ) + 10;
+        if ( roll < 0.0f )
+        {
+            rollspeed = 0.05f;
+        }
+        else
+        {
+            rollspeed = -0.05f;
+        }
+    }
+    s->param.modifier = 0;
+    s->param.local_world = &s->local_world;
+    s->param.layer = ccLayer::active;
+    s->param.view = s->param.layer->view;
+    s->param.env = ccDrawEnv::active;
+    s->param.transparency = 1.0f;
+    s->param.tex1 = *(unsigned long *)&s->param.env->tex1;
+    s->param.prim = 12;
+    model->Draw( &s->param );
+    ccSys->spadAdrs = (unsigned int)s;
 }
-#endif
 
 /*
 ================
