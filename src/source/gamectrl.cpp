@@ -88,7 +88,7 @@ static inline float ccGetInBattleDist( ccGame *g )
 ccThGameCtrl
 ================
 */
-#ifdef NON_MATCHING // 00517800 ccThGameCtrl__FP6ccTscb OPEN: 9 of 1211 words, register/schedule: tscbG and the game-over loop counter swap s0 and s1
+#ifdef NON_MATCHING // 00517800 ccThGameCtrl__FP6ccTscb OPEN: 9 of 1211 words, register/schedule: tscbG and the game-over loop counter swap s0 and s1. One `int i` shared by the two party loops of the game-over block is exact, but retail records two; `lines` shows the same statements
 void ccThGameCtrl( ccTscb *tsm )
 {
     int cmndNum;
