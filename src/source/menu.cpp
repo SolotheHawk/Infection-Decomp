@@ -1611,7 +1611,8 @@ void ccMenuCtrl::Disp()
                 }
                 else
                 {
-                    spd = ( 32.0f - spd ) / 3.0f + 8.0f;
+                    spd = 32.0f - spd;
+                    spd = spd / 3.0f + 8.0f;
                 }
                 spd /= 16.0f;
                 float pos[4];
@@ -1655,7 +1656,9 @@ void ccMenuCtrl::Disp()
                     targetCursol->MakePacket( 1, 1 );
                     if ( plAttack && tpc && CheckMenuType() == -1 )
                     {
-                        spd = ( ( 32.0f - spd ) / 3.5f + 8.0f ) / 16.0f;
+                        spd = 32.0f - spd;
+                        spd = spd / 3.5f + 8.0f;
+                        spd /= 16.0f;
                         targetCursol->SetSource( 182, 128, 1 );
                         ccSetSpriteSize( targetCursol, 72, 32 );
                         targetCursol->SetCenter( -36.0f, -16.0f );
@@ -1812,7 +1815,8 @@ void ccMenuCtrl::Disp()
             font->SetAlpha( targetAlpha );
             if ( cmndt->maxHP > 9999 )
             {
-                mhp = cmndt->HP % 10000;
+                mhp = cmndt->HP;
+                mhp %= 10000;
                 str[0] = cheatHpStr[mhp / 1000];
                 mhp %= 1000;
                 str[1] = cheatHpStr[mhp / 100];
@@ -1824,7 +1828,8 @@ void ccMenuCtrl::Disp()
                 font->SetPos( 55.0f, 132.0f );
                 font->MakePacketStr( str, 0 );
                 font->MakePacketStr( (char *)"/", 0 );
-                mhp = cmndt->maxHP % 10000;
+                mhp = cmndt->maxHP;
+                mhp %= 10000;
                 str[0] = cheatHpStr[mhp / 1000];
                 mhp %= 1000;
                 str[1] = cheatHpStr[mhp / 100];
@@ -2049,8 +2054,9 @@ void ccMenuCtrl::Disp()
                 fcol = 0x80808080;
                 if ( cmnd->condition.dead )
                 {
-                    a = (int)( ( GetSpriteRGBA( menuFace[i] ) >> 8 ) & 0xff )
-                        - 16;
+                    a = GetSpriteRGBA( menuFace[i] ) >> 8;
+                    a &= 0xff;
+                    a -= 16;
                     if ( a < 16 )
                     {
                         a = 16;
@@ -2108,7 +2114,8 @@ void ccMenuCtrl::Disp()
         font = flyFont;
         font->SetType( 2 );
         SetFontColor( font, 2 );
-        cnt = (int)ccSys->count % 30;
+        cnt = ccSys->count;
+        cnt %= 30;
         if ( cnt > 15 )
         {
             cnt = 30 - cnt;
@@ -2121,11 +2128,13 @@ void ccMenuCtrl::Disp()
         }
         if ( !targetForbid )
         {
-            for ( cmnd = cmndSortRoot, i = 0; cmnd; cmnd = cmnd->cmndSort )
+            i = 0;
+            for ( cmnd = cmndSortRoot; cmnd; cmnd = cmnd->cmndSort )
             {
                 if ( ( cmnd->GetType() & 0xe0 ) && !cmnd->condition.dead )
                 {
-                    cslist[i++] = cmnd;
+                    cslist[i] = cmnd;
+                    i++;
                     if ( i >= 12 )
                     {
                         break;
@@ -2238,7 +2247,8 @@ void ccMenuCtrl::Disp()
                             float posP[4];
                             sceVu0CopyVector( posP, plw.pw->posP );
                             sceVu0CopyVector( posE, cmnd->posP );
-                            rot = ccGetDirc( posP, posE ) - activeCamPtr->rot[2];
+                            rot = ccGetDirc( posP, posE );
+                            rot -= activeCamPtr->rot[2];
                             hvE[0] = (int)( 256.0f + -384.0f * sinf( rot ) );
                             hvE[1] = (int)( 256.0f + -384.0f * cosf( rot ) );
                         }
@@ -2369,7 +2379,8 @@ void ccMenuCtrl::Disp()
                 {
                     battleCnt = 0;
                 }
-                xo = xs = 0.0f;
+                xs = 0.0f;
+                xo = 0.0f;
                 if ( ela > 45 )
                 {
                     xs = 0.5f;
@@ -2432,7 +2443,7 @@ void ccMenuCtrl::Disp()
         n0 = 0;
         for ( i = 0; i < 512; i++ )
         {
-            if ( saveData->mailList[i] == 1 || saveData->mailList[i] == 2 )
+            if ( saveData->GetMailState( i ) == 1 || saveData->GetMailState( i ) == 2 )
             {
                 n0++;
                 break;
