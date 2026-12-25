@@ -1,6 +1,7 @@
 # source/bosseff.cpp: float constants retail flagged, per function (AGENTS.md, UNINIT-TABLE ruling)
 # symbol	constants, numbered as `uninit` numbers them
 Draw__16ccBossEffPhantomFv	22,24
+Draw__17ccBossEffIceBreakFv	0,2,5,7
 Draw__18ccBossEffTeraLaserFv	5,7,22,23
 Draw__19ccBossEffCinemaFadeFv	5,7,45,47
 Draw__20ccBossEffMagicalBallFv	12

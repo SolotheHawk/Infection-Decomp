@@ -4137,9 +4137,10 @@ ccBossEffIceBreak::~ccBossEffIceBreak()
 ccBossEffIceBreak::Draw
 ================
 */
-#ifdef NON_MATCHING // 0046cc10 Draw__17ccBossEffIceBreakFv OPEN: 128 of 176 words, control flow: loop-exit branch layout and outer vector stack offsets (sp+96/112/128) differ
 void ccBossEffIceBreak::Draw()
 {
+    int i;
+
     switch ( m_proccess )
     {
     case 0:
@@ -4158,13 +4159,11 @@ void ccBossEffIceBreak::Draw()
         }
         break;
     case 2:
-        if ( m_count++ > 59 )
+        if ( m_count++ >= 60 )
         {
             float tpos[4];
-            float r[4];
             float dirc[4];
-            int i;
-
+            float r[4];
             sceVu0CopyVector( tpos, m_tPos );
             m_proccess++;
             scFadeDef->EntryFlash( 30, 0x80e0ffff, 0.0f, 0.0f, 512.0f, 384.0f );
@@ -4185,22 +4184,26 @@ void ccBossEffIceBreak::Draw()
         }
         break;
     }
-    if ( m_proccess == 2 || m_proccess == 1 )
+    switch ( m_proccess )
     {
-        float pos[4];
-        float scale[4];
-        float dirc[4];
+    case 1:
+    case 2:
+    {
+            float pos[4];
+            float scale[4];
+            float dirc[4];
 
-        ccVu0ZeroVector( dirc );
-        scale[0] = scale[1] = scale[2] = m_scale;
-        scale[3] = 1.0f;
-        sceVu0CopyVector( pos, m_tPos );
-        m_cmpIce->SetMatrix_PosRotZYXScale( pos, dirc, scale );
-        m_cmpIce->SetTransparency( m_transparency );
-        m_cmpIce->Draw();
+            ccVu0ZeroVector( dirc );
+            scale[0] = scale[1] = scale[2] = m_scale;
+            scale[3] = 1.0f;
+            sceVu0CopyVector( pos, m_tPos );
+            m_cmpIce->SetMatrix_PosRotZYXScale( pos, dirc, scale );
+            m_cmpIce->SetTransparency( m_transparency );
+            m_cmpIce->Draw();
+        break;
+    }
     }
 }
-#endif
 
 /*
 ================
