@@ -5672,7 +5672,7 @@ void ccStarElement::Draw()
 
     eff = &m_star;
     eff->scaleX = eff->scaleY = m_scale[0];
-    eff->transparency = m_transparency;
+    eff->SetTransparency( m_transparency );
     eff->rotate = m_dirc[1];
     eff->Draw( m_pos, 0 );
     rot = m_dirc[1];
@@ -6808,7 +6808,7 @@ void ccEnergyGrowElement::Draw()
         if ( tbl->status )
         {
             allend = 0;
-            eff->transparency = tbl->transparency;
+            eff->SetTransparency( tbl->transparency );
             eff->Draw( tbl->pos, tbl->anmIndex );
             v = tbl->velocity;
             tbl->pos[2] += v;
@@ -7013,7 +7013,7 @@ void ccBubbleElement::Draw()
     int scaleEnd;
 
     eff = m_bubble;
-    eff->transparency = m_transparency;
+    eff->SetTransparency( m_transparency );
     eff->scaleX = m_scale[0];
     eff->scaleY = m_scale[1];
     eff->Draw( m_pos, m_pat );

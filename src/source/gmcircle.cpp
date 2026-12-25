@@ -573,7 +573,7 @@ unsigned char ccMagicCircle::main()
                         {
                             rate = 0.0f;
                         }
-                        pa->eff->transparency = rate;
+                        pa->eff->SetTransparency( rate );
                         pa->eff->Draw( pa->effAnmPat );
                     }
                 }

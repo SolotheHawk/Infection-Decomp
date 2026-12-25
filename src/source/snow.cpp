@@ -13,13 +13,6 @@
 #include "system/sysview.h"
 #include <math.h>
 
-// invented name: sets a billboard effect's transparency (retail inlines it: the effect is loaded ahead
-// of a constant value)
-static inline void ccSetEffTransparency( ccEff *e, float t )
-{
-    e->transparency = t;
-}
-
 /*
 ================
 calcPos
@@ -469,11 +462,11 @@ void SNOW::Draw()
     {
         if ( life < 32 )
         {
-            ccSetEffTransparency( eff, life / 100.0f );
+            eff->SetTransparency( life / 100.0f );
         }
         else
         {
-            ccSetEffTransparency( eff, 1.0f );
+            eff->SetTransparency( 1.0f );
         }
     }
     eff->Draw( 0 );
@@ -527,7 +520,7 @@ void CLOUD::SetPos()
     {
     case 0:
         sceVu0CopyVector( ppos, plw.pw->pos );
-        ccSetEffTransparency( eff, 0.8f );
+        eff->SetTransparency( 0.8f );
         p = fieldrand( 5000 );
         pos[0] = ( p - 2500 ) + ppos[0];
         p = fieldrand( 5000 );
@@ -562,7 +555,7 @@ void CLOUD::SetPos()
         break;
     case 3:
         sceVu0CopyVector( ppos, plw.pw->pos );
-        ccSetEffTransparency( eff, 0.8f );
+        eff->SetTransparency( 0.8f );
         p = fieldrand( 1000 );
         if ( fieldrand( 100 ) > 50 )
         {

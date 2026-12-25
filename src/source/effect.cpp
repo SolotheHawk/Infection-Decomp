@@ -1976,7 +1976,7 @@ void ccEffect::Main()
             if ( dispSW )
             {
                 ccTransPosFW2LW( tex->pos, pos );
-                tex->transparency = transparency * s->tRate;
+                tex->SetTransparency( transparency * s->tRate );
                 tex->Draw( texAnmPat );
             }
             switch ( effectTbl[id].type )
@@ -7800,7 +7800,7 @@ void ccEffect::MainStr()
             if ( dispSW )
             {
                 sceVu0CopyVector( tex->pos, pos );
-                tex->transparency = transparency * s->tRate;
+                tex->SetTransparency( transparency * s->tRate );
                 tex->Draw( texAnmPat );
             }
             switch ( effectStrTbl[id].type )

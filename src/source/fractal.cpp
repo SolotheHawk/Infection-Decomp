@@ -448,7 +448,7 @@ void FIREFLY::Draw()
 
     if ( base[2] != -500.0f )
     {
-        eff->transparency = t;
+        eff->SetTransparency( t );
         ccTransPosW2P( pos, pos );
         ccTransPosP2W( pos, pos );
         if ( hack == 1 )
@@ -1057,7 +1057,7 @@ void FIREFLY2::Draw()
     {
         t = 0.1f * life;
     }
-    eff[0]->transparency = t;
+    eff[0]->SetTransparency( t );
     ccTransPosW2P( lp, pos[0] );
     l = sqrt( lp[0] * lp[0] + lp[1] * lp[1] );
     if ( l > 1000.0f )

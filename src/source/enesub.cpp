@@ -1603,7 +1603,7 @@ void ccEnemyBrPart::init( float (*lmat)[4], ccEnemyBrParam *pa )
     velocity[3] = 0.0f;
     eff->scaleX = eff->scaleY = pa->param0[3];
     transparency = 0.0f;
-    eff->transparency = transparency;
+    eff->SetTransparency( transparency );
     eff->rotate = 0.0f;
     ccVu0ClearVector( lpos );
     sceVu0CopyVector( lpos, lmat[3] );
@@ -1637,7 +1637,7 @@ void ccEnemyBrPart::anim()
         eff->scaleX += bparam->param1[3];
         eff->scaleY += bparam->param1[3];
         ccSetDist( &transparency, 1.0f, 0.36f );
-        eff->transparency = transparency;
+        eff->SetTransparency( transparency );
         break;
     case 2:
         effAnmPat++;
@@ -1652,7 +1652,7 @@ void ccEnemyBrPart::anim()
         {
             transparency = 0.0f;
         }
-        eff->transparency = transparency;
+        eff->SetTransparency( transparency );
         break;
     }
 }

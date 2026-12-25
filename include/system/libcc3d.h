@@ -579,6 +579,8 @@ public:
     void SetRenderState( CC_RENDER_STATE_TYPE state, int value );
     // invented name: the fog bit of the sprite's PRIM (retail inlines it in ccClump::SetFogSw)
     void SetFogSw( unsigned short sw ) { prim = ( prim & ~CC_PRIM_FGE ) | ( (unsigned long)sw << 5 ); }
+    // invented name, after ccCoord's: sets the transparency (CLOUD::SetPos: the effect is loaded ahead of the value)
+    void SetTransparency( float t ) { transparency = t; }
     // invented name: the number of animation patterns (ccBubbleElement::Draw)
     unsigned short GetPatNum() { return patNum; }
     void SetBlendType( int type );

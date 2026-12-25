@@ -1505,7 +1505,7 @@ retry:
     if ( style == 0 )
     {
         tex = (ccEff *)pChar;
-        tex->transparency = (float)color / 2048.0f;
+        tex->SetTransparency( (float)color / 2048.0f );
     }
 }
 #endif
@@ -1633,7 +1633,7 @@ void ccParticle::Main()
                     if ( dispSW && s->tRate != 0.0f )
                     {
                         dispSW = 1;
-                        tex->transparency = s->tRate * ( transparency * ( (float)color / 2048.0f ) );
+                        tex->SetTransparency( s->tRate * ( transparency * ( (float)color / 2048.0f ) ) );
                         tex->Draw( anmPat );
                     }
                     else
@@ -1648,7 +1648,7 @@ void ccParticle::Main()
             }
             else if ( dispSW )
             {
-                tex->transparency = transparency * ( (float)color / 2048.0f );
+                tex->SetTransparency( transparency * ( (float)color / 2048.0f ) );
                 tex->Draw( anmPat );
             }
         }
@@ -1915,7 +1915,7 @@ void ccParticle::MainStr()
                 sceVu0CopyVector( tex->pos, s->tt );
                 if ( dispSW )
                 {
-                    tex->transparency = transparency * ( (float)color / 2048.0f );
+                    tex->SetTransparency( transparency * ( (float)color / 2048.0f ) );
                     tex->Draw( anmPat );
                 }
             }

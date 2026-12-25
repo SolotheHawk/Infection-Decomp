@@ -4351,7 +4351,7 @@ void ccBossEffThunder2::Draw()
         thunder->scaleY = dist3D * 0.025f;
         thunder->scaleX = 3.0f;
         thunder->rotate = tan;
-        thunder->transparency = m_eTransparency;
+        thunder->SetTransparency( m_eTransparency );
         thunder->Draw( co->pos, ccRand() % co->thunder->patNum );
         co++;
         nco++;
@@ -5762,7 +5762,7 @@ void ccBossEffStarDustFlash::_Generate()
         }
         if ( tbl->status > 0 )
         {
-            eff->transparency = tbl->transparency;
+            eff->SetTransparency( tbl->transparency );
             eff->scaleX = eff->scaleY = tbl->scale;
             eff->Draw( tbl->p, 0 );
         }
@@ -6246,7 +6246,7 @@ void ccBossEffEnergyGrow::Draw()
         if ( tbl->status )
         {
             allend = 0;
-            eff->transparency = tbl->transparency;
+            eff->SetTransparency( tbl->transparency );
             eff->Draw( tbl->pos, tbl->anmIndex );
             tbl->pos[2] += tbl->velocity;
             tbl->velocity += movA;
@@ -6791,11 +6791,11 @@ void ccBossEffEnergyGrow2::Draw()
         }
         m_transparency = t;
         eff = m_effPhoton;
-        eff->transparency = t;
+        eff->SetTransparency( t );
         eff->scaleX = eff->scaleY = m_scale;
         eff->Draw( m_pos, 0 );
         eff = m_effPhotonW;
-        eff->transparency = t;
+        eff->SetTransparency( t );
         eff->scaleX = eff->scaleY = m_scale;
         eff->Draw( m_pos, 0 );
         break;
