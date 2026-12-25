@@ -1237,7 +1237,6 @@ unsigned char kyviaCore::FadeCheck()
 kyviaCore::GetGomoraState
 ================
 */
-#ifdef NON_MATCHING // 004e06f0 GetGomoraState__9kyviaCoreFi OPEN: 4 of 158 words, register: case 0 loads actNum into v1 and 14 into v0, retail the reverse; `lines`: retail splits each `return 0` into two statements (written so) and the CheckExit and LifeFlg ifs over two lines
 unsigned char kyviaCore::GetGomoraState( int CheckCase )
 {
     unsigned char Gomorastate = 0;
@@ -1270,7 +1269,8 @@ unsigned char kyviaCore::GetGomoraState( int CheckCase )
 
         for ( i = 0; i < slaveNum[0]; i++ )
         {
-            if ( slv->CheckExit() == CheckCase )
+            GomoraActNum = slv->CheckExit();
+            if ( CheckCase == GomoraActNum )
             {
                 Gomorastate = 1;
             }
@@ -1294,7 +1294,8 @@ unsigned char kyviaCore::GetGomoraState( int CheckCase )
                 Gomorastate = 1;
                 continue;
             }
-            if ( slv->LifeFlg )
+            GomoraActNum = slv->LifeFlg;
+            if ( GomoraActNum )
             {
                 Gomorastate = 1;
             }
@@ -1326,7 +1327,6 @@ unsigned char kyviaCore::GetGomoraState( int CheckCase )
     }
     return Gomorastate;
 }
-#endif
 
 /*
 ================
