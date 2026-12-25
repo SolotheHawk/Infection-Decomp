@@ -4196,14 +4196,13 @@ void ccAnm::NoteProcess()
 ccAnm::_AnimateForward
 ================
 */
-#ifdef NON_MATCHING // 00152270 _AnimateForward__5ccAnmFUi OPEN: 14 of 98 words, register/schedule: retail keeps fnow itself in s0 and flg in s2 (ours s2 and s0, fnow replaced by the loaded value: the debug info says v0), so the second loop has now in s0 (ours s1); another variable for the call result, a switch and every declaration order give the same
 int ccAnm::_AnimateForward( unsigned int addframe )
 {
-    ccAnmCtrlWork *now;
-    int flg;
-    unsigned int fmax;
-    unsigned int fdec;
     unsigned int fnow;
+    unsigned int fdec;
+    unsigned int fmax;
+    int flg;
+    ccAnmCtrlWork *now;
 
     noteRoot->DelAll();
     noteRoot = 0;
@@ -4250,7 +4249,6 @@ int ccAnm::_AnimateForward( unsigned int addframe )
     }
     return flg;
 }
-#endif
 
 /*
 ================
