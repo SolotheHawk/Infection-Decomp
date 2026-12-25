@@ -945,7 +945,7 @@ int ccNavi::PathFindingInDungeon( int sx, int sy, int gx, int gy )
 ccNavi::HeuristicType1
 ================
 */
-#ifdef NON_MATCHING // 00514cc0 HeuristicType1__6ccNaviFPs OPEN: 152 of 167 words, size/frame: retail reads the cost and map cells before testing them, frame 128 vs 144
+#ifdef NON_MATCHING // 00514cc0 HeuristicType1__6ccNaviFPs OPEN: 148 of 167 words, register/schedule: apart from registers only two extra nops at the x and y loop heads; the cell values go through result and a to reach retail's load order and frame
 int ccNavi::HeuristicType1( short *bp )
 {
     int a;
@@ -954,6 +954,7 @@ int ccNavi::HeuristicType1( short *bp )
     int y;
     int n;
     int m;
+    int result;
 
     b = 0;
     do
@@ -974,7 +975,9 @@ int ccNavi::HeuristicType1( short *bp )
                 n = y - 1;
                 if ( n >= 0 )
                 {
-                    if ( bp[x * 256 + n] == -1 && buf[x * 256 + n] != 0 )
+                    result = bp[x * 256 + n];
+                    a = buf[x * 256 + n];
+                    if ( result == -1 && a != 0 )
                     {
                         bp[x * 256 + n] = b + 1;
                     }
@@ -982,7 +985,9 @@ int ccNavi::HeuristicType1( short *bp )
                 m = x + 1;
                 if ( m < 256 )
                 {
-                    if ( bp[m * 256 + y] == -1 && buf[m * 256 + y] != 0 )
+                    result = bp[m * 256 + y];
+                    a = buf[m * 256 + y];
+                    if ( result == -1 && a != 0 )
                     {
                         bp[m * 256 + y] = b + 1;
                     }
@@ -990,7 +995,9 @@ int ccNavi::HeuristicType1( short *bp )
                 n = y + 1;
                 if ( n < 256 )
                 {
-                    if ( bp[x * 256 + n] == -1 && buf[x * 256 + n] != 0 )
+                    result = bp[x * 256 + n];
+                    a = buf[x * 256 + n];
+                    if ( result == -1 && a != 0 )
                     {
                         bp[x * 256 + n] = b + 1;
                     }
@@ -998,7 +1005,9 @@ int ccNavi::HeuristicType1( short *bp )
                 m = x - 1;
                 if ( m >= 0 )
                 {
-                    if ( bp[m * 256 + y] == -1 && buf[m * 256 + y] != 0 )
+                    result = bp[m * 256 + y];
+                    a = buf[m * 256 + y];
+                    if ( result == -1 && a != 0 )
                     {
                         bp[m * 256 + y] = b + 1;
                     }
