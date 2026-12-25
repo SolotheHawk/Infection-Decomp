@@ -137,26 +137,20 @@ int ccSysMenuItemSel::MenuFunc()
 
 /*
 ================
-ccSysMenu::MenuFunc
+ccSysMenu::ItemsFunc
 ================
 */
-#ifdef NON_MATCHING // 00101310 MenuFunc__9ccSysMenuFv open: item->event = event keeps a dead zero-extension (dsll32/dsrl32) in retail; a no-op 64-bit mask (event & 0xffffffffUL) reproduces it exactly, a u_long setter parameter does not (MW folds that one)
-int ccSysMenu::MenuFunc()
+// invented name: runs the items under the menu, one line below the other from
+// (ix, iy), the chosen one with the menu's events; neither MenuFunc records a
+// local, so their loop is an inline function's
+inline int ccSysMenu::ItemsFunc( short ix, short iy )
 {
-    ccSysMenuItem *item;
-    int i;
     int ret;
-    short ix;
-    short iy;
+    int i;
+    ccSysMenuItem *item;
 
-    if ( event & 0x5000 )
-    {
-        event &= ~0x2020;
-    }
     item = root;
     ret = 0;
-    iy = y;
-    ix = x;
     for ( i = 0; item; i++ )
     {
         item->x = ix;
@@ -175,7 +169,22 @@ int ccSysMenu::MenuFunc()
         item = item->next;
         iy += 12;
     }
-    if ( ret == 0 && !( event & 0xa860 ) )
+    return ret;
+}
+
+/*
+================
+ccSysMenu::MenuFunc
+================
+*/
+#ifdef NON_MATCHING // 00101310 MenuFunc__9ccSysMenuFv OPEN: 63 of 89 words, size or frame: retail zero-extends event (dsll32, dsrl32) between its load and the store of item->event; every other word matches. A setter or getter with a 64-bit type folds it; only a mask with 0xffffffffUL, which does nothing, gives it
+int ccSysMenu::MenuFunc()
+{
+    if ( event & 0x5000 )
+    {
+        event &= ~0x2020;
+    }
+    if ( ItemsFunc( x, y ) == 0 && !( event & 0xa860 ) )
     {
         if ( event & 0x1000 )
         {
@@ -203,15 +212,9 @@ int ccSysMenu::MenuFunc()
 ccSysSubMenu::MenuFunc
 ================
 */
-#ifdef NON_MATCHING // 00101480 MenuFunc__12ccSysSubMenuFv open: item->event = event keeps a dead zero-extension (dsll32/dsrl32) in retail, as in ccSysMenu::MenuFunc; a no-op 64-bit mask reproduces it, which is steering (74 of 201 words, most of them shifted branches)
+#ifdef NON_MATCHING // 00101480 MenuFunc__12ccSysSubMenuFv OPEN: 74 of 201 words, size or frame: the zero-extension of event in ccSysMenu::ItemsFunc, as in ccSysMenu::MenuFunc; every other word matches
 int ccSysSubMenu::MenuFunc()
 {
-    ccSysMenuItem *item;
-    int i;
-    int ret;
-    short ix;
-    short iy;
-
     switch ( status )
     {
     case 0:
@@ -240,29 +243,7 @@ int ccSysSubMenu::MenuFunc()
         }
         return 0;
     }
-    item = root;
-    ret = 0;
-    iy = y;
-    ix = x + 80;
-    for ( i = 0; item; i++ )
-    {
-        item->x = ix;
-        item->y = iy;
-        if ( i == activeItem )
-        {
-            item->event = event;
-            item->status = 1;
-        }
-        else
-        {
-            item->event = 0;
-            item->status = 0;
-        }
-        ret |= item->MenuFunc();
-        item = item->next;
-        iy += 12;
-    }
-    if ( ret == 0 )
+    if ( ItemsFunc( x + 80, y ) == 0 )
     {
         if ( event & 0x800 )
         {
