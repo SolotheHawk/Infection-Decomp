@@ -3629,14 +3629,13 @@ ccCheckConditionSkillSuccess (a rolled tolerance check).
 ccCheckConditionSkillSuccess
 ================
 */
-#ifdef NON_MATCHING // 00571830 ccCheckConditionSkillSuccess__FP6ccChari OPEN: 11 of 116 words, register/schedule: the tolerance pointer and the rolls take other saved registers; `lines`: each roll is four statements in retail, written out here (one helper for both gives 7 words, but the line table rules it out)
 int ccCheckConditionSkillSuccess( ccChar *t, int s )
 {
-    ccTolerance *tot;
-    int charType;
+    int ret;
     // the debug info records it; nothing reads it
     ccSkillParam *sk = 0;
-    int ret;
+    int charType;
+    ccTolerance *tot;
 
     if ( ccCheckTarget( t ) == 0 )
     {
@@ -3685,7 +3684,6 @@ int ccCheckConditionSkillSuccess( ccChar *t, int s )
     }
     return ret;
 }
-#endif
 
 /*
 ================
