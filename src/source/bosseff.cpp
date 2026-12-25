@@ -7206,7 +7206,6 @@ ccBossEffLaserRain2::~ccBossEffLaserRain2()
 ccBossEffLaserRain2::Draw
 ================
 */
-#ifdef NON_MATCHING // 004753a0 Draw__19ccBossEffLaserRain2Fv OPEN: 35 of 301 words, control flow: retail ends the coAllHit branch with an unconditional b to the loop increment (a continue would add a nop block)
 void ccBossEffLaserRain2::Draw()
 {
     LASER_T *tbl;
@@ -7229,6 +7228,7 @@ void ccBossEffLaserRain2::Draw()
 
     anmHead = m_anmHead;
     cmpHead = m_cmpHead;
+    laserAllHit = 1;
     count = m_actCount++;
     laserNum = m_laserNum;
     laserWhite = m_laserWhite;
@@ -7305,6 +7305,10 @@ void ccBossEffLaserRain2::Draw()
             {
                 tbl->status = 3;
             }
+            else
+            {
+                laserAllHit = 0;
+            }
         }
         tbl++;
     }
@@ -7313,7 +7317,6 @@ void ccBossEffLaserRain2::Draw()
         _Entry( 8 );
     }
 }
-#endif
 
 /*
 ================
@@ -7497,6 +7500,133 @@ ccBossEffLaserRain::~ccBossEffLaserRain()
     delete m_laserBlue;
     delete m_anmHead;
     delete m_cmpHead;
+}
+
+/*
+================
+ccBossEffLaserRain::Draw
+================
+*/
+void ccBossEffLaserRain::Draw()
+{
+    LASER_T *tbl;
+    LASER_T::CONNECTION_T *co;
+    float mat[4][4];
+    ccObj *laserWhite;
+    ccObj *laserBlue;
+    ccAnm *anmHead;
+    ccClump *cmpHead;
+    int coAllHit;
+    int laserAllHit;
+    int count;
+    int i;
+    int k;
+    float cpP[4];
+    float npP[4];
+    float rotY;
+    float rotZ;
+
+    tbl = m_laserTbl;
+    anmHead = m_anmHead;
+    cmpHead = m_cmpHead;
+    coAllHit = 1;
+    laserAllHit = coAllHit;
+    count = m_actCount++;
+    laserWhite = m_laserWhite;
+    laserBlue = m_laserBlue;
+    for ( i = 0; i < 32; i++ )
+    {
+        if ( tbl->status < 2 )
+        {
+            coAllHit = 1;
+            co = tbl->co;
+            for ( k = 0; k < 15; k++ )
+            {
+                if ( co->coStatus != 1 && ( co + 1 )->coStatus != 1 )
+                {
+                    if ( co->coStatus != 1 )
+                    {
+                        sceVu0CopyMatrix( mat, tbl->coMat );
+                    }
+                    else
+                    {
+                        ccTransPosW2P( cpP, co->pos );
+                        ccTransPosW2P( npP, ( co + 1 )->pos );
+                        rotY = atan2f( cpP[2] - npP[2], ccGetDist( cpP, npP ) );
+                        rotZ = ccGetDirc( cpP, npP );
+                        sceVu0UnitMatrix( mat );
+                        mat[2][2] = ccGetDist3D( cpP, npP ) / 2000.0f;
+                        sceVu0RotMatrixX( mat, mat, -PI / 2 );
+                        sceVu0RotMatrixX( mat, mat, rotY );
+                        sceVu0RotMatrixZ( mat, mat, rotZ );
+                    }
+                    sceVu0AddVector( co->pos, co->pos, tbl->velocity );
+                    if ( co->pos[2] <= 0.0f )
+                    {
+                        co->coStatus = 1;
+                        co->pos[2] = 0.0f;
+                        tbl->status = 1;
+                        if ( k == 0 && ( i & 3 ) == 0 )
+                        {
+                            _LaserHit( tbl );
+                        }
+                    }
+                    else
+                    {
+                        coAllHit = 0;
+                    }
+                    sceVu0TransMatrix( mat, mat, co->pos );
+                    ccSetCoordMatrix( laserWhite, mat );
+                    laserWhite->SetTransparency( co->transparency );
+                    laserWhite->Draw( 1.0f );
+                    ccDrawEnv::active->SetFogBlend( 50.0f, 0xff0000 );
+                    ccSetCoordMatrix( laserBlue, mat );
+                    laserBlue->SetTransparency( co->transparency );
+                    laserBlue->Draw( 1.0f );
+                    ccDrawEnv::active->ResetFogBlend();
+                }
+                co++;
+            }
+            if ( tbl->status != 1 )
+            {
+                sceVu0UnitMatrix( mat );
+                sceVu0TransMatrix( mat, mat, tbl->co[0].pos );
+                sceVu0MulMatrix( mat, mat, tbl->headMat );
+                anmHead->Animate();
+                ccSetCoordMatrix( anmHead, mat );
+                anmHead->Draw();
+                sceVu0UnitMatrix( mat );
+                sceVu0TransMatrix( mat, mat, tbl->co[0].pos );
+                sceVu0MulMatrix( mat, mat, tbl->headMat2 );
+                ccSetCoordMatrix( cmpHead, mat );
+                cmpHead->Draw();
+            }
+            if ( coAllHit )
+            {
+                tbl->status = 3;
+            }
+            else
+            {
+                laserAllHit = 0;
+            }
+        }
+        tbl++;
+    }
+    if ( count < 120 )
+    {
+        if ( ( count & 3 ) == 0 )
+        {
+            _Entry( 4 );
+        }
+        if ( count == 60 )
+        {
+            scFadeDef->EntryFlash2( 60, 30, 0x80e0ffff, 0.0f, 0.0f, 512.0f, 384.0f );
+        }
+    }
+    else if ( laserAllHit )
+    {
+        m_bEnabled = 0;
+    }
 }
 
 /*
