@@ -18,8 +18,8 @@ This repository holds no game data. To build or check anything you need your own
 | written, not matching yet | 226 |
 | not written yet | 48 (11 of 198 source files are still missing) |
 
-The game's executable and its four overlays, rebuilt with the matched code in place, are identical to retail's, and
-so are all 2,178 data objects defined so far.
+With the matched code in place and retail's own bytes everywhere else, the rebuilt executable and its four overlays
+are identical to retail's. So are all 2,178 data objects defined so far.
 <!-- figures:end status -->
 
 The total covers the game's own code. Sony's SDK and Metrowerks' runtime library are vendor code and aren't
