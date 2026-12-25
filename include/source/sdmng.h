@@ -418,6 +418,8 @@ public:
     char GetWebnewsList( int n ) { return webnewsList[n]; }
     short GetFriendship( int n ) { return spcParam[n].friendship; }
     void SetBbsState( int t, int m, int state ) { bbsList[t][m] = state; }
+    // invented name: a rank's name (0) or time (1); retail loads saveData before the rank's offset
+    char *GetTimeIdolRankStr( int rank, int no ) { return timeIdolRankStr[rank][no]; }
     void SetWord( int n ) { wordList[n / 32] |= 1 << ( n % 32 ); }
     void SetGateListMark( int t, int n )
     {

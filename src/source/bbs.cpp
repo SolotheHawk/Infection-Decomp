@@ -1140,7 +1140,6 @@ void ccBBSMsgObj::Init( ccBBSThreadObj *parent, int logic, ccBBSMsgList *list, i
 ccBBSMsgObj::_SetupTimeIdolMessage
 ================
 */
-#ifdef NON_MATCHING // 00404490 _SetupTimeIdolMessage__11ccBBSMsgObjFv OPEN: 30 of 93 words, register/schedule: retail loads saveData before the rank offset and computes the second sentence index (i + 1) separately; ours folds it into the store offset
 void ccBBSMsgObj::_SetupTimeIdolMessage()
 {
     int rank;
@@ -1157,14 +1156,13 @@ void ccBBSMsgObj::_SetupTimeIdolMessage()
         memset( m_timeRankName[rank], 0, 61 );
         strcpy( m_timeRankTime[rank], "Time:   " );
         strcpy( m_timeRankName[rank], "Player: " );
-        strcat( m_timeRankTime[rank], saveData->timeIdolRankStr[rank][1] );
-        strcat( m_timeRankName[rank], saveData->timeIdolRankStr[rank][0] );
-        m_sentenceTbl[i] = m_timeRankTime[rank];
-        m_sentenceTbl[i + 1] = m_timeRankName[rank];
-        i += 5;
+        strcat( m_timeRankTime[rank], saveData->GetTimeIdolRankStr( rank, 1 ) );
+        strcat( m_timeRankName[rank], saveData->GetTimeIdolRankStr( rank, 0 ) );
+        m_sentenceTbl[i++] = m_timeRankTime[rank];
+        m_sentenceTbl[i++] = m_timeRankName[rank];
+        i += 3;
     }
 }
-#endif
 
 /*
 ================
