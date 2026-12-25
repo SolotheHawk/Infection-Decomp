@@ -251,11 +251,17 @@ ccBossKyvia04::~ccBossKyvia04()
 ccBossKyvia04::Action
 ================
 */
-#ifdef NON_MATCHING // 004d19b0 Action__13ccBossKyvia04Fv OPEN: 25 of 689 words, register/schedule: SpdDown float load order (uninit 12,14,16 leaves 16), ccMenu load order, slti v0 vs at, f12 temp of Xrot / 20
+// invented name: locks or frees the menu cursor (retail loads the menu before the value)
+static inline void ccSetCursolOff( ccMenuCtrl *menu, int off )
+{
+    menu->cursolOff = off;
+}
+
 void ccBossKyvia04::Action()
 {
     int Note;
     float dmyX;
+    int HPcount = 0;  // the debug info records it; nothing reads it
 
     dmyX = 0.0f;
     switch ( actNum )
@@ -391,7 +397,7 @@ void ccBossKyvia04::Action()
         case 0:
             LockPlayer( 0 );
             ccMenu->dummyTarget = this;
-            ccMenu->cursolOff = 1;
+            ccSetCursolOff( ccMenu, 1 );
             HP = SlaveCore->HP;
             DeadGp = 0;
             actProccess++;
@@ -484,7 +490,6 @@ void ccBossKyvia04::Action()
         break;
     }
 }
-#endif
 
 /*
 ================
