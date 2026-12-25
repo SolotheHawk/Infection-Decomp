@@ -197,7 +197,7 @@ static inline _sceDmaTag *ccSetFuncTag( ccDmaFuncTag *df, unsigned int func, voi
 ccRasterNoize::MakePacket
 ================
 */
-#ifdef NON_MATCHING // 001063d0 MakePacket__13ccRasterNoizeFv OPEN: 197 of 290 words, register: schedule and allocation of the packet constants and loop counters; retail keeps size1 apart (census)
+#ifdef NON_MATCHING // 001063d0 MakePacket__13ccRasterNoizeFv OPEN: 52 of 287 words, register: retail keeps pk0 in s2 and the address of wpos[1] in s3, ours the reverse; retail works the sum for SearchFreeWork out again. Statements, locals and calls agree; ruled out: declaration order, wrappers of GetCheckWork, its block size in a local of its own (45 words, but breaks ccDrawPacketCtrl::GetWork)
 void ccRasterNoize::MakePacket()
 {
     struct packet_line0
@@ -239,14 +239,14 @@ void ccRasterNoize::MakePacket()
         _sceDmaTag dtag0;
         packet_v0 v0;
     };
-    int i;
-    int w;
+    unsigned int size0;
+    unsigned int size1;
+    unsigned int sizel0;
+    packet_p0 *pk0;
     int wpos[4];
     int spos[4];
-    packet_p0 *pk0;
-    unsigned int size1;
-    unsigned int size0;
-    unsigned int sizel0;
+    int w;
+    int i;
 
     sizel0 = h * sizeof( packet_line0 );
     size0 = sizel0 + sizeof( packet_p0 );
@@ -258,9 +258,7 @@ void ccRasterNoize::MakePacket()
         ccViewWindowPos( layer->view, wpos );
         ccViewScreenClip( layer->view, spos );
         w = wpos[2] - wpos[0];
-        *(u_long128 *)&pk0->dtag0 = 0;
-        pk0->dtag0.id = 0x20;
-        pk0->dtag0.qwc = ( size0 - 16 ) >> 4;
+        ccSetCntTag( &pk0->dtag0, ( size0 - 16 ) >> 4 );
         pk0->dtag0.p[0] = 0x13000000;
         pk0->dtag0.p[1] = ( sizel0 + 128 ) >> 4 | 0x51000000;
         pk0->v0.gtag0[0] = SCE_GIF_SET_TAG( ( sizel0 + 112 ) >> 4, 1, 1, SCE_GS_SET_PRIM( 6, 0, 1, 0, 0, 0, 1, 0, 0 ),
@@ -270,7 +268,7 @@ void ccRasterNoize::MakePacket()
         pk0->v0.g0.zbufAdrs = 0x4e;
         *(unsigned long *)&pk0->v0.g0.test = 0x30000;
         pk0->v0.g0.testAdrs = 0x47;
-        *(unsigned long *)&pk0->v0.g0.tex0 = SCE_GS_SET_TEX0( tbp0, 8, tpsm, 9, 9, 0, 0, 0, 0, 0, 0, 0 );
+        *(unsigned long *)&pk0->v0.g0.tex0 = SCE_GS_SET_TEX0( tbp0, 8, tpsm, 9, 5, 0, 0, 0, 0, 0, 0, 0 );
         pk0->v0.g0.tex0Adrs = 6;
         *(unsigned long *)&pk0->v0.g0.tex1 = 0;
         pk0->v0.g0.tex1Adrs = 0x14;
@@ -293,7 +291,7 @@ void ccRasterNoize::MakePacket()
                 SCE_GS_SET_XYZ( spos[2] + ampli[i], spos[1] + ( ( y + i + 1 ) << 4 ), 0xffffffff );
             pk0->v0.g0.line[i].xyz1Adrs = 5;
         }
-        layer->packetCtrl.AddPacketFront( &pk0->dtag0, &pk0->dtag0 );
+        layer->AddPacketFront( &pk0->dtag0, &pk0->dtag0 );
         wpos[1] += y << 4;
         wpos[3] = wpos[1] + 512;
         ccMakePacketDrawBuffTrans( tbp0, 8, tpsm, 512, 32, wpos, layer );

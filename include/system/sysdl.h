@@ -97,16 +97,15 @@ inline void *ccDrawPacket::GetCheckWork( int size, ccDrawPacketTag * &grpRoot, i
     if ( checkRoot != &grpRoot )
     {
         tag = (ccDrawPacketTag *)checkAdrs;
-        int need = size + sizeof( ccDrawPacketTag );
-
-        csize1 += sizeof( ccDrawPacketTag );
-        adrs = checkAdrs + need;
         checkTag->size = checkAdrs - (unsigned char *)checkTag;
+        csize1 += sizeof( ccDrawPacketTag );
         tag->size = csize1;
-        csize1 -= need;
         tag->grpRootPtr = &grpRoot;
         tag->next = grpRoot;
         grpRoot = tag;
+        size += 16;
+        adrs = (unsigned char *)tag + size;
+        csize1 -= size;
         if ( (unsigned int)csize1 <= sizeof( ccDrawPacketTag ) * 2 )
         {
             checkSize = 0;
