@@ -4620,12 +4620,6 @@ int _ccCheckBoundingBoxEx( float (*vec)[4], ccView *view, float (*localScreen)[4
     return res;
 }
 
-/*
-================
-ccModel::Draw
-================
-*/
-#ifdef NON_MATCHING // 0013eab0 Draw__7ccModelFP16ccDrawModelParam OPEN: 6 of 471 words, register/schedule: in the second expansion of SendUseMaterials retail holds the layer in s2 and the material in s3, the other way round here
 // invented name: sends the images of the materials the model uses along with the packet tag (retail inlines it
 // twice in ccModel::Draw)
 inline void ccModel::SendUseMaterials( ccLayer *layer, _sceDmaTag *tag )
@@ -4647,6 +4641,12 @@ inline void ccModel::SendUseMaterials( ccLayer *layer, _sceDmaTag *tag )
     }
 }
 
+/*
+================
+ccModel::Draw
+================
+*/
+#ifdef NON_MATCHING // 0013eab0 Draw__7ccModelFP16ccDrawModelParam OPEN: 6 of 471 words, register/schedule: in the second expansion of SendUseMaterials retail holds the layer in s2 and the material in s3, the other way round here
 void ccModel::Draw( ccDrawModelParam *param )
 {
     int bf;
@@ -4954,23 +4954,210 @@ void sceVu0InversMatrix2( float (*m0)[4], float (*m2)[4] )
 ccModel::DrawBoneType
 ================
 */
-#ifdef NON_MATCHING // 0013f860 DrawBoneType__7ccModelFP16ccDrawModelParam
 void ccModel::DrawBoneType( ccDrawModelParam *param )
 {
-    // ccMaterial *matNow;                      // s0
-    // ccMaterial *matOld;                      // t7
-    // unsigned long test1;                     // a2
-    // unsigned int fogCol;                     // sp+204
-    // float fog;                               // sp+200
-    // ccDma *dp0;                              // sp+172
-    // ccMaterial *mat;                         // v0
-    // int i;                                   // s5
-    // S *s;                                    // v0
-    // ccDma *dp;                               // v0
-    // unsigned int qwc0;                       // s0
-    // TODO
+    struct S
+    {
+        float m0[4][4];
+        float m1[4][4];
+    };
+
+    ccMaterial *matOld;
+    ccMaterial *matNow;
+    unsigned long test1;
+    float fog;
+    unsigned int fogCol;
+    ccDma *dp0;
+    ccMaterial *mat;
+    int i;
+    S *s;
+    ccDma *dp;
+    unsigned int qwc0;
+
+    qwc0 = objNum * 4 + 30;
+    dp = (ccDma *)param->layer->packetCtrl.GetWork( ( qwc0 + ( mmatNum * 14 + 2 ) ) * 16 );
+    if ( dp == 0 )
+    {
+        return;
+    }
+    dp0 = dp;
+    s = (S *)ccSpadAlloc( sizeof( S ) );
+    mat = mmat->material;
+    param->t = mat->transparency * param->transparency;
+    sceVu0MulMatrix( s->m1, param->lightNormal, *param->local_world );
+    s->m1[0][3] = s->m1[1][3] = s->m1[2][3] = 0.0f;
+    s->m1[3][0] = s->m1[3][1] = s->m1[3][2] = 0.0f;
+    dp->ul128 = 0;
+    dp->dmaTag.qwc = qwc0 - 1;
+    dp->dmaTag.id = 0x10;
+    dp->ul32[2] = 0x01000404;
+    dp->ul32[3] = 0x05000000;
+    dp[1].ul32[0] = 0;
+    dp[1].ul32[1] = 0;
+    dp[1].ul32[2] = 0x13000000;
+    dp[1].ul32[3] = 0x6c140000;
+    sceVu0CopyMatrix( (float (*)[4])&dp[2], param->local_screen );
+    sceVu0CopyMatrix( (float (*)[4])&dp[6], param->view->world_clip );
+    sceVu0CopyMatrix( (float (*)[4])&dp[10], s->m1 );
+    sceVu0CopyMatrix( (float (*)[4])&dp[14], param->lightColor );
+    sceVu0CopyVector( (float *)&dp[18], param->view->clipMin );
+    sceVu0CopyVector( (float *)&dp[19], param->view->clipMax );
+    dp[20].ul32[0] = 0;
+    dp[20].ul32[1] = 0;
+    dp[20].ul32[2] = 0;
+    dp[20].ul32[3] = 0;
+    dp[21].ul32[0] = 0;
+    dp[21].ul32[1] = boneFlag;
+    dp[21].ul32[2] = objNum;
+    dp[21].ul32[3] = *(unsigned int *)&param->t;
+    dp[22].ul32[0] = 0;
+    dp[22].ul32[1] = 0;
+    dp[22].ul32[2] = 0;
+    dp[22].ul32[3] = 0x6c000014 | ( (unsigned char)( objNum << 2 ) << 16 );
+    dp += 23;
+    sceVu0InversMatrix2( s->m0, *param->local_world );
+    for ( i = 0; i < objNum; i++ )
+    {
+        objTbl[i]->SetLWMatrix();
+        sceVu0MulMatrix( (float (*)[4])dp, s->m0, objTbl[i]->lwMatrix );
+        dp += 4;
+    }
+    dp->ul32[0] = ( (int)mc03_SetParam >> 3 ) | 0x14000000;
+    dp->ul32[1] = 0;
+    dp->ul32[2] = 0;
+    dp->ul32[3] = 0x50000006;
+    if ( param->env->blendRate == 0.0f )
+    {
+        fog = param->env->fogB + param->env->fogA * param->local_screen[3][3];
+        if ( fog < param->env->fMin )
+        {
+            fog = param->env->fMin;
+        }
+        else if ( !( fog <= param->env->fMax ) )
+        {
+            fog = param->env->fMax;
+        }
+        fogCol = param->env->fogColor;
+    }
+    else
+    {
+        ccSetFogBlendColor( fog, fogCol, param->local_screen[3][3], (int)param->prim & 0x20 );
+        param->prim |= 0x20;
+    }
+    dp[1].ul64[0] = 0x5000000000008001UL;
+    dp[1].ul64[1] = 0xeeeeeUL;
+    dp[2].ul64[0] = (unsigned long)fog << 56;
+    dp[2].ul64[1] = 0x0a;    // FOG
+    dp[3].ul64[0] = fogCol;
+    dp[3].ul64[1] = 0x3d;    // FOGCOL
+    if ( !( param->flag & CC_MODEL_BLEND ) )
+    {
+        int aref = mat->tex.texChunk ? (int)( mat->tex.texChunk->aref * param->t ) : 0;
+
+        test1 = param->test | ( (long)aref << 4 );
+    }
+    else
+    {
+        test1 = param->test;
+    }
+    if ( test1 & CC_TEST_ZTE )
+    {
+        dp[4].ul64[0] = test1;
+        dp[4].ul64[1] = 0x47;    // TEST_1
+        dp[5].ul64[0] = ccSys->zbuf_1;
+        dp[5].ul64[1] = 0x4e;    // ZBUF_1
+        dp += 6;
+    }
+    else
+    {
+        dp[4].ul64[0] = ( test1 & ~(unsigned long)0x70000 ) | 0x30000;
+        dp[4].ul64[1] = 0x47;
+        dp[5].ul64[0] = ccSys->zbuf_1 | ( 1UL << 32 );
+        dp[5].ul64[1] = 0x4e;
+        dp += 6;
+    }
+    dp[0].ul64[0] = param->alpha;
+    dp[0].ul64[1] = 0x42;    // ALPHA_1
+    if ( mat->tex.texChunk )
+    {
+        param->prim |= 0x50;
+    }
+    else
+    {
+        param->prim |= 0x40;
+    }
+    ccSetDmaTag( &dp[1].dmaTag, 0x20, &dp[2] );
+    SendUseMaterials( param->layer, &dp[1].dmaTag );
+    dp += 2;
+    matOld = 0;
+    for ( i = 0; i < mmatNum; i++ )
+    {
+        matNow = mmat[i].material;
+        dp->ul128 = 0;
+        dp->dmaTag.id = 0x10;
+        dp->ul32[2] = 0x30000000;
+        dp->ul32[3] = matNow->u & 0xfff;
+        dp[1].ul32[0] = matNow->v & 0xfff;
+        dp[1].ul32[1] = 0x3f800000;
+        dp[1].ul32[2] = 0x3f800000;
+        dp[1].ul32[3] = 0x11000000;
+        dp[2].ul32[0] = 0x64014013;
+        dp[2].ul32[1] = *(unsigned int *)&matNow->transparency;
+        dp[2].ul32[2] = 0;
+        dp[3].ul64[1] = 0xeeeeeeeeeeeeeeeeUL;
+        if ( matNow == matOld || matNow->tex.texChunk == 0 )
+        {
+            dp->dmaTag.qwc = 3;
+            dp[2].ul32[3] = 0x50000001;
+            dp[3].ul64[0] = ( (unsigned long)param->prim << 47 ) | 0x0000400000008000UL;
+            dp += 4;
+        }
+        else
+        {
+            dp->dmaTag.qwc = 8;
+            dp[2].ul32[3] = 0x50000006;
+            dp[3].ul64[0] = ( (unsigned long)param->prim << 47 ) | 0x5000400000008001UL;
+            dp[4].ul64[0] = 0;
+            dp[4].ul64[1] = 0x3f;    // TEXFLUSH
+            if ( matNow->tex.clutChunk )
+            {
+                dp[5].ul64[0] =
+                    *(unsigned long *)&matNow->tex.texChunk->tex0 | *(unsigned long *)&matNow->tex.clutChunk->tex0;
+            }
+            else
+            {
+                dp[5].ul64[0] = *(unsigned long *)&matNow->tex.texChunk->tex0;
+            }
+            dp[5].ul64[1] = 6;    // TEX0_1
+            dp[6].ul64[0] = *(unsigned long *)&matNow->tex.texChunk->tex1 | param->tex1;
+            dp[6].ul64[1] = 0x14;    // TEX1_1
+            dp[7].ul64[0] = *(unsigned long *)&matNow->tex.texChunk->miptbp1;
+            dp[7].ul64[1] = 0x34;    // MIPTBP1_1
+            dp[8].ul64[0] = *(unsigned long *)&matNow->tex.texChunk->clamp;
+            dp[8].ul64[1] = 8;    // CLAMP_1
+            dp += 9;
+        }
+        matOld = matNow;
+        dp->ul128 = 0;
+        dp->dmaTag.id = 0x30;
+        dp->dmaTag.next = (_sceDmaTag *)mmat[i].csBoneData;
+        dp->dmaTag.qwc = mmat[i].csBoneSize;
+        dp->ul32[2] = 0x11000000;
+        dp++;
+    }
+    dp->ul128 = 0;
+    dp->dmaTag.id = 0x20;
+    if ( param->t < CC_TP_OPAQUE || ( param->flag & CC_MODEL_BLEND ) ||
+         ( mat->tex.texChunk ? mat->tex.texChunk->flag & 8 : 0 ) )
+    {
+        param->layer->sort.Add( param->center[2], &dp0->dmaTag, &dp->dmaTag );
+    }
+    else
+    {
+        param->layer->AddPacketFront( &dp0->dmaTag, &dp->dmaTag );
+    }
+    ccSpadFree( s );
 }
-#endif
 
 // __sinit_libcc3d.cpp: the compiler's static initializer for this unit's globals
 
