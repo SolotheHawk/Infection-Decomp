@@ -13,13 +13,13 @@ This repository holds no game data. To build or check anything you need your own
 <!-- figures:begin status -->
 | state | functions |
 |---|---|
-| **matched** | **4,318 of 4,462 (96.77%)**, 86.82% of the code bytes |
-| byte-exact, but held back by the code rules | 25 |
-| written, not matching yet | 118 |
+| **matched** | **4,332 of 4,462 (97.09%)**, 87.25% of the code bytes |
+| byte-exact, but held back by the code rules | 24 |
+| written, not matching yet | 105 |
 | not in the build yet: waits for a parked function | 1 |
 
 With the matched code in place and retail's own bytes everywhere else, the rebuilt executable and its four overlays
-are identical to retail's. So are all 2,298 data objects defined so far.
+are identical to retail's. So are all 2,299 data objects defined so far.
 <!-- figures:end status -->
 
 The total covers the game's own code. Sony's SDK and Metrowerks' runtime library are vendor code and aren't
@@ -41,7 +41,7 @@ Two things about the count are worth knowing:
   proves the original had. They are marked in the source and may still be withdrawn.
 
 <!-- figures:begin rest -->
-Today 167 matches rest on `config/uninit/`, 30 on `config/helper-regs.tsv`, and 15 are provisional.
+Today 168 matches rest on `config/uninit/`, 30 on `config/helper-regs.tsv`, and 15 are provisional.
 <!-- figures:end rest -->
 
 ## Setup
