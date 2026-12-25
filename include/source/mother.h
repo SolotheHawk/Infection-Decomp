@@ -59,6 +59,11 @@ public:
     int GetDungeon() { return dungeon; }
     // invented name: inline accessor (WORLD_MAN::GO loads block before lastRoom and compares lastRoom first)
     int GetBlock() { return block; }
+    // invented names: retail loads the floor before the object it is passed to,
+    // and the game before the constants
+    int GetFloor() { return floor; }
+    void SetPauseFlag( int f ) { pauseFlag = f; }
+    void SetInBattleDist( float d ) { inBattleDist = d; }
     // invented name: retail loads the server before the event area's (ccCheckEventAreaNum)
     int GetServer() { return server; }
     // invented names: retail adds the frame rate to a play-time counter through inline members

@@ -394,6 +394,54 @@ public:
     int CheckWallpaper( int n ) { return dtWallpaperList[n / 32] & ( 1 << ( n % 32 ) ); }
     void SetWallpaper( int n ) { dtWallpaper = n; }
     char GetEventStatus( int n ) { return eventStatus[n]; }
+    // invented names: accessors and setters of the event script's flags and
+    // lists (retail loads saveData before the constant or the index)
+    void SetPartyMember( int n ) { partyMemberFlag |= 1 << n; }
+    void SetPartyMemberExp( int n ) { partyMemberExp |= 1 << n; }
+    void ClearPartyMemberExp( int n ) { partyMemberExp &= ~( 1 << n ); }
+    void SetMemberCall( int n ) { partyMemberCall |= 1 << n; }
+    void ClearMemberCall( int n ) { partyMemberCall &= ~( 1 << n ); }
+    int CheckMemberCall( int n ) { return partyMemberCall & ( 1 << n ); }
+    void SetMemberCallStore( int n ) { partyMemberCallStore |= 1 << n; }
+    void ClearMemberCallStore( int n ) { partyMemberCallStore &= ~( 1 << n ); }
+    void StoreMemberCall()
+    {
+        partyMemberCallStore = partyMemberCall;
+        partyMemberCall |= 0x80000000;
+    }
+    void RestoreMemberCall()
+    {
+        partyMemberCall = partyMemberCallStore;
+        partyMemberCallStore = 0;
+    }
+    int CheckMemberSave( int n ) { return partyMemberSave & ( 1 << n ); }
+    char GetWebnewsList( int n ) { return webnewsList[n]; }
+    short GetFriendship( int n ) { return spcParam[n].friendship; }
+    void SetBbsState( int t, int m, int state ) { bbsList[t][m] = state; }
+    void SetWord( int n ) { wordList[n / 32] |= 1 << ( n % 32 ); }
+    void SetGateListMark( int t, int n )
+    {
+        gateListMark[t][n / 32] |= 1 << ( n % 32 );
+    }
+    void ClearGateListMark( int t, int n )
+    {
+        gateListMark[t][n / 32] &= ~( 1 << ( n % 32 ) );
+    }
+    void SetProtectArea( int n ) { protectArea[n / 32] |= 1 << ( n % 32 ); }
+    void SetTownMove( int n ) { townMoveFlag |= 1 << n; }
+    void SetPlColor( int c ) { plcol = c; }
+    void SetEventStatus( int n, int v ) { eventStatus[n] = v; }
+    long GetEventFlag( int n ) { return eventFlag[n]; }
+    void ClearEventFlag( int g, int n ) { eventFlag[g] &= ~( (long)1 << n ); }
+    int CheckStrList( int n ) { return dtStrList[n / 32] & ( 1 << ( n % 32 ) ); }
+    int CheckBgmList( int n ) { return dtBgmList[n / 32] & ( 1 << ( n % 32 ) ); }
+    void SetEventFlag( int g, int n ) { eventFlag[g] |= (long)1 << n; }
+    void AddStrList( int n ) { dtStrList[n / 32] |= 1 << ( n % 32 ); }
+    void AddBgmList( int n ) { dtBgmList[n / 32] |= 1 << ( n % 32 ); }
+    void AddWallpaperList( int n )
+    {
+        dtWallpaperList[n / 32] |= 1 << ( n % 32 );
+    }
 };
 
 class ccSaveSys

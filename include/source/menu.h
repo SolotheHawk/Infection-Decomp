@@ -166,6 +166,15 @@ public:
     void SetPanelStatus( int s ) { panelStatus = s; }
     void SetMapStatus( int s ) { mapStatus = s; }
     void SetBgStatus( int s ) { bgStatus = s; }
+    // invented names: retail loads the menu before the constants
+    void SetInterNoiz( int n ) { interNoiz = n; }
+    void SetPlAttack( int a ) { plAttack = a; }
+    void OpenRequest( int req, int md )
+    {
+        openReqNum = req;
+        mode = md;
+        firstTime = 1;
+    }
     // invented name: draws a string into the menu's text sprite (retail loads
     // the string before the sprite)
     void ExtractKanji( char *str ) { menuKanji->Extract( str ); }

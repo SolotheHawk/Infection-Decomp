@@ -71,6 +71,8 @@ public:
     void SetEnablePhase( int ph ) { enablePhase = ph; }
     // invented name: retail loads the manager again for it (ccThEvHold)
     int GetBossEntry() { return bossEntry; }
+    // invented name: retail loads the manager and the fade before the counts
+    int GetFadeNum() { return fadeNum; }
     // invented name: retail loads the manager before the value (ccRegisterRandomNpc)
     void SetRegistNpc( int n, int code ) { registNpc[n] = code; }
     // invented names: retail loads the manager before the index (ccEntryEventMng)
@@ -485,6 +487,8 @@ struct ccDtMenu
     int CheckMenuType();
     // invented name: retail loads the menu before the constant (ccEvent::DispInfo)
     void SetExternFlag( int f ) { externFlag = f; }
+    // invented name: retail loads the menu before the constant
+    void SetOpenReqNum( int n ) { openReqNum = n; }
     short menu;                                  // 0x00
     short menuNext;                              // 0x02
     short menuStatus;                            // 0x04
