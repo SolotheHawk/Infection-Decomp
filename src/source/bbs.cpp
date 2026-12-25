@@ -1247,24 +1247,25 @@ char *ccBBSMsgObj::GetLineText( int line )
 ccBBSMsgObj::SetSaveState
 ================
 */
-#ifdef NON_MATCHING // 00404770 SetSaveState__11ccBBSMsgObjFi OPEN: 44 of 45 words, register/schedule: retail loads the bbsList index (parent and own logical index) before the store to m_read; ours stores first and loads per branch
 void ccBBSMsgObj::SetSaveState( int state )
 {
+    int thNum = m_lpParent->m_logicalindex;
+    int msgNum = m_logicalindex;
+
     m_read = state;
-    if ( state == 3 )
+    switch ( state )
     {
-        saveData->bbsList[m_lpParent->m_logicalindex][m_logicalindex] = 3;
-    }
-    else if ( state == 1 )
-    {
-        saveData->bbsList[m_lpParent->m_logicalindex][m_logicalindex] = 1;
-    }
-    else if ( state == 0 )
-    {
-        saveData->bbsList[m_lpParent->m_logicalindex][m_logicalindex] = 0;
+    case 0:
+        saveData->SetBbsState( thNum, msgNum, 0 );
+        break;
+    case 1:
+        saveData->SetBbsState( thNum, msgNum, 1 );
+        break;
+    case 3:
+        saveData->SetBbsState( thNum, msgNum, 3 );
+        break;
     }
 }
-#endif
 
 /*
 ================
