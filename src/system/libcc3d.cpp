@@ -2,6 +2,7 @@
 
 #include <math.h>
 #include "system/libcc3d.h"
+#include "system/libccs.h"
 #include "system/sysblt.h"
 #include "system/sysmem.h"
 #include "system/syshelper.h"
@@ -644,20 +645,184 @@ void ccTexChunk::SetBuffAdrs( ccBuffPos *buffPos )
 ccAnmChunk::~ccAnmChunk
 ================
 */
-#ifdef NON_MATCHING // 001373c0 __dt__10ccAnmChunkFv OPEN: not started (the empty stub already expands the member destructors)
-#include "system/libccs.h"
 ccAnmChunk::~ccAnmChunk()
 {
-    // ccAnmOmniLightCtrl *ctrl;                // v0
-    // ccAnmSpotLightCtrl *ctrl;                // v0
-    // ccAnmDirectLightCtrl *ctrl;              // v0
-    // ccAnmDistantLightCtrl *ctrl;             // v0
-    // ccAnmMatCtrl *ctrl;                      // v0
-    // ccAnmObjCtrl *ctrl;                      // v0
-    // int i;                                   // s0
-    // TODO
+    int i;
+
+    for ( i = 0; i < indexNum; i++ )
+    {
+        if ( indexTbl[i].ctrl )
+        {
+            switch ( indexTbl[i].ctrl->ccstag )
+            {
+            case 0x102:
+            {
+                ccAnmObjCtrl *ctrl = (ccAnmObjCtrl *)indexTbl[i].ctrl;
+
+                if ( ctrl->trans != 0 && ctrl->flag.trans != 1 )
+                {
+                    ccFree( ctrl->trans );
+                }
+                if ( ctrl->rot != 0 && ctrl->flag.rot != 1 )
+                {
+                    ccFree( ctrl->rot );
+                }
+                if ( ctrl->scale != 0 && ctrl->flag.scale != 1 )
+                {
+                    ccFree( ctrl->scale );
+                }
+                if ( ctrl->tp != 0 && ctrl->flag.tp != 1 )
+                {
+                    ccFree( ctrl->tp );
+                }
+                delete ctrl;
+                break;
+            }
+            case 0x202:
+            {
+                ccAnmMatCtrl *ctrl = (ccAnmMatCtrl *)indexTbl[i].ctrl;
+
+                if ( ctrl->upos != 0 && ctrl->flag.upos != 1 )
+                {
+                    ccFree( ctrl->upos );
+                }
+                if ( ctrl->vpos != 0 && ctrl->flag.vpos != 1 )
+                {
+                    ccFree( ctrl->vpos );
+                }
+                delete ctrl;
+                break;
+            }
+            case 0x603:
+            {
+                ccAnmDistantLightCtrl *ctrl = (ccAnmDistantLightCtrl *)indexTbl[i].ctrl;
+
+                if ( ctrl->rot != 0 && ctrl->flag.rot != 1 )
+                {
+                    ccFree( ctrl->rot );
+                }
+                if ( ctrl->color != 0 && ctrl->flag.color != 1 )
+                {
+                    ccFree( ctrl->color );
+                }
+                if ( ctrl->intensity != 0 && ctrl->flag.intensity != 1 )
+                {
+                    ccFree( ctrl->intensity );
+                }
+                delete ctrl;
+                break;
+            }
+            case 0x605:
+            {
+                ccAnmDirectLightCtrl *ctrl = (ccAnmDirectLightCtrl *)indexTbl[i].ctrl;
+
+                if ( ctrl->trans != 0 && ctrl->flag.trans != 1 )
+                {
+                    ccFree( ctrl->trans );
+                }
+                if ( ctrl->rot != 0 && ctrl->flag.rot != 1 )
+                {
+                    ccFree( ctrl->rot );
+                }
+                if ( ctrl->color != 0 && ctrl->flag.color != 1 )
+                {
+                    ccFree( ctrl->color );
+                }
+                if ( ctrl->intensity != 0 && ctrl->flag.intensity != 1 )
+                {
+                    ccFree( ctrl->intensity );
+                }
+                if ( ctrl->farDownStart != 0 && ctrl->flag.farDownStart != 1 )
+                {
+                    ccFree( ctrl->farDownStart );
+                }
+                if ( ctrl->farDownEnd != 0 && ctrl->flag.farDownEnd != 1 )
+                {
+                    ccFree( ctrl->farDownEnd );
+                }
+                if ( ctrl->hotSpot != 0 && ctrl->flag.hotSpot != 1 )
+                {
+                    ccFree( ctrl->hotSpot );
+                }
+                if ( ctrl->fallOff != 0 && ctrl->flag.fallOff != 1 )
+                {
+                    ccFree( ctrl->fallOff );
+                }
+                delete ctrl;
+                break;
+            }
+            case 0x607:
+            {
+                ccAnmSpotLightCtrl *ctrl = (ccAnmSpotLightCtrl *)indexTbl[i].ctrl;
+
+                if ( ctrl->trans != 0 && ctrl->flag.trans != 1 )
+                {
+                    ccFree( ctrl->trans );
+                }
+                if ( ctrl->rot != 0 && ctrl->flag.rot != 1 )
+                {
+                    ccFree( ctrl->rot );
+                }
+                if ( ctrl->color != 0 && ctrl->flag.color != 1 )
+                {
+                    ccFree( ctrl->color );
+                }
+                if ( ctrl->intensity != 0 && ctrl->flag.intensity != 1 )
+                {
+                    ccFree( ctrl->intensity );
+                }
+                if ( ctrl->farDownStart != 0 && ctrl->flag.farDownStart != 1 )
+                {
+                    ccFree( ctrl->farDownStart );
+                }
+                if ( ctrl->farDownEnd != 0 && ctrl->flag.farDownEnd != 1 )
+                {
+                    ccFree( ctrl->farDownEnd );
+                }
+                if ( ctrl->hotSpot != 0 && ctrl->flag.hotSpot != 1 )
+                {
+                    ccFree( ctrl->hotSpot );
+                }
+                if ( ctrl->fallOff != 0 && ctrl->flag.fallOff != 1 )
+                {
+                    ccFree( ctrl->fallOff );
+                }
+                delete ctrl;
+                break;
+            }
+            case 0x609:
+            {
+                ccAnmOmniLightCtrl *ctrl = (ccAnmOmniLightCtrl *)indexTbl[i].ctrl;
+
+                if ( ctrl->trans != 0 && ctrl->flag.trans != 1 )
+                {
+                    ccFree( ctrl->trans );
+                }
+                if ( ctrl->color != 0 && ctrl->flag.color != 1 )
+                {
+                    ccFree( ctrl->color );
+                }
+                if ( ctrl->intensity != 0 && ctrl->flag.intensity != 1 )
+                {
+                    ccFree( ctrl->intensity );
+                }
+                if ( ctrl->farDownStart != 0 && ctrl->flag.farDownStart != 1 )
+                {
+                    ccFree( ctrl->farDownStart );
+                }
+                if ( ctrl->farDownEnd != 0 && ctrl->flag.farDownEnd != 1 )
+                {
+                    ccFree( ctrl->farDownEnd );
+                }
+                delete ctrl;
+                break;
+            }
+            }
+        }
+    }
+    ccFree( indexTbl );
+    ccFree( parentTbl );
 }
-#endif
 
 /*
 ================
