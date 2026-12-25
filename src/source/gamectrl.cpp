@@ -88,7 +88,6 @@ static inline float ccGetInBattleDist( ccGame *g )
 ccThGameCtrl
 ================
 */
-#ifdef NON_MATCHING // 00517800 ccThGameCtrl__FP6ccTscb OPEN: 9 of 1211 words, register/schedule: tscbG and the game-over loop counter swap s0 and s1. One `int i` shared by the two party loops of the game-over block is exact, but retail records two; `lines` shows the same statements
 void ccThGameCtrl( ccTscb *tsm )
 {
     int cmndNum;
@@ -97,7 +96,6 @@ void ccThGameCtrl( ccTscb *tsm )
     int startCnt;
     int pow;
     int powOld;
-    ccTscb *tscbG;
     ccCharBaseParam *b;
     int ib;
     int an;
@@ -169,12 +167,13 @@ void ccThGameCtrl( ccTscb *tsm )
             ccChat->CloseChat();
             ccChangeCmndTarget( 0 );
             ccSndGameOver();
-            tscbG = ccStartThread( (void (*)( void * ))ccThGameOver, 33, 2048 );
+            int i;
+            ccTscb *tscbG = ccStartThread( (void (*)( void * ))ccThGameOver, 33, 2048 );
             tscbG->SetParam( 0, 0 );
             game->SetStatus( 6 );
             while ( tscbG->GetParam( 0 ) <= 0 )
             {
-                for ( int i = 0; i < 5; i++ )
+                for ( i = 0; i < 5; i++ )
                 {
                     ccSpcChar *ch = ccSpcManager.registry[i].charPtr;
 
@@ -589,7 +588,6 @@ void ccThGameCtrl( ccTscb *tsm )
         }
     }
 }
-#endif
 
 /*
 ================
