@@ -6460,32 +6460,31 @@ void ccMenuCtrl::ChatMenu2()
 ccMenuCtrl::ChatMenu3
 ================
 */
-#ifdef NON_MATCHING // 0052c0b0 ChatMenu3__10ccMenuCtrlFv OPEN: 35 of 652 words, register/schedule: the member loop's index, the list pointer, the order's member and the skill's registers
 void ccMenuCtrl::ChatMenu3()
 {
-    ccMenuList *ml;                          // s0
-    char str[177];                           // sp+112
-    ccChar * clist[16];                      // sp+304
-    float pos[4];                            // sp+368
-    float pos0[4];                           // sp+384
-    float pos1[4];                           // sp+400
-    ccMsgData m;                             // sp+416
-    float dist;                              // sp+448
-    char *strc;                              // s0
-    ccChar *cmndt;                           // v0
-    ccSkillParam *spm;                       // s1
-    ccCondition *con;                        // v0
-    ccChar *cmndc;                           // v0
-    ccChar *cmnd;                            // v0
-    int y;                                   // s1
-    int i;                                   // v0
-
+    ccMenuList *ml;
+    char str[177];
+    ccChar * clist[16];
+    float pos[4];
+    float pos0[4];
+    float pos1[4];
+    ccMsgData m;
+    float dist;
+    char *strc;
+    // the debug info records it and nothing reads it
+    ccChar *cmndt = 0;
+    ccSkillParam *spm;
+    ccCondition *con;
+    ccChar *cmndc;
+    ccChar *cmnd;
+    int y;
+    int i;
     ml = &menuList[menu];
     y = 0;
     cmnd = 0;
     for ( i = 1; i < 3; i++ )
     {
-        cmnd = ccPartyManager.memberChar[i];
+        cmnd = ccGetPartyChar( i );
         if ( cmnd )
         {
             if ( chatMember == y )
@@ -6504,8 +6503,7 @@ void ccMenuCtrl::ChatMenu3()
     {
         for ( i = 0; i < 3; i++ )
         {
-            ccChar *cmndc = ccPartyManager.memberChar[i];
-            if ( cmndc )
+            if ( ( cmndc = ccGetPartyChar( i ) ) != 0 )
             {
                 con = &cmndc->condition;
                 if ( chatSkill == 180 )
@@ -6595,29 +6593,29 @@ void ccMenuCtrl::ChatMenu3()
             sceVu0CopyVector( pos0, cmndTarget->posP );
             if ( cmndTarget->base->type & 6 )
             {
-                cmndt = cmndPcRoot;
+                cmndc = cmndPcRoot;
             }
             else if ( cmndTarget->base->type & 0xe0 )
             {
-                cmndt = cmndEneRoot;
+                cmndc = cmndEneRoot;
             }
             else
             {
-                cmndt = cmndObjRoot;
+                cmndc = cmndObjRoot;
             }
             i = 0;
-            for ( ; cmndt; cmndt = ccNextCmnd( cmndt ) )
+            for ( ; cmndc; cmndc = ccNextCmnd( cmndc ) )
             {
-                if ( cmndt != cmndTarget && !cmndt->condition.dead )
+                if ( cmndc != cmndTarget && !cmndc->condition.dead )
                 {
-                    sceVu0CopyVector( pos1, cmndt->posP );
+                    sceVu0CopyVector( pos1, cmndc->posP );
                     sceVu0SubVector( pos1, pos1, pos0 );
                     pos1[2] = 0.0f;
                     pos1[3] = 1.0f;
                     dist = sqrtf( sceVu0InnerProduct( pos1, pos1 ) );
-                    if ( dist <= spm->targetRange + cmndt->base->width )
+                    if ( dist <= spm->targetRange + cmndc->GetBaseParam()->width )
                     {
-                        subTarget[i] = cmndt;
+                        subTarget[i] = cmndc;
                         i++;
                         if ( i >= 16 )
                         {
@@ -6707,7 +6705,6 @@ void ccMenuCtrl::ChatMenu3()
         ccMsg->DispMsg( &m, 0 );
     }
 }
-#endif
 
 /*
 ================
