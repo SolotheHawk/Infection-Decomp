@@ -28,6 +28,12 @@ static inline void SetActiveView( ccCam const &cam )
     ccLayer::active->view->SetView( cam, 0 );
 }
 
+// invented name: 1 when a count of new items isn't empty (retail inlines it)
+static inline int HasNew( int num )
+{
+    return num <= 0 ? 0 : 1;
+}
+
 /*
 ================
 Desktop_control::Desktop_control
@@ -263,18 +269,17 @@ void Desktop_control::AddAllList()
 Desktop_control::NewIconDraw
 ================
 */
-#ifdef NON_MATCHING // 004020c0 NewIconDraw__15Desktop_controlFv
 void Desktop_control::NewIconDraw()
 {
-    int tc1;
-    int tc0;
-    int Tmpcolor;
-    int tp2;
-    int tp1;
-    int tp0;
-    unsigned int color;
-    float IconMat[4][4];
     float IconRot[4];
+    float IconMat[4][4];
+    unsigned int color;
+    int tp0;
+    int tp1;
+    int tp2;
+    int Tmpcolor;
+    int tc0;
+    int tc1;
 
     ccVu0ClearVector( IconRot );
     sceVu0UnitMatrix( IconMat );
@@ -296,10 +301,10 @@ void Desktop_control::NewIconDraw()
             IconY = 0.0f;
             tmpIrot = 0.0f;
             TmpCou = 126;
-            if ( fl == 2 )
-            {
-                fl = 0;
-            }
+        }
+        if ( fl == 2 )
+        {
+            fl = 0;
         }
     }
     else
@@ -326,19 +331,18 @@ void Desktop_control::NewIconDraw()
     tp1 = 255 - Tmpcolor;
     color = ( tp1 << 8 ) | 0xff0000 | tp1;
     ccDrawEnv::active->SetFogBlend( 90.0f, color );
-    if ( Mailer->NewMailNum > 0 )
+    if ( HasNew( Mailer->NewMailNum ) )
     {
         NewIcon->SetMatrix_PosRotXYZ( IconPos[0], IconRot );
         NewIcon->Draw();
     }
-    if ( weber->NewWebNum > 0 )
+    if ( HasNew( weber->NewWebNum ) )
     {
         NewIcon->SetMatrix_PosRotXYZ( IconPos[1], IconRot );
         NewIcon->Draw();
     }
     ccDrawEnv::active->ResetFogBlend();
 }
-#endif
 
 /*
 ================
