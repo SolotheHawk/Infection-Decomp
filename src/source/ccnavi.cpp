@@ -1158,6 +1158,7 @@ int ccNavi::MakeBeaconTbl( ccPath *tbl, short *bp, int gx, int gy )
 ccNavi::SetBeacon
 ================
 */
+#ifdef NON_MATCHING // 00515470 SetBeacon__6ccNaviFP6ccPath MATCH-PENDING: R17, byte-exact only with a switch on i to leave the copy loop; retail's line table has the load and the test on one line and the jump back two lines on, which leaves no room for it. eventSub and ccEventFlagSet have the same branch out and jump back
 int ccNavi::SetBeacon( ccPath *tbl )
 {
     int n;
@@ -1176,7 +1177,7 @@ int ccNavi::SetBeacon( ccPath *tbl )
         beacon.pos[n].y = tbl->pos[i].y;
         n++;
         i = tbl->pos[i].next;
-        // the end of the path: retail leaves the loop by a branch and a jump back, the shape of a switch here
+        // a stand-in for the original's way out of the loop
         switch ( i )
         {
         case 255:
@@ -1194,6 +1195,7 @@ int ccNavi::SetBeacon( ccPath *tbl )
     }
     return n;
 }
+#endif
 
 /*
 ================
@@ -1358,60 +1360,10 @@ void ccNavi::CheckBeaconPos2D( float *p, int n )
 SetPathFindingMap
 ================
 */
-#ifdef NON_MATCHING // 00515aa0 SetPathFindingMap__Fv OPEN: 1 of 163 words, register/schedule: the first add of the sum takes the left and down terms the other way round
-// invented names: one test per neighbour (retail expands four such blocks, each with its own bounds test, and adds
-// their results at the end)
-static inline int SideUp( unsigned char *t, int x, int y )
-{
-    if ( y - 1 < 0 )
-    {
-        return 0;
-    }
-    if ( t[x * 256 + y - 1] != 0 && t[x * 256 + y - 1] != 4 )
-    {
-        return 1;
-    }
-    return 0;
-}
-static inline int SideRight( unsigned char *t, int x, int y )
-{
-    if ( x + 1 > 255 )
-    {
-        return 0;
-    }
-    if ( t[( x + 1 ) * 256 + y] != 0 && t[( x + 1 ) * 256 + y] != 4 )
-    {
-        return 2;
-    }
-    return 0;
-}
-static inline int SideDown( unsigned char *t, int x, int y )
-{
-    if ( y + 1 > 255 )
-    {
-        return 0;
-    }
-    if ( t[x * 256 + y + 1] != 0 && t[x * 256 + y + 1] != 4 )
-    {
-        return 4;
-    }
-    return 0;
-}
-static inline int SideLeft( unsigned char *t, int x, int y )
-{
-    if ( x - 1 < 0 )
-    {
-        return 0;
-    }
-    if ( t[( x - 1 ) * 256 + y] != 0 && t[( x - 1 ) * 256 + y] != 4 )
-    {
-        return 8;
-    }
-    return 0;
-}
 void SetPathFindingMap()
 {
     int mm[4];
+    int side[4];    // invented name: what lies to each side, one bit each (held in registers, so the debug info has none)
     unsigned char *t;
     int x;
     int y;
@@ -1437,8 +1389,71 @@ void SetPathFindingMap()
                     a = t[x * 256 + y];
                     if ( a != 0 && a != 4 )
                     {
-                        buf[x * 256 + y] = SideDown( t, x, y ) + SideLeft( t, x, y ) + SideRight( t, x, y )
-                            + SideUp( t, x, y );
+                        if ( y - 1 < 0 )
+                        {
+                            side[0] = 0;
+                        }
+                        else
+                        {
+                            a = t[x * 256 + y - 1];
+                            if ( a != 0 && a != 4 )
+                            {
+                                side[0] = 1;
+                            }
+                            else
+                            {
+                                side[0] = 0;
+                            }
+                        }
+                        if ( x + 1 > 255 )
+                        {
+                            side[1] = 0;
+                        }
+                        else
+                        {
+                            a = t[( x + 1 ) * 256 + y];
+                            if ( a != 0 && a != 4 )
+                            {
+                                side[1] = 2;
+                            }
+                            else
+                            {
+                                side[1] = 0;
+                            }
+                        }
+                        if ( y + 1 > 255 )
+                        {
+                            side[2] = 0;
+                        }
+                        else
+                        {
+                            a = t[x * 256 + y + 1];
+                            if ( a != 0 && a != 4 )
+                            {
+                                side[2] = 4;
+                            }
+                            else
+                            {
+                                side[2] = 0;
+                            }
+                        }
+                        if ( x - 1 < 0 )
+                        {
+                            side[3] = 0;
+                        }
+                        else
+                        {
+                            a = t[( x - 1 ) * 256 + y];
+                            if ( a != 0 && a != 4 )
+                            {
+                                side[3] = 8;
+                            }
+                            else
+                            {
+                                side[3] = 0;
+                            }
+                        }
+                        buf[x * 256 + y] = side[3] + side[2] + side[1] + side[0];
                     }
                 }
             }
@@ -1446,5 +1461,4 @@ void SetPathFindingMap()
         }
     }
 }
-#endif
 
