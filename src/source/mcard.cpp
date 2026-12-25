@@ -101,7 +101,8 @@ int ccMcard::getInfo( int portNum, int slot )
     info = &port[portNum];
     while ( 1 )
     {
-        if ( !sceMcGetInfo( portNum, slot, &info->type, &info->free, &info->format ) )
+        ret = sceMcGetInfo( portNum, slot, &info->type, &info->free, &info->format );
+        if ( !ret )
         {
             while ( !sceMcSync( 1, 0, &info->result ) )
             {
@@ -116,7 +117,8 @@ int ccMcard::getInfo( int portNum, int slot )
             }
             continue;
         }
-        if ( !sceMcGetInfo( portNum, slot, &info2.type, &info2.free, &info2.format ) )
+        ret = sceMcGetInfo( portNum, slot, &info2.type, &info2.free, &info2.format );
+        if ( !ret )
         {
             while ( !sceMcSync( 1, 0, &info2.result ) )
             {
@@ -147,8 +149,9 @@ ccMcard::Format
 */
 int ccMcard::Format( int portNum, int slot )
 {
-    int errCode;
-    int i;
+    // the debug info records these two; nothing reads them
+    int errCode = 0;
+    int i = 0;
     int result;
 
     sceMcFormat( portNum, slot );
@@ -168,28 +171,175 @@ int ccMcard::Format( int portNum, int slot )
 ccMcard::MakeDir
 ================
 */
-#ifdef NON_MATCHING // 001659b0 MakeDir__7ccMcardFii
+#ifdef NON_MATCHING // 001659b0 MakeDir__7ccMcardFii OPEN: 4 of 519 words, register/schedule: at strcpy/strcat( path, table[...] ) retail forms a0 before loading the string into a1; DataWrite's other string calls match
 int ccMcard::MakeDir( int portNum, int slot )
 {
-    ccSaveData *dummyData;                   // s1
-    int dataSiz;                             // s2
-    int dataOfs;                             // v0
-    int *buf;                                // s1
-    sceCdlFILE fp[3];                        // sp+400
-    unsigned int lsn;                        // s6
-    ccSaveDataInfo *info;                    // v0
-    int errCode;                             // v0
-    int dummyBuf;                            // v0
-    int size;                                // v0
-    char writeFile[64];                      // sp+336
-    char openFile[64];                       // sp+272
-    int i;                                   // s0
-    char iconsysname[64];                    // sp+208
-    char fname[64];                          // sp+144
-    int result;                              // sp+524
-    int ret;                                 // sp+520
-    int fd;                                  // sp+516
-    // TODO
+    int fd;
+    int ret;
+    int result;
+    char fname[64];
+    char iconsysname[64];
+    int i;
+    char openFile[64];
+    char writeFile[64];
+    int size;
+    int dummyBuf;
+    // the debug info records it; nothing reads it
+    int errCode = 0;
+    ccSaveDataInfo *info;
+    unsigned int lsn;
+    sceCdlFILE fp[3];
+    int *buf;
+    int dataOfs;
+    int dataSiz;
+    ccSaveData *dummyData;
+
+    strcpy( dirName, mcDirName[volumeNum - 1] );
+    strcpy( fname, dirName );
+    ret = sceMcMkdir( portNum, 0, fname );
+    while ( !sceMcSync( 1, 0, &result ) )
+    {
+        ccBreathThread( 1 );
+    }
+    if ( result != 0 && result != -4 )
+    {
+        return MCERR_MKDIR;
+    }
+    strcpy( iconsysname, fname );
+    strcat( iconsysname, "/icon.sys" );
+    fd = sceMcOpen( portNum, 0, iconsysname, 0x203 );
+    while ( !sceMcSync( 1, 0, &fd ) )
+    {
+        ccBreathThread( 1 );
+    }
+    if ( fd < 0 )
+    {
+        return MCERR_MKDIR;
+    }
+    memset( &ccMc->icon, 0, sizeof( ccMc->icon ) );
+    strcpy( (char *)ccMc->icon.Head, "PS2D" );
+    strcpy( (char *)ccMc->icon.TitleName, mcTitleName[volumeNum - 1] );
+    ccMc->icon.OffsLF = 10;
+    ccMc->icon.TransRate = 0x60;
+    memcpy( ccMc->icon.BgColor, bgcolor, sizeof( bgcolor ) );
+    memcpy( ccMc->icon.LightDir, lightdir, sizeof( lightdir ) );
+    memcpy( ccMc->icon.LightColor, lightcol, sizeof( lightcol ) );
+    memcpy( ccMc->icon.Ambient, ambient, sizeof( ambient ) );
+    strcpy( (char *)ccMc->icon.FnameView, iconName[( volumeNum - 1 ) * 3] );
+    strcpy( (char *)ccMc->icon.FnameCopy, iconName[( volumeNum - 1 ) * 3 + 1] );
+    strcpy( (char *)ccMc->icon.FnameDel, iconName[( volumeNum - 1 ) * 3 + 2] );
+    ret = sceMcWrite( fd, &ccMc->icon, sizeof( ccMc->icon ) );
+    while ( !sceMcSync( 1, 0, &ret ) )
+    {
+        ccBreathThread( 1 );
+    }
+    if ( ret <= 0 )
+    {
+        return MCERR_MKDIR;
+    }
+    sceMcClose( fd );
+    while ( !sceMcSync( 1, 0, &ret ) )
+    {
+        ccBreathThread( 1 );
+    }
+    if ( ret != 0 )
+    {
+        return MCERR_MKDIR;
+    }
+
+    strcpy( openFile, "\\DATA\\ICON.BIN;1" );
+    while ( !sceCdSearchFile( &fp[0], openFile ) )
+    {
+    }
+    for ( i = 0; i < 3; i++ )
+    {
+        dataOfs = iconBinTbl[( volumeNum - 1 ) * 3 + i][0];
+        dataSiz = iconBinTbl[( volumeNum - 1 ) * 3 + i][1];
+        lsn = fp[0].lsn + ( dataOfs + 2047 ) / 2048;
+        size = ( dataSiz + 2047 ) / 2048;
+        dummyBuf = ( dataSiz + 2047 ) & ~2047;
+        buf = (int *)ccMallocB( dummyBuf );
+        ccCd->Read2( lsn, size, buf );
+        strcpy( dirName, mcDirName[volumeNum - 1] );
+        strcpy( writeFile, dirName );
+        strcat( writeFile, "/" );
+        strcat( writeFile, iconName[( volumeNum - 1 ) * 3 + i] );
+        ret = sceMcOpen( portNum, 0, writeFile, 0x203 );
+        if ( !ret )
+        {
+            while ( !sceMcSync( 1, 0, &fd ) )
+            {
+                ccBreathThread( 1 );
+            }
+            if ( fd >= 0 )
+            {
+                sceMcWrite( fd, buf, dataSiz );
+                sceMcFlush( fd );
+                while ( !sceMcSync( 1, 0, &result ) )
+                {
+                    ccBreathThread( 1 );
+                }
+                if ( result < 0 )
+                {
+                    errorCheck( 1, result );
+                    ccFree( buf );
+                    return MCERR_MKDIR;
+                }
+                ret = sceMcClose( fd );
+                if ( !ret )
+                {
+                    while ( !sceMcSync( 1, 0, &result ) )
+                    {
+                        ccBreathThread( 1 );
+                    }
+                    if ( result < 0 )
+                    {
+                        errorCheck( 5, result );
+                        ccFree( buf );
+                        return MCERR_MKDIR;
+                    }
+                }
+                else
+                {
+                    errorCheck( 4, ret );
+                    ccFree( buf );
+                    return MCERR_MKDIR;
+                }
+            }
+            else
+            {
+                errorCheck( 2, fd );
+                ccFree( buf );
+                return MCERR_MKDIR;
+            }
+        }
+        else
+        {
+            errorCheck( 2, ret );
+            ccFree( buf );
+            return MCERR_MKDIR;
+        }
+        ccFree( buf );
+    }
+
+    dummyData = (ccSaveData *)ccMalloc( sizeof( ccSaveData ) );
+    for ( i = 0; i < 12; i++ )
+    {
+        ret = DataWrite( portNum, slot, i, dummyData, sizeof( ccSaveData ) );
+        if ( ret == MCERR_WRITE )
+        {
+            ccFree( dummyData );
+            return ret;
+        }
+    }
+    ccFree( dummyData );
+    info = saveSys->GetInfo( 0 );
+    ret = SaveSys( portNum, slot, info, sizeof( saveSys->info ) );
+    if ( ret == MCERR_WRITE )
+    {
+        return ret;
+    }
+    return 0;
 }
 #endif
 
