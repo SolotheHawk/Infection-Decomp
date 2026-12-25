@@ -10492,29 +10492,27 @@ static inline short ccGetMaxSP( ccChar *c )
 ccMenuCtrl::StatusMenuDisp
 ================
 */
-#ifdef NON_MATCHING // 005362d0 StatusMenuDisp__10ccMenuCtrlFv OPEN: 39 of 805 words, register/schedule: the member loop's index and the character's registers
 void ccMenuCtrl::StatusMenuDisp()
 {
-    ccMenuList *ml;                          // s2
-    ccChar *cmnd;                            // v0
-    short *sl;                               // v0
-    int w;                                   // v0
-    ccEquipmentParam *eqp;                   // s6
-    ccEquipment *equip;                      // s3
-    ccSpcParam *b;                           // v0
-    int n1;                                  // v0
-    int n0;                                  // s5
-    int y;                                   // s4
-    int x;                                   // s0
-    int cnum;                                // s5
-    int i;                                   // s3
-    char str[177];                           // sp+144
-    short sklist[40];                        // sp+336
-
+    ccMenuList *ml;
+    char str[177];
+    int i;
+    int cnum;
+    int x;
+    int y;
+    int n0;
+    int n1;
+    ccChar *cmnd;
+    ccSpcParam *b;
+    ccEquipment *equip;
+    ccEquipmentParam *eqp;
+    int w;
+    short sklist[40];
+    short *sl;
     ml = &menuList[menu];
     for ( i = 0, y = 0; i < 3; i++ )
     {
-        cmnd = ccPartyManager.memberChar[i];
+        cmnd = ccGetPartyChar( i );
         if ( cmnd )
         {
             if ( y == ml->page )
@@ -10676,7 +10674,7 @@ void ccMenuCtrl::StatusMenuDisp()
         sklist[i * 2 + 1] = 7;
     }
     SkillDisp( 220.0f, 30.0f, sklist );
-    BeffDisp( 220.0f, 196.0f, &cmnd->condition, 0 );
+    BeffDisp( 220.0f, 196.0f, ccGetCondition( cmnd ), 0 );
     ParameterDisp( 40.0f, 270.0f, &b->real.battleAbility, 0,
                    &b->real.attribute, 0, &b->real.tolerance, 0 );
     x = 256;
@@ -10738,7 +10736,6 @@ void ccMenuCtrl::StatusMenuDisp()
     }
     menuWindow->DispSelectCursol( x, y, n0, ml->sy + n1 * 10, alpha, 3 );
 }
-#endif
 
 static void ccEquipChangeMenuSub( int spcNum, ccCondition *con,
                                   ccCharParamElement *real, short *sklist,
