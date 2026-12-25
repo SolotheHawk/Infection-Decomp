@@ -489,17 +489,14 @@ void ccMenuWindow::DispSquare( int w, int h, char *str )
     x = dx;
     y = dy;
     SetType( 1 );
-    char uc[5] = { 2, 6, 0, 3, -1 };
-    uc[2] = w;
+    char uc[5] = { 2, 6, w, 3, -1 };
     DispLine( 1, 0, uc );
     if ( h > 0 )
     {
-        char mc[5] = { 8, 1, 0, 9, -1 };
-        mc[2] = w;
+        char mc[5] = { 8, 1, w, 9, -1 };
         DispLine( 3, h, mc );
     }
-    char bc[5] = { 4, 7, 0, 5, -1 };
-    bc[2] = w;
+    char bc[5] = { 4, 7, w, 5, -1 };
     DispLine( 2, 0, bc );
     if ( str )
     {
@@ -524,12 +521,10 @@ void ccMenuWindow::DispSquareName( int w, int h )
     dy += 20.0f;
     if ( h > 0 )
     {
-        char mc[5] = { 8, 1, 0, 9, -1 };
-        mc[2] = w;
+        char mc[5] = { 8, 1, w, 9, -1 };
         DispLine( 3, h + 1, mc );
     }
-    char bc[5] = { 4, 7, 0, 5, -1 };
-    bc[2] = w;
+    char bc[5] = { 4, 7, w, 5, -1 };
     DispLine( 2, 0, bc );
     SetPos( x, y );
     // line type 5 takes the width where the others take the string
@@ -636,12 +631,10 @@ void ccMenuWindow::DispSquareTag( int w, int h, int n, int m, int sn )
     SetDrawSize( 14.0f, 16.0f );
     if ( h > 0 )
     {
-        char mc[5] = { 8, 1, 0, 9, -1 };
-        mc[2] = w;
+        char mc[5] = { 8, 1, w, 9, -1 };
         DispLine( 3, h, mc );
     }
-    char bc[5] = { 4, 7, 0, 5, -1 };
-    bc[2] = w;
+    char bc[5] = { 4, 7, w, 5, -1 };
     DispLine( 2, 0, bc );
 }
 
@@ -650,7 +643,6 @@ void ccMenuWindow::DispSquareTag( int w, int h, int n, int m, int sn )
 ccMenuWindow::DispSquareW2
 ================
 */
-#ifdef NON_MATCHING // 001b9160 DispSquareW2__12ccMenuWindowFiiiPc OPEN: 125 of 125 words, inline: retail expands DispSquare here; -inline auto does not take the body as written
 void ccMenuWindow::DispSquareW2( int w0, int w1, int h, char *str )
 {
     float x;
@@ -660,30 +652,22 @@ void ccMenuWindow::DispSquareW2( int w0, int w1, int h, char *str )
     y = dy;
     DispSquare( w0 + w1 + 1, h, str );
     SetPos( x, y );
-    char uc[6] = { 0, 0, 10, 0, 0, -1 };
-    uc[1] = w0 + 1;
-    uc[4] = w1 + 1;
+    char uc[6] = { 0, w0 + 1, 10, 0, w1 + 1, -1 };
     DispLine( 1, 0, uc );
     if ( h > 0 )
     {
-        char mc[6] = { 0, 0, 22, 0, 0, -1 };
-        mc[1] = w0 + 1;
-        mc[4] = w1 + 1;
+        char mc[6] = { 0, w0 + 1, 22, 0, w1 + 1, -1 };
         DispLine( 3, h, mc );
     }
-    char bc[6] = { 0, 0, 18, 0, 0, -1 };
-    bc[1] = w0 + 1;
-    bc[4] = w1 + 1;
+    char bc[6] = { 0, w0 + 1, 18, 0, w1 + 1, -1 };
     DispLine( 2, 0, bc );
 }
-#endif
 
 /*
 ================
 ccMenuWindow::DispSquareSB
 ================
 */
-#ifdef NON_MATCHING // 001b9360 DispSquareSB__12ccMenuWindowFiiiiiPc OPEN: 91 of 90 words, inline: retail expands DispSquare here; -inline auto does not take the body as written
 void ccMenuWindow::DispSquareSB( int w, int h, int n0, int n1, int, char *str )
 {
     float x;
@@ -695,7 +679,6 @@ void ccMenuWindow::DispSquareSB( int w, int h, int n0, int n1, int, char *str )
     SetPos( x, y );
     DispScrollBar( w + 1, h, n0, n1 );
 }
-#endif
 
 /*
 ================
