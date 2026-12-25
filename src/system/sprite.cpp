@@ -306,7 +306,7 @@ void ccSprite::MakePacket( int code, int t )
 ccSprite::MakePacketStr
 ================
 */
-#ifdef NON_MATCHING // 0015aed0 MakePacketStr__8ccSpriteFPci OPEN: 70 of 1145 words, register: l and p take s1 and s3 the other way round
+#ifdef NON_MATCHING // 0015aed0 MakePacketStr__8ccSpriteFPci OPEN: 70 of 1145 words, register: l and p take s1 and s3 the other way round. The debug info has l and s in v0, as results of inline functions: with l = GetLayer() and s = (S *)ccSpadAlloc( sizeof( S ) ) every recorded local agrees, in either declaration order, but the saved registers rotate (481 words)
 void ccSprite::MakePacketStr( char *str, int t )
 {
     int i;
