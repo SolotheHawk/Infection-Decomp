@@ -861,32 +861,42 @@ void ccThStaffRollLine::ClearLink()
 ccThStaffRollLine::StopChar
 ================
 */
-#ifdef NON_MATCHING // 00413d50 StopChar__17ccThStaffRollLineFi OPEN: 60 of 64 words, control flow: the goto-to-found shape lands a branch elsewhere (retail +0x84, compiled +0x70)
 void ccThStaffRollLine::StopChar( int n )
 {
-    int idx;
-    int k;
-    while ( n != 0 )
+    int exitNum;
+    int index;
+    int tblNum;
+    char *tbl;
+
+    while ( n-- )
     {
-        k = 44;
-        while ( k != 0 )
+        exitNum = 44;
+        tbl = m_stopFlgTbl;
+        tblNum = 44;
+        for ( ;; )
         {
-            idx = abs( rand() % 44 );
-            k--;
-            if ( m_stopFlgTbl[idx] != 1 )
+            if ( !exitNum-- )
             {
-                goto found;
+                break;
+            }
+            index = abs( rand() % tblNum );
+            if ( tbl[index] == 1 )
+            {
+                continue;
+            }
+            goto found;
+        }
+        for ( index = 0; index < tblNum; index++ )
+        {
+            if ( tbl[index] == 0 )
+            {
+                break;
             }
         }
-        for ( idx = 0; idx < 44 && m_stopFlgTbl[idx] != 0; idx++ )
-        {
-        }
-    found:
-        m_stopFlgTbl[idx] = 1;
-        n--;
+found:
+        tbl[index] = 1;
     }
 }
-#endif
 
 /*
 ================
