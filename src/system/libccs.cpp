@@ -891,7 +891,7 @@ static void ConvALCNum_Camera( ccStreamReader *readPtr, unsigned char * &dataPtr
 ConvALCNum_ModelVertex
 ================
 */
-#ifdef NON_MATCHING // 00144b60 ConvALCNum_ModelVertex__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUi OPEN: 11 of 101 words, register/schedule: the key search registers as in ConvALCNum_Obj, and retail keeps i in s4 and the group count in s5 (ours swapped); lines: three one-line statements of retail are two of ours
+#ifdef NON_MATCHING // 00144b60 ConvALCNum_ModelVertex__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUi OPEN: 9 of 101 words, register/schedule: the key search registers as in ConvALCNum_Obj, and retail keeps i in s4 and the group count in s5 (ours swapped)
 static void ConvALCNum_ModelVertex( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num )
 {
     unsigned int i;                          // s2
@@ -922,7 +922,7 @@ static void ConvALCNum_ModelVertex( ccStreamReader *readPtr, unsigned char * &da
 ConvALCNum_FsetMatCtrl
 ================
 */
-#ifdef NON_MATCHING // 00144d00 ConvALCNum_FsetMatCtrl__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUiUi OPEN: 16 of 97 words, register/schedule: retail keeps the table index in s4 and the second ReadU32 in s5 (ours swapped), the key in a1 and the offset in a0 (ours a0, a1); count is an invented local (MATCH-PENDING if exact)
+#ifdef NON_MATCHING // 00144d00 ConvALCNum_FsetMatCtrl__FP14ccStreamReaderRPUcP16ccAnmIndexCntTblRUiUi OPEN: 6 of 97 words, register/schedule: the inlined key search holds the key in a1 and the offset in a0 (ours a0, a1)
 static void ConvALCNum_FsetMatCtrl( ccStreamReader *readPtr, unsigned char * &dataPtr, ccAnmIndexCntTbl *tbl, unsigned int &num, unsigned int frameMax )
 {
     ccAnmMatCtrl *ctrl;                      // s3
